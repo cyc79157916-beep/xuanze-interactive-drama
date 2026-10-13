@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-后期流水线：屏幕文字叠加 + 字幕 → 配音混音 → 拼接 → 响度归一 → 导出
+后期流水线：屏幕文字叠加 + 字幕 → 配音混音 → 拼接 → 响度归一 → 导出；出片后用 check_sync.py 核对音画同步
 
   python post.py shots/post_demo.json
 
@@ -231,30 +231,39 @@ def run_ffmpeg(args):
 
 
 def mux(silent, audio_events, dur, dst):
-    """无声视频 + 若干配音（按起点延时、可调音量）→ H.264 + AAC；没有配音时补静音轨，保证后面能无损拼接"""
-    args = ["-i", silent]
+    """无声视频 + 若干配音（按起点延时、可调音量）→ H.264 + AAC 的 dst（单镜预览用），同时导出同名 .wav。
+    拼接用 .wav：PCM 按采样点精确拼接；如果直接拼 AAC，每段开头约 21ms 的编码器预滚会逐段累积，后面的镜头声音越来越晚。
+    没有配音时也生成等长静音，保证每段音轨和画面一样长。返回 wav 路径"""
+    wav = dst[:-4] + ".wav"
+    args = []
     for ev in audio_events:
         args += ["-i", ev["file"]]
     if audio_events:
         parts, labels = [], []
-        for k, ev in enumerate(audio_events, start=1):
+        for k, ev in enumerate(audio_events):
             ms = int(ev.get("start", 0) * 1000)
             parts.append(f"[{k}:a]adelay={ms}:all=1,volume={ev.get('gain_db', 0)}dB,"
                          f"aresample=48000,aformat=channel_layouts=stereo[a{k}]")
             labels.append(f"[a{k}]")
+        # 音轨必须用静音补满到画面长度：否则拼接后按顺序播放时，后面镜头的声音会整体提前（音画不同步）
         parts.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,"
-                                       f"atrim=0:{dur:.3f}[aout]")
-        args += ["-filter_complex", ";".join(parts), "-map", "0:v", "-map", "[aout]"]
+                                       f"apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}[aout]")
+        args += ["-filter_complex", ";".join(parts), "-map", "[aout]"]
     else:
-        args += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v", "-map", "1:a"]
-    args += ["-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-             "-r", "24", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", dst]
-    run_ffmpeg(args)
+        args += ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+    run_ffmpeg(args + ["-t", f"{dur:.3f}", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", wav])
+    run_ffmpeg(["-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a", "-t", f"{dur:.3f}",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "24",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", dst])
+    return wav
 
 
-def concat(parts, dst):
-    Path("_concat.txt").write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
-    run_ffmpeg(["-f", "concat", "-safe", "0", "-i", "_concat.txt", "-c", "copy", dst])
+def concat(parts, wavs, dst):
+    """画面：各段 mp4 无损拼接；声音：各段 wav 精确拼接后只编码一次 AAC"""
+    Path("_concat_v.txt").write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
+    Path("_concat_a.txt").write_text("".join(f"file '{w}'\n" for w in wavs), encoding="utf-8")
+    run_ffmpeg(["-f", "concat", "-safe", "0", "-i", "_concat_v.txt", "-f", "concat", "-safe", "0", "-i", "_concat_a.txt",
+                "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", dst])
 
 
 def finalize(src, dst, bgm=None, dur=None):
@@ -313,7 +322,7 @@ def main():
     tmp = Path("_post_tmp")
     tmp.mkdir(exist_ok=True)
 
-    parts = []
+    parts, wavs = [], []
     total = 0.0
     for k, clip in enumerate(spec["clips"], 1):
         silent, part = f"_post_tmp/c{k}_silent.mp4", f"_post_tmp/c{k}.mp4"
@@ -321,13 +330,13 @@ def main():
         fps, dur = process_clip(clip, spec.get("tables", {}), silent, spec.get("default_look", "neutral"))
         total += dur
         print(f"[片段{k}] 混入 {len(clip.get('audio', []))} 条配音/音效并编码（{dur:.2f}s）...", flush=True)
-        mux(silent, clip.get("audio", []), dur, part)
+        wavs.append(mux(silent, clip.get("audio", []), dur, part))
         parts.append(part)
 
     dst = spec["out"]
     Path(dst).parent.mkdir(parents=True, exist_ok=True)
     print(f"拼接 {len(parts)} 个片段 ...", flush=True)
-    concat(parts, "_post_tmp/joined.mp4")
+    concat(parts, wavs, "_post_tmp/joined.mp4")
     print("整片混入背景乐（人声处自动压低）、响度归一并导出 ..." if spec.get("bgm") else "整片响度归一并导出 ...", flush=True)
     finalize("_post_tmp/joined.mp4", dst, spec.get("bgm"), total)
     print(f"完成 -> output/{dst}")
