@@ -122,6 +122,25 @@ def save_task(shot_id: str, **fields) -> dict:
     return tasks[shot_id]
 
 
+def archive_take(shot_id: str):
+    """重拍前归档上一版：视频改名为 <id>_take<N>.mp4，旧任务记录移入该镜头的 history。返回归档后的视频路径"""
+    tasks = load_tasks()
+    old = tasks.get(shot_id)
+    if not old:
+        return None
+    history = old.pop("history", [])
+    moved = None
+    src = Path(old["video_path"]) if old.get("video_path") else None
+    if src and src.exists():
+        moved = src.with_name(f"{shot_id}_take{len(history) + 1}{src.suffix}")
+        src.rename(moved)
+        old["video_path"] = str(moved)
+    history.append(old)
+    tasks[shot_id] = {"history": history}
+    TASKS_FILE.write_text(json.dumps(tasks, ensure_ascii=False, indent=2), encoding="utf-8")
+    return moved
+
+
 # ------------------------------------------------------------------ 文生图（脸模）
 def generate_image(prompt, *, aspect_ratio="3:4", n=1, subject_ref=None, save_dir: Path, stem: str):
     """生成图片并下载到 save_dir，返回本地路径列表。subject_ref 为已有人脸图（保持同一张脸）。"""

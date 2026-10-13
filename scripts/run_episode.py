@@ -7,7 +7,8 @@
   python run_episode.py faces [角色名 ...] [--n 2]     生成脸模候选图
   python run_episode.py pick 角色名 序号                选定某张候选图作为该角色的固定脸模
   python run_episode.py prompt 镜头id ...               只打印最终提示词，不调用接口
-  python run_episode.py shot 镜头id ...                 提交并等待下载（会扣视频额度）
+  python run_episode.py shot 镜头id ... [--force]       提交并等待下载（会扣视频额度）；--force 重拍，上一版存为 <id>_take<N>.mp4
+                                                       镜头id 写 ep1_1-04 或 1-04 均可
   python run_episode.py status                          查看所有已提交任务
   python run_episode.py voices [--refresh]              查询并缓存可用音色（不计费）
   python run_episode.py say 文本 --voice ID --out 文件   合成一句配音（按字数计费，很便宜）
@@ -32,6 +33,15 @@ HERE = Path(__file__).resolve().parent
 CHAR_DIR = HERE / "characters"
 CHARS = json.loads((HERE / "shots" / "characters.json").read_text(encoding="utf-8"))
 SHOTS = {s["id"]: s for s in json.loads((HERE / "shots" / "episode1.json").read_text(encoding="utf-8"))}
+
+
+def shot_id(sid: str) -> str:
+    """1-04 → ep1_1-04"""
+    if sid in SHOTS:
+        return sid
+    if f"ep1_{sid}" in SHOTS:
+        return f"ep1_{sid}"
+    raise SystemExit(f"episode1.json 里没有镜头 {sid}")
 
 
 def face_ref(name: str):
@@ -78,13 +88,13 @@ def cmd_pick(args):
 
 
 def cmd_prompt(args):
-    for sid in args.ids:
+    for sid in map(shot_id, args.ids):
         text, refs = build_prompt(SHOTS[sid])
         print(f"--- {sid}  参考图 {len(refs)} 张  {[r.parent.name for r in refs]}\n{text}\n")
 
 
 def cmd_shot(args):
-    ids = args.ids
+    ids = [shot_id(i) for i in args.ids]
     failed = []
     # 已提交过的镜头不重复扣费，除非 --force
     tasks = h3.load_tasks()
@@ -92,6 +102,9 @@ def cmd_shot(args):
         if sid in tasks and tasks[sid].get("status") in ("submitted", "downloaded") and not args.force:
             print(f"[{sid}] 已有任务 {tasks[sid]['task_id']}（{tasks[sid]['status']}），跳过提交；加 --force 才会重新生成")
             continue
+        if tasks.get(sid, {}).get("task_id"):
+            moved = h3.archive_take(sid)
+            print(f"[{sid}] 上一版已归档" + (f" -> {moved.name}" if moved else "（没有视频文件）"))
         shot = SHOTS[sid]
         text, refs = build_prompt(shot)
         try:
