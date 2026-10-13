@@ -1,10 +1,13 @@
 ---
 skill: video-generation
-description: 使用MiniMax H3 API生成警示教育短剧视频
-trigger: 当用户要求生成视频、批量生成镜头、使用H3 API、制作短剧视频时
+description: 已过时，改用 drama-shot-production
+trigger: 不再使用
 ---
 
-# MiniMax H3 视频生成 Skill
+> **已被取代（2026-10-13）**：本文的接口、脚本（`video_generator.py`、`video-01` 等）和"张伟版"剧本都已作废，保留只作历史记录。
+> 现行流程见 `.claude/skills/drama-shot-production/SKILL.md`（`run_episode.py` / `build_timeline.py` / `post.py` / `check_sync.py`）。
+
+# MiniMax H3 视频生成 Skill（历史版本）
 
 使用MiniMax H3 API为警示教育短剧项目生成视频片段。
 

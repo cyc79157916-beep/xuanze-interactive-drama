@@ -38,6 +38,9 @@ SFX = [
     (("叮", "提示音"), "ping", 0.2, -10),
     (("铃",), "phone_ring", 0.2, -10),
     (("关门", "摔门"), "door_slam", 0.2, -12),
+    (("椅子",), "chair_scrape", 0.1, -14),
+    (("高跟鞋",), "heels_away", 0.2, -10),       # 要排在"脚步"前面
+    (("脚步",), "footsteps", 0.1, -16),
 ]
 DEFAULT_BGM = [{"file": "audio/sfx/bgm_tense.wav", "start": 0, "gain_db": -4, "fade_in": 1.2, "fade_out": 2.5,
                 "duck": {"threshold": 0.02, "ratio": 8, "attack": 25, "release": 600}}]

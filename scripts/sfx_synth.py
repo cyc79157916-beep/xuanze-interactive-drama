@@ -4,7 +4,7 @@
 占位音效 / 氛围配乐合成器（纯 numpy）。
 
 MiniMax 音乐 API 对新用户关闭，且没有音效接口，所以这里用代码合成一批“能跑通流程”的占位素材：
-  音效：鼠标点击、敲门、通用提示音、电梯叮、电话铃、心跳、关门砰、办公室底噪
+  音效：鼠标点击、敲门、通用提示音、电梯叮、电话铃、心跳、关门砰、办公室底噪、脚步声、高跟鞋渐远、椅子挪动
   配乐：bgm_tense（压抑紧张）、bgm_sad（低沉伤感）
 质量是“占位”级别，正式成片建议换成真实素材（放进 output/audio/sfx/ 同名覆盖即可，时间线 JSON 不用改）。
 
@@ -157,6 +157,47 @@ def room_tone(sec=20):
     return fade(x, 1.0, 1.0)
 
 
+def footsteps(sec=4.5, step=0.55):
+    """平底鞋走在瓷砖地上：低沉的脚跟落地 + 轻微擦地声"""
+    out = np.zeros(int(sec * SR))
+    at = 0.1
+    while at < sec - 0.3:
+        tt = T(0.25)
+        heel = fft_filter(rng.standard_normal(len(tt)), lo=150, hi=1800) * np.exp(-tt / 0.018)
+        scuff = fft_filter(rng.standard_normal(len(tt)), lo=2000, hi=6000) * np.exp(-tt / 0.05) * 0.15
+        put(out, (heel + scuff) * rng.uniform(0.8, 1.0), at)
+        at += step * rng.uniform(0.95, 1.05)
+    return peak_norm(out, 0.6)
+
+
+def heels_away(sec=4.5, step=0.42):
+    """高跟鞋在瓷砖走廊上渐远：清脆的鞋跟声，音量和高频随距离衰减，带一点走廊混响"""
+    out = np.zeros(int(sec * SR))
+    at = 0.1
+    while at < sec - 0.3:
+        dist = at / sec                      # 0 近 → 1 远
+        tt = T(0.2)
+        click_ = fft_filter(rng.standard_normal(len(tt)), lo=1200, hi=8000 - 5000 * dist) * np.exp(-tt / 0.008)
+        tone = np.sin(2 * np.pi * 2400 * tt) * np.exp(-tt / 0.012) * 0.3
+        put(out, (click_ + tone) * (1 - 0.8 * dist), at)
+        at += step * rng.uniform(0.96, 1.04)
+    ir = fft_filter(rng.standard_normal(int(0.5 * SR)), hi=4000) * np.exp(-T(0.5) / 0.12) * 0.08
+    out = out + np.convolve(out, ir)[: len(out)]
+    return peak_norm(fade(out, 0, 0.4), 0.6)
+
+
+def chair_scrape():
+    """会议室里几把椅子先后挪动：低频摩擦 + 滑轮声"""
+    out = np.zeros(int(3.0 * SR))
+    for at, dur in ((0.1, 0.45), (0.7, 0.35), (1.3, 0.5), (2.0, 0.3)):
+        tt = T(dur)
+        env = np.sin(np.pi * tt / dur) ** 2
+        rub = fft_filter(rng.standard_normal(len(tt)), lo=200, hi=1400) * env
+        wobble = 1 + 0.5 * np.sin(2 * np.pi * rng.uniform(18, 30) * tt)
+        put(out, rub * wobble * rng.uniform(0.6, 1.0), at)
+    return peak_norm(out, 0.55)
+
+
 # ------------------------------------------------------------------ 配乐
 def bgm_tense(sec=60):
     n = int(sec * SR)
@@ -208,6 +249,7 @@ def bgm_sad(sec=64):
 ITEMS = {
     "click": click, "knock": knock, "ping": ping, "elevator_ding": elevator_ding, "phone_ring": phone_ring,
     "heartbeat": heartbeat, "door_slam": door_slam, "room_tone": room_tone,
+    "footsteps": footsteps, "heels_away": heels_away, "chair_scrape": chair_scrape,
     "bgm_tense": bgm_tense, "bgm_sad": bgm_sad,
 }
 
