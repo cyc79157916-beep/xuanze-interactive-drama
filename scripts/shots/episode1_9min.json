@@ -1,0 +1,184 @@
+[
+  {
+    "scene_name": "ep1_shot_001_office_exterior",
+    "prompt": "清晨的现代化企业办公大楼外景，玻璃幕墙反射着初升的阳光，大楼前的企业标识清晰可见，广场上有几位员工匆匆走入大楼，镜头从远景缓缓推进到大楼入口，展现都市职场的日常氛围。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_002_meeting_room_wide",
+    "prompt": "宽敞的会议室全景，长条形会议桌两侧坐满了员工，墙上挂着液晶显示屏显示业绩表格，室内光线明亮，落地窗外是城市景观，气氛严肃正式。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_003_leader_speaking",
+    "prompt": "一位50岁左右的男性领导站在会议室前方，身着深色西装，神情严肃地指着身后的投影屏幕，屏幕上显示红色的业绩下滑曲线图，他的手势强调着数据的严峻性。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_004_chenhao_stressed",
+    "prompt": "32岁的陈浩特写镜头，身着白色衬衫和黑色西裤，坐在会议桌旁，神情紧张地看着手中的业绩报表，眉头紧锁，手指无意识地敲击着桌面，透露出内心的压力。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_005_performance_screen",
+    "prompt": "特写镜头对准液晶显示屏，屏幕上显示员工业绩排名表，陈浩的名字在倒数第三位，完成率62%用红色标注，其他同事的完成率都在80%以上用绿色显示，对比鲜明。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_006_home_evening",
+    "prompt": "傍晚时分的普通住宅小区，一栋高层居民楼，其中一户窗口透出温暖的灯光，镜头缓缓推进到窗口，暗示陈浩的家庭生活即将展开。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_007_wife_pregnant",
+    "prompt": "温馨的客厅内，一位怀孕7个月的年轻女性坐在沙发上，穿着宽松的家居服，一手抚摸着隆起的腹部，一手拿着产检报告单，脸上带着疲惫但期待的表情。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_008_medical_bill",
+    "prompt": "产检报告单的特写镜头，上面清晰显示各项检查费用，底部用红色字体标注剖腹产预估费用2万元，镜头缓慢移动展示费用明细。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_009_chenhao_laptop",
+    "prompt": "陈浩坐在书房的电脑桌前，面对着笔记本电脑屏幕，屏幕上显示业绩系统界面，完成率62%的数字醒目，桌上散落着房贷还款通知单7200元，他揉着太阳穴陷入沉思。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_010_office_corridor",
+    "prompt": "第二天上午，明亮的办公楼走廊，陈浩手持文件夹走在通往政企部门的走廊上，墙上悬挂着企业文化标语，阳光透过走廊的窗户洒进来，营造日常工作氛围。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_011_service_counter",
+    "prompt": "政企业务服务大厅，陈浩站在柜台前专业地为一位50岁左右的中年男性客户王局办理号卡业务，认真填写表格，态度热情周到，王局满意地点头。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_012_wangjy_promise",
+    "prompt": "业务办理完成后，王局拿着新办的号卡，笑容满意地对陈浩说着什么，陈浩礼貌地微笑回应，两人握手告别，气氛融洽友好。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_013_express_delivery",
+    "prompt": "几天后的上午，办公室门口，一位快递员手持一个精美的礼盒站在陈浩工位旁，礼盒外包装印着高档水果品牌标识，陈浩疑惑地接过快递。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_014_cherry_box",
+    "prompt": "陈浩打开礼盒的特写镜头，盒内是一盒颗粒饱满鲜红的进口车厘子，整齐排列在精致的包装内，盒子里放着一张烫金小卡片，显得高档精致。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_015_card_closeup",
+    "prompt": "卡片的超特写镜头，上面用优雅的字体写着：小陈，上次号办得很快，一点心意-王局，笔迹工整，透露出送礼者的用心。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_016_chenhao_hesitate",
+    "prompt": "陈浩看着车厘子和卡片，脸上浮现犹豫纠结的表情，一只手拿着卡片，另一只手摸着下巴，眼神中透露出内心的挣扎：就是水果，应该没什么吧。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_017_colleague_passing",
+    "prompt": "一位年轻的男同事路过陈浩工位，看到桌上的车厘子礼盒，露出羡慕和意味深长的笑容，拍拍陈浩的肩膀，嘴里说着什么，暗示政企业务的好处。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_018_phone_call",
+    "prompt": "下午时分，陈浩接听手机电话，屏幕显示来电：王局，他神情略显意外，站起身走到窗边接听，背景是忙碌的办公室场景。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_019_restaurant_exterior",
+    "prompt": "傍晚的一家中档餐厅外景，店面招牌灯光亮起，餐厅装修风格现代简约，门口停着几辆车，透过玻璃窗可以看到里面有不少食客，氛围商务但不奢华。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_020_private_room",
+    "prompt": "餐厅包间内部，圆桌上已经摆好几道菜肴，装修简洁大方，墙上挂着山水画，暖黄色的灯光营造温馨氛围，不是豪华酒店但明显高于普通食堂。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_021_dinner_conversation",
+    "prompt": "王局和陈浩在包间内对坐，桌上已经上了多道菜，两人边吃边聊，王局举杯示意，气氛融洽，陈浩面带微笑但眼神中带着一丝拘谨。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_022_wangjy_hint",
+    "prompt": "王局放下酒杯，身体微微前倾，神情认真地对陈浩说着什么，手指轻点桌面强调重点，背景虚化，突出两人的交谈，暗示在谈智慧办公项目的事。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_023_bill_payment",
+    "prompt": "餐厅服务员端着账单走过来，账单夹打开显示消费金额2180元，王局迅速拿出钱包抢着买单，陈浩做出要付钱的姿势但被王局制止，展现请客的坚持。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_024_chenhao_driving",
+    "prompt": "夜晚，陈浩独自坐在车内驾驶座上，车窗外是城市夜景的流光，他一只手握着方向盘，表情若有所思，眉头微皱，在回想刚才的晚餐。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_025_wechat_message",
+    "prompt": "手机屏幕特写，微信消息弹出，联系人名老张，消息内容：老陈，有个机会，帮你冲业绩……，屏幕上方显示时间22:35，未读消息图标闪烁。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_026_ending_freeze",
+    "prompt": "陈浩拿起手机看到消息的瞬间，他的表情定格，眼神中混合着困惑、期待和一丝不安，车窗外的霓虹灯光在他脸上变换，画面逐渐暗下，镜头定格。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  }
+]

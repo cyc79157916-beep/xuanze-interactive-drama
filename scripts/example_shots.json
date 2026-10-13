@@ -1,0 +1,72 @@
+[
+  {
+    "scene_name": "ep1_shot_001_office_intro",
+    "prompt": "一个现代化的企业办公大楼外景，清晨的阳光照射在玻璃幕墙上，反射出金色的光芒。大楼前的广场上，员工们陆续走进办公楼，开始新的一天。镜头缓缓推进，展现公司LOGO。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_002_meeting_room",
+    "prompt": "一个宽敞明亮的会议室内部，大理石会议桌周围坐着十几位中层管理者。墙上挂着'四季度业绩冲刺动员大会'的红色横幅。主持人站在投影屏幕前，屏幕上显示着业绩目标数据。气氛严肃紧张。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_003_leader_speaking",
+    "prompt": "会议室特写镜头。一位50岁左右的公司领导，身着深色西装，站在讲台前严肃地讲话，手势坚定。背景是投影屏幕上的业绩目标柱状图，红色的目标线高高在上。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_004_zhangwei_closeup",
+    "prompt": "特写镜头：张伟，40岁左右，身着深蓝色西装，坐在会议桌前。他神情紧张，眉头微皱，手中紧握着一支笔，眼神中流露出焦虑和压力。桌前摆放着笔记本和文件夹。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_005_data_screen",
+    "prompt": "投影屏幕的特写镜头。屏幕上显示着'区域业绩完成率排名'表格，张伟所在的大区排名倒数第二，完成率只有62%，用醒目的红色标注。其他区域的数据用绿色和黄色显示。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_006_phone_vibrate",
+    "prompt": "张伟办公桌的特写镜头。一部黑色智能手机在办公桌上震动，屏幕亮起显示来电：'王总（供应商）'。手机旁边是散落的业绩报表和一杯已经凉了的咖啡。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_007_zhangwei_answer_phone",
+    "prompt": "张伟犹豫地看着手机，环顾四周后，起身走向窗边。他拿起手机，按下接听键，表情复杂。窗外是城市的高楼大厦，天空有些阴沉。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_008_restaurant_exterior",
+    "prompt": "傍晚时分，一家高档餐厅的外景。餐厅门口挂着'御膳坊'的金色招牌，灯光璀璨。门口停着几辆豪华轿车。张伟独自站在餐厅门口，整理了一下领带，深吸一口气后走进去。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_009_private_room",
+    "prompt": "餐厅豪华包间内部，中式装修风格，红木圆桌上摆满了精致的菜肴。王总，一位50岁左右、身材发福的商人，满面笑容地起身迎接张伟。包间灯光柔和，气氛看似轻松。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  },
+  {
+    "scene_name": "ep1_shot_010_toast",
+    "prompt": "餐桌特写。两个透明的高脚杯相碰，发出清脆的声响。杯中是琥珀色的茅台酒。张伟和王总各举着酒杯，王总笑得很灿烂，张伟笑容有些勉强。",
+    "duration": 5,
+    "resolution": "768P",
+    "ratio": "16:9"
+  }
+]
