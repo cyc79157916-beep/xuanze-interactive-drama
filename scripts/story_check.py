@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+剧情图检查：把 shots/story.json 里所有观看路径穷举一遍，核对
+  - 每条路径都走到结局，没有死路
+  - 每集时长 ≤ 3 分钟（选择停顿不计）
+  - 9 个结局都能走到，没有永远到不了的节点
+  - 全程守住底线的路径廉洁值正好满分
+
+条件写法（播放页用同一套规则）：{"line": "D", "drink": 1} 表示各项都相等才算满足；
+next / to 可以是节点名，也可以是 [{"when": 条件, "to": 节点}, ..., {"to": 默认节点}]。
+
+  python story_check.py           打印汇总
+  python story_check.py --paths   连每条路径的选择也打印出来
+"""
+
+import argparse
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+HERE = Path(__file__).resolve().parent
+STORY = json.loads((HERE / "shots" / "story.json").read_text(encoding="utf-8"))
+NODES = STORY["nodes"]
+EP_LIMIT = 180
+
+
+def matches(when, state):
+    return all(state.get(k) == v for k, v in (when or {}).items())
+
+
+def resolve(target, state):
+    """节点名或条件列表 → 节点名"""
+    if not isinstance(target, list):
+        return target
+    for rule in target:
+        if matches(rule.get("when"), state):
+            return rule["to"]
+    raise ValueError(f"条件列表没有命中任何分支：{target}，状态 {state}")
+
+
+def walk(node_id, state, score, secs, choices, seen, out):
+    while node_id is not None:
+        seen.add(node_id)
+        node = NODES[node_id]
+        kind = node.get("type", "video")
+        if kind == "choice":
+            for opt in node["options"]:
+                s = {**state, **opt.get("set", {})}
+                walk(resolve(opt["to"], s), s, score + opt["score"], dict(secs),
+                     choices + [f"{node['no']}{opt['label']}"], seen, out)
+            return
+        if kind == "video":
+            secs[node["ep"]] = secs.get(node["ep"], 0) + node["sec"]
+            if "ending" in node:
+                state = {**state, "ending": node["ending"]}
+        node_id = resolve(node["next"], state)
+    lo, hi = STORY["score"]["min"], STORY["score"]["max"]
+    out.append(dict(ending=state["ending"], secs=secs, score=max(lo, min(hi, score)), raw=score, choices=choices))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--paths", action="store_true")
+    args = ap.parse_args()
+
+    paths, seen = [], set()
+    walk(STORY["start"], dict(STORY["state"]), STORY["score"]["start"], {}, [], seen, paths)
+
+    problems = []
+    for p in paths:
+        if p["ending"] not in STORY["endings"]:
+            problems.append(f"没有走到结局：{' → '.join(p['choices'])}")
+        for ep, sec in p["secs"].items():
+            if sec > EP_LIMIT:
+                problems.append(f"第{ep}集 {sec} 秒超时：{' → '.join(p['choices'])}")
+    missing = [e for e in STORY["endings"] if e not in {p["ending"] for p in paths}]
+    if missing:
+        problems.append(f"走不到的结局：{missing}")
+    unreachable = sorted(set(NODES) - seen)
+    if unreachable:
+        problems.append(f"走不到的节点：{unreachable}")
+    best = max(paths, key=lambda p: p["raw"])
+    if best["raw"] != STORY["score"]["max"]:
+        problems.append(f"最高分路径是 {best['raw']} 分，不是满分：{' → '.join(best['choices'])}")
+
+    by_end = defaultdict(list)
+    for p in paths:
+        by_end[p["ending"]].append(p)
+    print(f"共 {len(paths)} 条观看路径，{len(NODES)} 个节点\n")
+    print(f"{'结局':<14}{'路径数':>5}{'第二集最长':>9}{'第三集最长':>9}{'廉洁值':>10}{'选择次数':>8}")
+    for e, title in STORY["endings"].items():
+        ps = by_end.get(e, [])
+        if not ps:
+            continue
+        ep2 = max(p["secs"].get(2, 0) for p in ps)
+        ep3 = max(p["secs"].get(3, 0) for p in ps)
+        sc = sorted(p["score"] for p in ps)
+        nc = sorted(len(p["choices"]) for p in ps)
+        print(f"{e}{title:<12}{len(ps):>5}{ep2:>8}s{ep3:>8}s{sc[0]:>6}–{sc[-1]:<3}{nc[0]:>5}–{nc[-1]}")
+    longest = max(paths, key=lambda p: p["secs"].get(2, 0))
+    print(f"\n第二集最长：{longest['secs'][2]} 秒  {' → '.join(longest['choices'][:5])}")
+    print(f"满分路径：{best['raw']} 分  {' → '.join(best['choices'])}")
+
+    if args.paths:
+        print()
+        for p in sorted(paths, key=lambda p: p["ending"]):
+            print(f"{p['ending']} {p['score']:>3}分 二{p['secs'].get(2, 0):>4}s 三{p['secs'].get(3, 0):>4}s  {' → '.join(p['choices'])}")
+
+    print("\n" + ("全部通过" if not problems else "发现问题：\n  " + "\n  ".join(problems)))
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()
