@@ -1,0 +1,58 @@
+{
+  "out": "final/demo_pipeline.mp4",
+  "default_look": "cool",
+  "bgm": [
+    {"file": "audio/sfx/bgm_tense.wav", "start": 0, "end": 15.5, "gain_db": -4, "fade_in": 1.2, "fade_out": 2.5,
+     "duck": {"threshold": 0.02, "ratio": 8, "attack": 25, "release": 600}}
+  ],
+  "tables": {
+    "ranking": {
+      "title": "各网格业绩排名",
+      "header": ["排名", "姓名", "宽带", "5G套餐", "完成率"],
+      "col_widths": [1, 1.5, 1, 1.4, 1.4],
+      "rows": [[1, "李娜", 45, 38, "75%"], [2, "王芳", 38, 32, "65%"], [3, "赵强", 35, 30, "60%"],
+               [4, "张晓婷", 18, 22, "38%"], [5, "刘明", 16, 20, "35%"]],
+      "highlight_rows": [3]
+    }
+  },
+  "clips": [
+    {
+      "video": "ep1_1-01.mp4",
+      "subtitles": [
+        {"start": 0.0, "end": 3.0, "text": "某片区办公室·周例会", "style": "place"},
+        {"start": 0.6, "end": 4.7, "text": "李娜都45个了！四季度完不成，就扣绩效！", "style": "dialogue"}
+      ],
+      "screens": [
+        {"table": "ranking", "start": 0, "end": 5.2, "key": {"luma": 85, "warm": 10}, "keyframes": [
+          {"t": 0.0, "quad": [[552, 148], [790, 148], [790, 302], [552, 302]]},
+          {"t": 5.13, "quad": [[500, 88], [843, 88], [843, 318], [500, 318]]}
+        ]}
+      ],
+      "audio": [
+        {"file": "audio/demo_manager.mp3", "start": 0.6},
+        {"file": "audio/sfx/click.wav", "start": 0.15, "gain_db": -8}
+      ]
+    },
+    {
+      "video": "ep1_1-01.mp4",
+      "subtitles": [
+        {"start": 0.3, "end": 3.5, "text": "还差42个宽带，28个套餐……", "style": "inner"}
+      ],
+      "audio": [
+        {"file": "audio/demo_xiaoting_inner.mp3", "start": 0.3},
+        {"file": "audio/sfx/heartbeat.wav", "start": 0.0, "gain_db": -14}
+      ]
+    },
+    {
+      "video": "ep1_1-01.mp4",
+      "subtitles": [
+        {"start": 0.3, "end": 2.9, "text": "陷阱，就这样一点点张开。", "style": "narration"},
+        {"start": 3.2, "end": 5.1, "text": "第二集《诱惑》  敬请期待", "style": "title"}
+      ],
+      "audio": [
+        {"file": "audio/demo_narrator.mp3", "start": 0.3},
+        {"file": "audio/sfx/ping.wav", "start": 3.2, "gain_db": -10}
+      ]
+    }
+  ]
+}

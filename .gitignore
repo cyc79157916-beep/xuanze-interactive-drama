@@ -1,0 +1,19 @@
+# 密钥与本机配置（任何情况下都不能进仓库）
+.env
+.claude/settings.local.json
+.claude/scheduled_tasks.json
+
+# 生成产物：视频、音频、抽帧、成片（体积大，可由脚本重新生成；历史任务记录见 scripts/state）
+output/
+
+# 运行期状态与缓存（含任务ID、音色缓存、台词预检缓存、接口原始响应）
+scripts/state/
+
+# 脸模候选图和总览图（只提交选定的 ref_front.png）
+scripts/characters/*/cand_*.png
+scripts/characters/_overview.jpg
+
+# Python
+**/__pycache__/
+*.pyc
+*.log

@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+第一集生产入口（数据源：shots/characters.json + shots/episode1.json）
+
+  python run_episode.py env                            环境体检（依赖、ffmpeg、字体）
+  python run_episode.py faces [角色名 ...] [--n 2]     生成脸模候选图
+  python run_episode.py pick 角色名 序号                选定某张候选图作为该角色的固定脸模
+  python run_episode.py prompt 镜头id ...               只打印最终提示词，不调用接口
+  python run_episode.py shot 镜头id ...                 提交并等待下载（会扣视频额度）
+  python run_episode.py status                          查看所有已提交任务
+  python run_episode.py voices [--refresh]              查询并缓存可用音色（不计费）
+  python run_episode.py say 文本 --voice ID --out 文件   合成一句配音（按字数计费，很便宜）
+"""
+
+import argparse
+import importlib
+import json
+import platform
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import h3_client as h3
+import tts_client
+
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
+
+HERE = Path(__file__).resolve().parent
+CHAR_DIR = HERE / "characters"
+CHARS = json.loads((HERE / "shots" / "characters.json").read_text(encoding="utf-8"))
+SHOTS = {s["id"]: s for s in json.loads((HERE / "shots" / "episode1.json").read_text(encoding="utf-8"))}
+
+
+def face_ref(name: str):
+    """已选定的脸模：characters/<id>/ref_front.png"""
+    p = CHAR_DIR / CHARS["characters"][name]["id"] / "ref_front.png"
+    return p if p.exists() else None
+
+
+def build_prompt(shot: dict):
+    """返回 (提示词, 参考图列表)。参考图顺序即提示词里的 图片1、图片2…"""
+    refs, intro = [], []
+    for name in shot["characters"]:
+        p = face_ref(name)
+        if p is None:
+            raise SystemExit(f"角色「{name}」还没有选定脸模，先运行 faces / pick")
+        refs.append(p)
+        intro.append(f"图片{len(refs)}中的人物是{name}（{CHARS['characters'][name]['desc']}）")
+    parts = []
+    if intro:
+        parts.append("；".join(intro) + "，画面中必须保持这些人物的面孔与参考图一致。")
+    parts += [CHARS["style"] + "。", shot["scene"] + "。", "镜头：" + shot["camera"] + "。", CHARS["negative"] + "。"]
+    return "".join(parts), refs
+
+
+def cmd_faces(args):
+    names = args.names or list(CHARS["characters"])
+    for name in names:
+        c = CHARS["characters"][name]
+        d = CHAR_DIR / c["id"]
+        prompt = f"{c['desc']}，{CHARS['portrait_suffix']}"
+        print(f"[{name}] 生成 {args.n} 张候选 ...", flush=True)
+        for p in h3.generate_image(prompt, n=args.n, save_dir=d, stem="cand"):
+            print("   ", p.relative_to(HERE))
+
+
+def cmd_pick(args):
+    c = CHARS["characters"][args.name]
+    d = CHAR_DIR / c["id"]
+    src = d / f"cand_{args.index}.png"
+    if not src.exists():
+        raise SystemExit(f"{src} 不存在")
+    shutil.copyfile(src, d / "ref_front.png")
+    print(f"已选定 {args.name} 的脸模：{src.name} -> ref_front.png")
+
+
+def cmd_prompt(args):
+    for sid in args.ids:
+        text, refs = build_prompt(SHOTS[sid])
+        print(f"--- {sid}  参考图 {len(refs)} 张  {[r.parent.name for r in refs]}\n{text}\n")
+
+
+def cmd_shot(args):
+    ids = args.ids
+    failed = []
+    # 已提交过的镜头不重复扣费，除非 --force
+    tasks = h3.load_tasks()
+    for sid in ids:
+        if sid in tasks and tasks[sid].get("status") in ("submitted", "downloaded") and not args.force:
+            print(f"[{sid}] 已有任务 {tasks[sid]['task_id']}（{tasks[sid]['status']}），跳过提交；加 --force 才会重新生成")
+            continue
+        shot = SHOTS[sid]
+        text, refs = build_prompt(shot)
+        try:
+            tid = h3.submit_video(sid, text, refs=refs, duration=shot["duration"])
+        except RuntimeError as e:
+            print(f"[{sid}] {e}", flush=True)
+            failed.append(sid)
+            continue
+        print(f"[{sid}] 已提交 task_id={tid}，参考图 {len(refs)} 张", flush=True)
+    for sid in ids:
+        if sid in failed or h3.load_tasks().get(sid, {}).get("status") == "downloaded":
+            continue
+        path = h3.wait_and_download(sid)
+        print(f"[{sid}] 完成 -> {path}")
+    if failed:
+        raise SystemExit(f"提交失败的镜头：{failed}")
+
+
+def cmd_status(_):
+    for sid, t in h3.load_tasks().items():
+        print(f"{sid:<12} {t.get('status'):<11} task_id={t.get('task_id')}  {t.get('video_path', '')}")
+
+
+def _run(cmd):
+    r = subprocess.run(cmd, capture_output=True)
+    return (r.stdout + r.stderr).decode("utf-8", "replace")
+
+
+def cmd_env(_):
+    print(f"Python {platform.python_version()}  ({platform.system()} {platform.release()})")
+    for m in ("requests", "dotenv", "cv2", "numpy", "PIL", "imageio_ffmpeg"):
+        try:
+            mod = importlib.import_module(m)
+            print(f"  {m:<15} OK  {getattr(mod, '__version__', '')}")
+        except Exception:
+            print(f"  {m:<15} 缺失")
+    try:
+        import imageio_ffmpeg
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception as e:
+        print("ffmpeg: 取不到 imageio_ffmpeg 自带的可执行文件:", e)
+        return
+    print(f"ffmpeg: {exe}")
+    print("  版本:", _run([exe, "-hide_banner", "-version"]).splitlines()[0])
+    enc = _run([exe, "-hide_banner", "-encoders"])
+    flt = _run([exe, "-hide_banner", "-filters"])
+    mux = _run([exe, "-hide_banner", "-muxers"])
+    for label, ok in (
+        ("H.264 编码 libx264", " libx264 " in enc), ("AAC 编码", " aac " in enc),
+        ("overlay 滤镜", " overlay " in flt), ("amix 混音", " amix " in flt),
+        ("adelay 延时", " adelay " in flt), ("loudnorm 响度", " loudnorm " in flt),
+        ("subtitles 滤镜(libass)", " subtitles " in flt), ("drawtext 滤镜", " drawtext " in flt),
+        ("concat 滤镜", " concat " in flt), ("mp4 封装", " mp4 " in mux),
+    ):
+        print(f"  {label:<24} {'OK' if ok else '缺失'}")
+    fonts = [p for p in ("msyh.ttc", "msyhbd.ttc", "simhei.ttf", "simsun.ttc", "simkai.ttf")
+             if (Path("C:/Windows/Fonts") / p).exists()]
+    print("中文字体:", fonts or "未找到")
+    print("素材目录: output/ ", "存在" if h3.OUTPUT_DIR.exists() else "不存在")
+
+
+def cmd_voices(args):
+    data = tts_client.list_voices("system", refresh=args.refresh)
+    voices = data.get("system_voice") or []
+    zh = [v for v in voices if "Mandarin" in v["voice_id"] or v["voice_id"].startswith(("male-", "female-", "presenter", "audiobook"))]
+    print(f"系统音色共 {len(voices)} 个，其中中文(普通话)相关 {len(zh)} 个；完整列表见 {tts_client.VOICES_FILE}")
+
+
+def cmd_say(args):
+    out = Path(args.out)
+    info = tts_client.synthesize(args.text, args.voice, out, speed=args.speed, emotion=args.emotion)
+    print(f"已合成 -> {out}  ({out.stat().st_size} 字节)")
+    print("extra_info:", json.dumps(info, ensure_ascii=False))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("env"); p.set_defaults(f=cmd_env)
+    p = sub.add_parser("faces"); p.add_argument("names", nargs="*"); p.add_argument("--n", type=int, default=2); p.set_defaults(f=cmd_faces)
+    p = sub.add_parser("pick"); p.add_argument("name"); p.add_argument("index", type=int); p.set_defaults(f=cmd_pick)
+    p = sub.add_parser("prompt"); p.add_argument("ids", nargs="+"); p.set_defaults(f=cmd_prompt)
+    p = sub.add_parser("shot"); p.add_argument("ids", nargs="+"); p.add_argument("--force", action="store_true"); p.set_defaults(f=cmd_shot)
+    p = sub.add_parser("status"); p.set_defaults(f=cmd_status)
+    p = sub.add_parser("voices"); p.add_argument("--refresh", action="store_true"); p.set_defaults(f=cmd_voices)
+    p = sub.add_parser("say"); p.add_argument("text"); p.add_argument("--voice", required=True)
+    p.add_argument("--out", required=True); p.add_argument("--speed", type=float, default=1.0)
+    p.add_argument("--emotion", default=None); p.set_defaults(f=cmd_say)
+    a = ap.parse_args()
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()
