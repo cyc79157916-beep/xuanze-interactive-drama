@@ -68,13 +68,16 @@ def pick(shots, spec, episode):
 
 
 def sfx_for(desc):
+    """audio 字段 → 音效事件。某个音效后面写 "@秒" 可指定起点，例如 "椅子挪动声@3.2、脚步声@3.6"
+    （音画同出的镜头动作时间跟着台词走，音效要对上动作）"""
     events, unknown = [], []
     for part in filter(None, (desc or "").replace("，", "、").split("、")):
+        part, _, at = part.partition("@")
         if "背景乐" in part:
             continue
         hit = next((x for x in SFX if any(k in part for k in x[0])), None)
         if hit:
-            events.append({"file": f"audio/sfx/{hit[1]}.wav", "start": hit[2], "gain_db": hit[3]})
+            events.append({"file": f"audio/sfx/{hit[1]}.wav", "start": float(at) if at else hit[2], "gain_db": hit[3]})
         else:
             unknown.append(part)
     return events, unknown
@@ -130,8 +133,8 @@ def speech_spans(path, n_lines, hop=0.01):
 def native_clip(shot, clip):
     """音画同出：台词用 H3 自带音轨，字幕按实际说话时间对齐，音量向本句 TTS 配音看齐"""
     lines = shot.get("lines") or []
-    if any(l.get("kind") in ("画外", "内心") for l in lines):
-        raise SystemExit(f"{shot['id']} 是音画同出镜头，暂不支持再混画外/内心台词，请拆镜或改回后期配音")
+    if any(l.get("kind") == "内心" for l in lines):
+        raise SystemExit(f"{shot['id']} 是音画同出镜头，暂不支持再混内心独白，请拆镜或改回后期配音")
     video = h3.OUTPUT_DIR / clip["video"]
     spans, level = speech_spans(video, len(lines))
     ref_path, _, _ = tts_client.speak_cached(lines[0]["text"], lines[0]["who"], lines[0].get("emotion"))

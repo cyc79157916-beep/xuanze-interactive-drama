@@ -58,8 +58,9 @@ TONE = {"angry": "严厉、愤怒", "sad": "低落、疲惫", "fearful": "犹豫
 def build_prompt(shot: dict):
     """返回 (提示词, 参考图列表, 参考音频列表)。参考图顺序即提示词里的 图片1、图片2…，参考音频即 音频1、音频2…
 
-    shot["native_audio"] 为真时走"音画同出"：画面里说话的台词（不含画外、内心）写进提示词，
-    让 H3 生成人声和嘴型；每个说话人附一段本句的 TTS 配音作为音色参考（2–15 秒）"""
+    shot["native_audio"] 为真时走"音画同出"：画面里的台词和画外台词写进提示词，让 H3 生成人声、嘴型，
+    并让人物动作跟着声音走（例如听到"散会"才起身）；内心独白仍后期配音。
+    每个说话人附一段本句的 TTS 配音作为音色参考（2–15 秒）"""
     refs, intro = [], []
     for name in shot["characters"]:
         p = face_ref(name)
@@ -76,7 +77,8 @@ def build_prompt(shot: dict):
     if shot.get("native_audio"):
         voice_of, said = {}, []
         for line in shot.get("lines") or []:
-            if line.get("kind") in ("画外", "内心") or line["who"] not in shot["characters"]:
+            off = line.get("kind") == "画外"
+            if line.get("kind") == "内心" or (not off and line["who"] not in shot["characters"]):
                 continue
             who = line["who"]
             if who not in voice_of:
@@ -86,9 +88,11 @@ def build_prompt(shot: dict):
                 audios.append(path)
                 voice_of[who] = len(audios)
             tone = line.get("tone") or TONE.get(line.get("emotion"), "自然")
-            said.append(f"{who}用中文普通话开口说（语气{tone}，音色与音频{voice_of[who]}一致）：“{line['text']}”")
+            speak = (f"画外传来{who}的声音（画面里看不到{who}），用中文普通话说" if off
+                     else f"{who}用中文普通话开口说")
+            said.append(f"{speak}（语气{tone}，音色与音频{voice_of[who]}一致）：“{line['text'].rstrip('。')}”")
         if said:
-            parts.append("对白：" + "；然后".join(said) + "。说话人的嘴型与台词同步，没有说话的人闭着嘴。")
+            parts.append("对白：镜头开始约半秒后，" + "；然后".join(said) + "。说话人的嘴型与台词同步，没有说话的人闭着嘴。")
             parts.append("声音：只有上面的人物对白和轻微的环境声，没有背景音乐，没有旁白，也没有其他人说话。")
     parts.append(CHARS["negative"] + "。")
     return "".join(parts), refs, audios
