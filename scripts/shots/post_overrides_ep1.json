@@ -1,5 +1,6 @@
 {
- "_说明": "build_timeline.py 的手工补充。tables / bgm 直接采用；shots.<镜头id> 里 subtitles、audio 追加，其余键（screens、look、grade…）覆盖。屏幕四角坐标顺序：左上/右上/右下/左下，单位像素（1344x768）。",
+ "_说明": "build_timeline.py 的手工补充。tables / bgm 直接采用；bgm_by_segment 按段落切换背景乐（没写 bgm 时生效）；shots.<镜头id> 里 subtitles、audio 追加，trim 剪掉开头，其余键（screens、look、grade、video…）覆盖。屏幕四角坐标顺序：左上/右上/右下/左下，单位像素（1344x768）。",
+ "bgm_by_segment": {"1": "bgm_tense", "2": "bgm_sad", "3": "bgm_tense", "4": "bgm_tense", "5": "bgm_sad"},
  "tables": {
   "ranking": {
    "title": "各网格业绩排名",

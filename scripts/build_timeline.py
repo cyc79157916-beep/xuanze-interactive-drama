@@ -18,6 +18,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -34,6 +35,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
 HOLD = 0.3          # 字幕在配音结束后多停留一会儿
 PLACE_SEC = 3.0
+DIALOGUE_DB = -20.0 # 音画同出镜头里画面内台词的目标响度（10ms 包络、说话部分的平均 dB）
 
 # 关键词 → (音效文件, 起点秒, 音量 dB)；"背景乐" 由整段 bgm 负责
 SFX = [
@@ -138,13 +140,26 @@ def native_clip(shot, clip, trim=0.0):
     if any(l.get("kind") == "内心" for l in lines):
         raise SystemExit(f"{shot['id']} 是音画同出镜头，暂不支持再混内心独白，请拆镜或改回后期配音")
     video = h3.OUTPUT_DIR / clip["video"]
+    if not lines:                                   # 没有台词、只有环境声和动作声的镜头
+        ev = {"file": clip["video"], "start": 0, "gain_db": 0}
+        if trim:
+            ev["seek"] = trim
+        clip["audio"].append(ev)
+        print(f"[{shot['id']}] 音画同出：只有环境声/动作声，直接用 H3 音轨")
+        return clip
     spans, level = speech_spans(video, len(lines))
     if spans[0][0] < trim:
         raise SystemExit(f"{shot['id']} 剪掉开头 {trim}s 会切掉台词（人声从 {spans[0][0]:.2f}s 开始）")
-    ref_path, _, _ = tts_client.speak_cached(lines[0]["text"], lines[0]["who"], lines[0].get("emotion"))
-    ref = env_db(decode_mono(ref_path))
-    ref_level = float(np.mean(ref[ref > max(ref.max() - 20, -50)]))
-    gain = float(np.clip(ref_level - level, -12, 12))
+    # 音量：把画面内台词的人声统一拉到 DIALOGUE_DB（后期配音的台词大约也在这个响度）。
+    # 不能向本句 TTS 看齐——不同音色的 TTS 本身响度就差很多（2-03 老公的 TTS 偏轻，结果比别的台词轻 10 dB）。
+    # 画外台词不参与计算，保持比画面内的人稍轻，听起来像隔着门
+    e = env_db(decode_mono(video))
+    def span_level(a, b):
+        seg = e[int(a * 100):int(b * 100)]
+        return float(np.mean(seg[seg > seg.max() - 20]))
+    levels = [span_level(a, b) for (a, b), l in zip(spans, lines) if l.get("kind") != "画外"] or \
+             [span_level(a, b) for a, b in spans]
+    gain = float(np.clip(DIALOGUE_DB - max(levels), -12, 12))
     dur = shot.get("duration", 5) - trim
     spans = [(a - trim, b - trim) for a, b in spans]
     for k, (line, (a, b)) in enumerate(zip(lines, spans)):
@@ -181,7 +196,7 @@ def build_clip(shot, trim=0.0):
         clip["audio"].append({"file": rel(path), "start": round(t, 2)})
         t = nxt
 
-    events, unknown = sfx_for(shot.get("audio"), trim)
+    events, unknown = ([], []) if shot.get("native_sfx") else sfx_for(shot.get("audio"), trim)
     clip["audio"] += events
     return clip, billed, unknown
 
@@ -193,6 +208,39 @@ def merge(clip, extra):
         else:
             clip[k] = v
     return clip
+
+
+def clip_seconds(video, trim=0.0):
+    """片段实际时长（H3 的 5 秒镜头实际是 5.17 秒，6 秒是 6.59 秒），用来排背景乐"""
+    import cv2
+    cwd = os.getcwd()
+    os.chdir(h3.OUTPUT_DIR)                          # OpenCV 打不开中文路径
+    try:
+        cap = cv2.VideoCapture(video)
+        n, fps = cap.get(cv2.CAP_PROP_FRAME_COUNT), cap.get(cv2.CAP_PROP_FPS)
+        cap.release()
+    finally:
+        os.chdir(cwd)
+    return n / fps - trim
+
+
+def bgm_by_segment(clips, segs, table):
+    """按段落切换背景乐：table = {"1": "bgm_tense", "2": "bgm_sad"}，相邻同曲目的段合并成一条，段与段之间交叉淡变"""
+    out, t = [], 0.0
+    for clip, seg in zip(clips, segs):
+        dur = clip_seconds(clip["video"], clip.get("trim", 0))
+        name = table.get(str(seg), DEFAULT_BGM[0]["file"].split("/")[-1][:-4])
+        if out and out[-1]["_name"] == name:
+            out[-1]["end"] = round(t + dur, 3)
+        else:
+            out.append(dict(DEFAULT_BGM[0], file=f"audio/sfx/{name}.wav", start=round(t, 3), end=round(t + dur, 3),
+                            fade_out=2.0, _name=name))
+        t += dur
+    for a, b in zip(out, out[1:]):                   # 前一首多放 1 秒，和后一首的淡入叠在一起
+        a["end"] = round(a["end"] + 1.0, 3)
+    for b in out:
+        b.pop("_name")
+    return out
 
 
 def main():
@@ -207,7 +255,7 @@ def main():
     ov_file = HERE / "shots" / f"post_overrides_ep{args.episode}.json"
     ov = json.loads(ov_file.read_text(encoding="utf-8")) if ov_file.exists() else {}
 
-    clips, billed, skipped = [], 0, []
+    clips, segs, billed, skipped = [], [], 0, []
     for shot in pick(shots, args.shots, args.episode):
         if shot.get("type") != "h3":
             skipped.append(f"{shot['id']}（后期镜头，暂不支持）")
@@ -222,13 +270,20 @@ def main():
         if unknown:
             print(f"[{shot['id']}] 没有对应音效，已跳过：{'、'.join(unknown)}")
         clips.append(merge(clip, {k: v for k, v in extra.items() if not k.startswith("_")}))
+        segs.append(shot.get("segment"))
 
     if not clips:
         raise SystemExit("没有可用的镜头：" + "；".join(skipped))
+    if "bgm" in ov:
+        bgm = ov["bgm"]
+    elif "bgm_by_segment" in ov:
+        bgm = bgm_by_segment(clips, segs, ov["bgm_by_segment"])
+    else:
+        bgm = DEFAULT_BGM
     spec = {
         "out": args.out,
         "default_look": "neutral",
-        "bgm": ov.get("bgm", DEFAULT_BGM),
+        "bgm": bgm,
         "tables": ov.get("tables", {}),
         "clips": clips,
     }

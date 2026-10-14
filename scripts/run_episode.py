@@ -19,6 +19,7 @@ import importlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -101,8 +102,8 @@ def build_prompt(shot: dict):
         refs.append(scene_ref(r["from"]))
         scene.append(f"图片{len(refs)}是{r['desc']}")
     if scene:
-        parts.append("；".join(scene) + "。这些是同一间屋子在同一场戏里的其他画面：桌椅、座次、桌上物品、窗帘、空调柜机等陈设，"
-                     "以及每个人坐的位置和穿着，都必须与这些参考画面一致。")
+        parts.append("；".join(scene) + "。这些是同一个地方在同一场戏里的其他画面：家具、摆设、桌上物品、墙面和灯光，"
+                     "以及每个人所在的位置和穿着，都必须与这些参考画面一致。")
     parts += [CHARS["style"] + "。", shot["scene"] + "。", "镜头：" + shot["camera"] + "。"]
 
     audios = []
@@ -125,7 +126,12 @@ def build_prompt(shot: dict):
             said.append(f"{speak}（语气{tone}，音色与音频{voice_of[who]}一致）：“{line['text'].rstrip('。')}”")
         if said:
             parts.append("对白：镜头开始约半秒后，" + "；然后".join(said) + "。说话人的嘴型与台词同步，没有说话的人闭着嘴。")
-            parts.append("声音：只有上面的人物对白和轻微的环境声，没有背景音乐，没有旁白，也没有其他人说话。")
+        # native_sfx：动作声音（开门、车门、钥匙……）也交给 H3，和动作同步；后期不再叠加占位音效
+        sounds = (["上面的人物对白"] if said else []) + (
+            [p.partition("@")[0] for p in re.split("[、，]", shot.get("audio") or "") if p and "背景乐" not in p]
+            if shot.get("native_sfx") else [])
+        parts.append("声音：只有" + "、".join(sounds + ["轻微的环境声"]) + "，没有背景音乐，没有旁白，"
+                     + ("也没有其他人说话。" if said else "没有人说话。"))
     parts.append(CHARS["negative"] + "。")
     return "".join(parts), refs, audios
 
