@@ -103,21 +103,32 @@ def build_prompt(shot: dict):
         if p is None:
             raise SystemExit(f"角色「{name}」还没有选定脸模，先运行 faces / pick")
         refs.append(p)
-        intro.append(f"图片{len(refs)}中的人物是{name}（{CHARS['characters'][name]['desc']}）")
+        wear = (shot.get("wardrobe") or {}).get(name)      # 换装（夜里穿睡衣等）：面孔照参考图，衣服按这里
+        intro.append(f"图片{len(refs)}中的人物是{name}（{CHARS['characters'][name]['desc']}"
+                     + (f"；这场戏里换成了{wear}，不穿参考图里的衣服" if wear else "") + "）")
     parts = []
     if intro:
         parts.append("；".join(intro) + "，画面中必须保持这些人物的面孔与参考图一致。")
-    scene, lock = [], False
+    scene, lock, outfit, light = [], False, True, True
     for r in shot.get("scene_refs") or []:
         refs.append(scene_ref(r["from"]))
         scene.append(f"图片{len(refs)}是{r['desc']}")
         lock |= bool(r.get("lock_positions"))
+        outfit &= r.get("outfit", True)
+        light &= r.get("light", True)            # 白天的参考帧拿来拍夜戏时写 "light": false，不借灯光
     if scene:
         # 默认只借环境和穿着，不借人物的位置和姿势：段 4 第一版参考帧里小王扶着隔板站着，
-        # 结果后面每一镜都照搬了这个姿势和构图。只有排座次时（1-01）才加 lock_positions
-        parts.append("；".join(scene) + "。这些是同一个地方在同一场戏里的其他画面：家具、摆设、桌上物品、墙面和灯光，"
-                     + ("以及每个人所在的位置和穿着，都必须与这些参考画面一致。" if lock else
-                        "以及人物的穿着，都必须与这些参考画面一致；人物的位置、姿势、动作和镜头的景别角度按下面的描述来，不要照搬参考画面。"))
+        # 结果后面每一镜都照搬了这个姿势和构图。只有排座次时（1-01）才加 lock_positions。
+        # 换了衣服的戏（夜里穿睡衣）在参考里写 "outfit": false，不借穿着
+        if lock:
+            tail = "以及每个人所在的位置和穿着，都必须与这些参考画面一致。"
+        else:
+            tail = (("以及人物的穿着，" if outfit else "") + "都必须与这些参考画面一致；"
+                    + ("人物穿着按下面的描述，不照搬参考画面；" if not outfit else "")
+                    + "人物的位置、姿势、动作和镜头的景别角度按下面的描述来，不要照搬参考画面。")
+        parts.append("；".join(scene) + "。这些是同一个地方在同一场戏里的其他画面：家具、摆设、桌上物品、墙面"
+                     + ("和灯光，" if light else "，") + tail
+                     + ("" if light else "光线和时间按下面的描述，不照搬参考画面的灯光。"))
     parts += [CHARS["style"] + "。", shot["scene"] + "。", "镜头：" + shot["camera"] + "。"]
 
     audios = []

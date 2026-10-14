@@ -45,6 +45,8 @@ SFX = [
     (("叮", "提示音"), "ping", 0.2, -10),
     (("铃",), "phone_ring", 0.2, -10),
     (("关门", "摔门"), "door_slam", 0.2, -12),
+    (("滴答声加速", "滴答加速"), "clock_fast", 0.0, -10),  # 要排在"滴答"前面
+    (("钟表", "滴答"), "clock_tick", 0.0, -14),
     (("椅子",), "chair_scrape", 0.1, -14),
     (("高跟鞋",), "heels_away", 0.2, -10),       # 要排在"脚步"前面
     (("脚步",), "footsteps", 0.1, -16),
@@ -174,21 +176,86 @@ def native_clip(shot, clip, trim=0.0, lines=None):
     return clip
 
 
+def ffmpeg(args):
+    """在 output/ 下运行 ffmpeg（素材都用相对 output/ 的路径）"""
+    r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-hide_banner", "-loglevel", "error"] + args,
+                       cwd=h3.OUTPUT_DIR, capture_output=True)
+    if r.returncode:
+        raise SystemExit("ffmpeg 失败：" + r.stderr.decode("utf-8", "replace")[-800:])
+
+
+def render_post_video(shot, shots_by_id):
+    """后期镜头的画面：有 reuse 的是闪回蒙太奇（每段素材各取一小截快切，切换处白闪），没有的是黑屏片尾卡。
+    输出 output/<镜头id>.mp4（无声），之后和 H3 镜头一样走字幕、调色、混音"""
+    dur, out = shot.get("duration", 5), f"{shot['id']}.mp4"
+    reuse = shot.get("reuse") or []
+    if not reuse:
+        ffmpeg(["-f", "lavfi", "-i", f"color=c=black:s=1344x768:r=24:d={dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", out])
+        return out
+    win = dur / len(reuse)
+    frags = shot.get("fragments") or []
+    args, parts = [], []
+    for i, rid in enumerate(reuse):
+        src = shots_by_id[rid]
+        start = 1.0
+        lines = [l for l in src.get("lines") or [] if l.get("kind") != "内心"]
+        if src.get("native_audio") and lines:
+            # 取这段素材里说出对应台词碎片的那一截（没对上就取第一句），让画面里的人正在开口
+            spans, _ = speech_spans(h3.OUTPUT_DIR / f"{rid}.mp4", len(lines))
+            frag = frags[i]["text"].rstrip("。！？…") if i < len(frags) else ""
+            k = next((j for j, l in enumerate(lines) if frag and frag in l["text"]), 0)
+            a, b = spans[k]
+            start = max(min((a + b) / 2 - win / 2, 5.0 - win), 0)
+        args += ["-ss", f"{start:.2f}", "-t", f"{win:.3f}", "-i", f"{rid}.mp4"]
+        parts.append(f"[{i}:v]fps=24,scale=1344:768,setsar=1,fade=t=in:st=0:d=0.12:color=white[v{i}]")
+    parts.append("".join(f"[v{i}]" for i in range(len(reuse))) + f"concat=n={len(reuse)}:v=1:a=0[v]")
+    ffmpeg(args + ["-filter_complex", ";".join(parts), "-map", "[v]", "-c:v", "libx264", "-crf", "16",
+                   "-pix_fmt", "yuv420p", out])
+    return out
+
+
+def post_extras(shot, clip):
+    """后期镜头的字幕和声音：蒙太奇的台词碎片（带回声、每段一句），片尾卡的大标题和小字。返回新计费字符数"""
+    billed, dur = 0, shot.get("duration", 5)
+    frags = shot.get("fragments") or []
+    win = dur / max(len(shot.get("reuse") or []), 1)
+    for i, f in enumerate(frags):
+        path, _, paid = tts_client.speak_cached(f["text"], f["who"], f.get("emotion"))
+        billed += len(f["text"]) if paid else 0
+        clip["audio"].append({"file": rel(path), "start": round(i * win + 0.05, 2), "gain_db": -3, "echo": True})
+        clip["subtitles"].append({"start": round(i * win, 2), "end": round((i + 1) * win, 2), "text": f["text"], "style": "dialogue"})
+    if not shot.get("reuse"):
+        clip["grade"] = False
+        title, _, small = (shot.get("subtitle") or "").partition("\n")
+        if title:
+            clip["subtitles"].append({"start": 0.8, "end": dur, "text": title, "style": "title"})
+        if small:
+            clip["subtitles"].append({"start": 2.5, "end": dur, "text": small, "style": "card"})
+    return billed
+
+
 def build_clip(shot, trim=0.0):
     clip = {"video": f"{shot['id']}.mp4", "look": shot.get("look") or "neutral", "subtitles": [], "audio": []}
     if trim:
         clip["trim"] = trim
-    if shot.get("subtitle"):
+    if shot.get("subtitle") and shot.get("type") != "post":
         clip["subtitles"].append({"start": 0.0, "end": PLACE_SEC, "text": shot["subtitle"], "style": "place"})
 
     t, billed = LEAD_IN, 0
     lines = shot.get("lines") or []
+    if shot.get("hold"):
+        clip["hold"] = shot["hold"]
+    if shot.get("type") == "post":
+        billed += post_extras(shot, clip)
     if shot.get("native_audio"):
-        # 画面里/画外的台词由 H3 生成；内心独白仍后期配音，和 H3 的环境声叠在一起
-        spoken = [l for l in lines if l.get("kind") != "内心"]
-        lines = [l for l in lines if l.get("kind") == "内心"]
+        # 画面里/画外的台词由 H3 生成（与 run_episode.build_prompt 的规则一致）；
+        # 内心独白、旁白仍后期配音，和 H3 的环境声叠在一起
+        def by_h3(l):
+            return l.get("kind") != "内心" and (l.get("kind") == "画外" or l["who"] in shot["characters"])
+        spoken = [l for l in lines if by_h3(l)]
+        lines = [l for l in lines if not by_h3(l)]
         if spoken and lines:
-            raise SystemExit(f"{shot['id']} 同时有 H3 对白和内心独白，时间不好排，请拆镜")
+            raise SystemExit(f"{shot['id']} 同时有 H3 对白和后期配音（内心/旁白），时间不好排，请拆镜")
         native_clip(shot, clip, trim, spoken)
     for k, line in enumerate(lines):
         path, sec, paid = tts_client.speak_cached(line["text"], line["who"], line.get("emotion"))
@@ -232,7 +299,7 @@ def bgm_by_segment(clips, segs, table):
     """按段落切换背景乐：table = {"1": "bgm_tense", "2": "bgm_sad"}，相邻同曲目的段合并成一条，段与段之间交叉淡变"""
     out, t = [], 0.0
     for clip, seg in zip(clips, segs):
-        dur = clip_seconds(clip["video"], clip.get("trim", 0))
+        dur = clip_seconds(clip["video"], clip.get("trim", 0)) + clip.get("hold", 0)
         name = table.get(str(seg), DEFAULT_BGM[0]["file"].split("/")[-1][:-4])
         if out and out[-1]["_name"] == name:
             out[-1]["end"] = round(t + dur, 3)
@@ -260,11 +327,16 @@ def main():
     ov = json.loads(ov_file.read_text(encoding="utf-8")) if ov_file.exists() else {}
 
     clips, segs, billed, skipped = [], [], 0, []
+    by_id = {s["id"]: s for s in shots}
     for shot in pick(shots, args.shots, args.episode):
-        if shot.get("type") != "h3":
-            skipped.append(f"{shot['id']}（后期镜头，暂不支持）")
-            continue
-        if not (h3.OUTPUT_DIR / f"{shot['id']}.mp4").exists():
+        if shot.get("type") == "post":
+            missing = [r for r in shot.get("reuse") or [] if not (h3.OUTPUT_DIR / f"{r}.mp4").exists()]
+            if missing:
+                skipped.append(f"{shot['id']}（复用的镜头还没生成：{missing}）")
+                continue
+            render_post_video(shot, by_id)
+            print(f"[{shot['id']}] 后期镜头：" + ("闪回蒙太奇" if shot.get("reuse") else "黑屏片尾卡") + " 已生成画面")
+        elif not (h3.OUTPUT_DIR / f"{shot['id']}.mp4").exists():
             skipped.append(f"{shot['id']}（视频还没生成）")
             continue
         extra = dict(ov.get("shots", {}).get(shot["id"], {}))

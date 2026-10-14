@@ -39,6 +39,7 @@ STYLES = {
     "narration": dict(size=40, color=(200, 225, 255), stroke=3, pos="bottom", bold=True),
     "place": dict(size=30, color=(255, 255, 255), stroke=0, pos="topleft", box=(0, 0, 0, 150)),
     "title": dict(size=64, color=(255, 255, 255), stroke=4, pos="center", bold=True),
+    "card": dict(size=34, color=(215, 215, 215), stroke=0, pos="lower"),      # 片尾卡大标题下面的一行小字
 }
 
 
@@ -99,6 +100,8 @@ def place_subtitle(frame, rgba, style):
         x, y = (W - w) // 2, H - int(H * 0.07) - h
     elif pos == "topleft":
         x, y = int(W * 0.03), int(H * 0.05)
+    elif pos == "lower":
+        x, y = (W - w) // 2, int(H * 0.60)
     else:
         x, y = (W - w) // 2, (H - h) // 2
     blit_rgba(frame, rgba, x, y)
@@ -256,12 +259,21 @@ def process_clip(clip, tables, silent_path, default_look="neutral"):
                 paste_screen(frame, tex, quad_at(s["keyframes"], t), alpha=alpha, key=s.get("key"))
         if grader:
             frame = grader(frame, n)
+        base = frame.copy()
         for a, b, rgba, style in subs:
             if a <= t < b:
                 place_subtitle(frame, rgba, style)
         vw.write(frame)
         n += 1
     cap.release()
+    # "hold": 秒 —— 最后一帧定格（5-04 推近眼睛后停住），字幕照常按时间显示
+    for _ in range(int(round(clip.get("hold", 0) * fps)) if n else 0):
+        t, frame = n / fps, base.copy()
+        for a, b, rgba, style in subs:
+            if a <= t < b:
+                place_subtitle(frame, rgba, style)
+        vw.write(frame)
+        n += 1
     vw.release()
     return fps, n / fps
 
@@ -286,7 +298,8 @@ def mux(silent, audio_events, dur, dst):
         parts, labels = [], []
         for k, ev in enumerate(audio_events):
             ms = int(ev.get("start", 0) * 1000)
-            parts.append(f"[{k}:a]adelay={ms}:all=1,volume={ev.get('gain_db', 0)}dB,"
+            echo = ",aecho=0.8:0.6:110|230:0.45|0.25" if ev.get("echo") else ""     # 闪回里的台词碎片：回声
+            parts.append(f"[{k}:a]adelay={ms}:all=1,volume={ev.get('gain_db', 0)}dB{echo},"
                          f"aresample=48000,aformat=channel_layouts=stereo[a{k}]")
             labels.append(f"[a{k}]")
         # 音轨必须用静音补满到画面长度：否则拼接后按顺序播放时，后面镜头的声音会整体提前（音画不同步）

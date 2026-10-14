@@ -186,6 +186,33 @@ def heels_away(sec=4.5, step=0.42):
     return peak_norm(fade(out, 0, 0.4), 0.6)
 
 
+def _tick(strong=True):
+    tt = T(0.05)
+    f = 3200 if strong else 2600
+    s = np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.004) + fft_filter(rng.standard_normal(len(tt)), lo=2000) * np.exp(-tt / 0.002) * 0.4
+    return s
+
+
+def clock_tick(sec=20):
+    """墙上挂钟：每秒一下，"滴""答"交替"""
+    out = np.zeros(int(sec * SR))
+    for k in range(int(sec)):
+        put(out, _tick(k % 2 == 0), 0.2 + k)
+    return peak_norm(out, 0.5)
+
+
+def clock_fast(sec=5.0):
+    """闪回用：滴答声越来越快（间隔从 0.5 秒缩到 0.12 秒）"""
+    out = np.zeros(int(sec * SR))
+    at, gap, k = 0.05, 0.5, 0
+    while at < sec - 0.05:
+        put(out, _tick(k % 2 == 0) * (0.6 + 0.4 * at / sec), at)
+        at += gap
+        gap = max(gap * 0.88, 0.12)
+        k += 1
+    return peak_norm(out, 0.6)
+
+
 def chair_scrape():
     """会议室里几把椅子先后挪动：低频摩擦 + 滑轮声"""
     out = np.zeros(int(3.0 * SR))
@@ -250,6 +277,7 @@ ITEMS = {
     "click": click, "knock": knock, "ping": ping, "elevator_ding": elevator_ding, "phone_ring": phone_ring,
     "heartbeat": heartbeat, "door_slam": door_slam, "room_tone": room_tone,
     "footsteps": footsteps, "heels_away": heels_away, "chair_scrape": chair_scrape,
+    "clock_tick": clock_tick, "clock_fast": clock_fast,
     "bgm_tense": bgm_tense, "bgm_sad": bgm_sad,
 }
 
