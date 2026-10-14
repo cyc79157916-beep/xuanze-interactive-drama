@@ -133,12 +133,11 @@ def speech_spans(path, n_lines, hop=0.01):
     return [(a * hop, b * hop) for a, b in groups], level
 
 
-def native_clip(shot, clip, trim=0.0):
-    """音画同出：台词用 H3 自带音轨，字幕按实际说话时间对齐，音量向本句 TTS 配音看齐。
-    剪掉开头 trim 秒时，自带音轨从 trim 秒处开始取，字幕时间同步前移"""
-    lines = shot.get("lines") or []
-    if any(l.get("kind") == "内心" for l in lines):
-        raise SystemExit(f"{shot['id']} 是音画同出镜头，暂不支持再混内心独白，请拆镜或改回后期配音")
+def native_clip(shot, clip, trim=0.0, lines=None):
+    """音画同出：台词用 H3 自带音轨，字幕按实际说话时间对齐，人声统一到 DIALOGUE_DB。
+    剪掉开头 trim 秒时，自带音轨从 trim 秒处开始取，字幕时间同步前移。
+    lines 为空时（没有台词，或只有内心独白）只取 H3 的环境声/动作声"""
+    lines = lines or []
     video = h3.OUTPUT_DIR / clip["video"]
     if not lines:                                   # 没有台词、只有环境声和动作声的镜头
         ev = {"file": clip["video"], "start": 0, "gain_db": 0}
@@ -183,9 +182,14 @@ def build_clip(shot, trim=0.0):
         clip["subtitles"].append({"start": 0.0, "end": PLACE_SEC, "text": shot["subtitle"], "style": "place"})
 
     t, billed = LEAD_IN, 0
-    lines = [] if shot.get("native_audio") else shot.get("lines") or []
+    lines = shot.get("lines") or []
     if shot.get("native_audio"):
-        native_clip(shot, clip, trim)
+        # 画面里/画外的台词由 H3 生成；内心独白仍后期配音，和 H3 的环境声叠在一起
+        spoken = [l for l in lines if l.get("kind") != "内心"]
+        lines = [l for l in lines if l.get("kind") == "内心"]
+        if spoken and lines:
+            raise SystemExit(f"{shot['id']} 同时有 H3 对白和内心独白，时间不好排，请拆镜")
+        native_clip(shot, clip, trim, spoken)
     for k, line in enumerate(lines):
         path, sec, paid = tts_client.speak_cached(line["text"], line["who"], line.get("emotion"))
         billed += len(line["text"]) if paid else 0

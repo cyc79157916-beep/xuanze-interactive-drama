@@ -1,0 +1,180 @@
+{
+ "out": "final/ep1_seg3.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0.0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   },
+   "end": 25.833
+  }
+ ],
+ "tables": {
+  "ranking": {
+   "title": "各网格业绩排名",
+   "header": [
+    "排名",
+    "姓名",
+    "宽带",
+    "流量扩容",
+    "完成率"
+   ],
+   "col_widths": [
+    1,
+    1.5,
+    1,
+    1.4,
+    1.4
+   ],
+   "rows": [
+    [
+     1,
+     "李娜",
+     45,
+     38,
+     "75%"
+    ],
+    [
+     2,
+     "王芳",
+     38,
+     32,
+     "65%"
+    ],
+    [
+     3,
+     "赵强",
+     35,
+     30,
+     "60%"
+    ],
+    [
+     4,
+     "张晓婷",
+     18,
+     22,
+     "38%"
+    ],
+    [
+     5,
+     "刘明",
+     16,
+     20,
+     "35%"
+    ]
+   ],
+   "highlight_rows": [
+    3
+   ]
+  }
+ },
+ "clips": [
+  {
+   "video": "ep1_3-01.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "第二天",
+     "style": "place"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-01.mp4",
+     "start": 0,
+     "gain_db": 0
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-02.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 1.94,
+     "end": 5.0,
+     "text": "小张啊！每次都帮我解决问题！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-02.mp4",
+     "start": 0,
+     "gain_db": -4.9
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-03.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.4,
+     "end": 3.93,
+     "text": "流量不够就扩个容，每月才加十块。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-03.mp4",
+     "start": 0,
+     "gain_db": -2.9
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-04.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.33,
+     "end": 3.65,
+     "text": "行！你帮我办，改天姐请你吃饭！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-04.mp4",
+     "start": 0,
+     "gain_db": -4.0
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-05.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 5,
+     "text": "终于又完成一个……但还远远不够。",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-05.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
+     "file": "audio/lint/3ef784d6593bf373.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}
