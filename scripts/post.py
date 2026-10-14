@@ -131,6 +131,41 @@ def render_table(spec, size=(960, 540)):
     return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
 
 
+def render_notice(spec, size=(540, 935)):           # 宽高比按 4-08 实拍的手机屏幕（约 1:1.73）
+    """手机锁屏 + 一条消息通知（4-08 小王发来微信）。图标是通用的绿色圆角方块加对话气泡，不画真实 App 的标志。
+    spec: {"app": "微信", "sender": "小王", "text": "…", "clock": "14:32", "date": "10月14日 星期二"}"""
+    W, H = size
+    img = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(img)
+    for y in range(H):                                  # 深蓝到深紫的锁屏渐变
+        u = y / H
+        d.line([(0, y), (W, y)], fill=(int(18 + 20 * u), int(28 + 8 * u), int(58 + 30 * u)))
+    clock = spec.get("clock", "14:32")
+    f = _font(150)
+    d.text(((W - d.textlength(clock, font=f)) / 2, 130), clock, font=f, fill=(255, 255, 255))
+    f = _font(32)
+    date = spec.get("date", "")
+    d.text(((W - d.textlength(date, font=f)) / 2, 320), date, font=f, fill=(225, 230, 240))
+    x0, y0, x1, y1 = 28, 430, W - 28, 430 + 215         # 通知卡片
+    d.rounded_rectangle((x0, y0, x1, y1), radius=34, fill=(242, 242, 245))
+    d.rounded_rectangle((x0 + 24, y0 + 24, x0 + 84, y0 + 84), radius=14, fill=(46, 182, 84))
+    d.ellipse((x0 + 36, y0 + 38, x0 + 72, y0 + 66), fill=(255, 255, 255))
+    d.polygon([(x0 + 44, y0 + 62), (x0 + 40, y0 + 74), (x0 + 54, y0 + 64)], fill=(255, 255, 255))
+    d.text((x0 + 100, y0 + 34), spec.get("app", "消息"), font=_font(28), fill=(90, 90, 96))
+    d.text((x1 - 110, y0 + 34), "现在", font=_font(26), fill=(120, 120, 126))
+    d.text((x0 + 24, y0 + 100), spec.get("sender", ""), font=_font(34, True), fill=(20, 20, 24))
+    body, f = spec.get("text", ""), _font(32)
+    while d.textlength(body, font=f) > x1 - x0 - 48 and len(body) > 1:
+        body = body[:-2] + "…"
+    d.text((x0 + 24, y0 + 144), body, font=f, fill=(40, 40, 46))
+    return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
+
+
+def screen_texture(s, tables):
+    """screens 里写 "table" 用表格，写 "notice" 用手机通知"""
+    return render_notice(s["notice"]) if "notice" in s else render_table(tables[s["table"]])
+
+
 def quad_at(keyframes, t):
     """四角点关键帧线性插值（corner pin），keyframes: [{t, quad:[[x,y]*4]}]，顺序 左上/右上/右下/左下"""
     ks = sorted(keyframes, key=lambda k: k["t"])
@@ -162,6 +197,8 @@ def paste_screen(frame, tex, quad, alpha=1.0, key=None):
     if key:
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         is_fg = gray < key.get("luma", 0)
+        if "bright" in key:                  # 屏幕是暗的（如熄屏手机），比它亮的像素（手）当前景
+            is_fg |= gray > key["bright"]
         if "warm" in key:
             is_fg |= (frame[..., 0].astype(np.int16) - frame[..., 2].astype(np.int16)) < key["warm"]
         fg = is_fg.astype(np.uint8) * 255
@@ -205,7 +242,7 @@ def process_clip(clip, tables, silent_path, default_look="neutral"):
     vw = cv2.VideoWriter(silent_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (W, H))
     subs = [(s["start"], s["end"], render_text(s["text"], s.get("style", "dialogue"), W), s.get("style", "dialogue"))
             for s in clip.get("subtitles", [])]
-    screens = [(s, render_table(tables[s["table"]])) for s in clip.get("screens", [])]
+    screens = [(s, screen_texture(s, tables)) for s in clip.get("screens", [])]
     n = 0
     while True:
         ok, frame = cap.read()
@@ -214,7 +251,9 @@ def process_clip(clip, tables, silent_path, default_look="neutral"):
         t = n / fps
         for s, tex in screens:
             if s.get("start", 0) <= t <= s.get("end", 1e9):
-                paste_screen(frame, tex, quad_at(s["keyframes"], t), key=s.get("key"))
+                fade = s.get("fade_in", 0)       # 屏幕亮起：在 fade_in 秒内从 0 渐变到全亮
+                alpha = min((t - s.get("start", 0)) / fade, 1.0) if fade else 1.0
+                paste_screen(frame, tex, quad_at(s["keyframes"], t), alpha=alpha, key=s.get("key"))
         if grader:
             frame = grader(frame, n)
         for a, b, rgba, style in subs:

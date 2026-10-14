@@ -76,6 +76,16 @@ def scene_ref(spec: str) -> Path:
     return out
 
 
+def pad_audio(src: Path, seconds: float) -> Path:
+    """在音频末尾补静音到指定时长，存为同名 _pad.wav（WAV 也是 H3 接受的参考音频格式）"""
+    dst = src.with_name(f"{src.stem}_pad.wav")
+    if not dst.exists():
+        import imageio_ffmpeg
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-hide_banner", "-loglevel", "error", "-i", str(src),
+                        "-af", f"apad=whole_dur={seconds}", "-ar", "32000", "-ac", "1", str(dst)], check=True)
+    return dst
+
+
 # 音画同出时写进提示词的语气（台词里没写 tone 时按 emotion 取）
 TONE = {"angry": "严厉、愤怒", "sad": "低落、疲惫", "fearful": "犹豫、不安，声音发虚", "happy": "轻松、带着笑意",
         "calm": "平静", "surprised": "吃惊", "disgusted": "厌烦"}
@@ -97,13 +107,17 @@ def build_prompt(shot: dict):
     parts = []
     if intro:
         parts.append("；".join(intro) + "，画面中必须保持这些人物的面孔与参考图一致。")
-    scene = []
+    scene, lock = [], False
     for r in shot.get("scene_refs") or []:
         refs.append(scene_ref(r["from"]))
         scene.append(f"图片{len(refs)}是{r['desc']}")
+        lock |= bool(r.get("lock_positions"))
     if scene:
+        # 默认只借环境和穿着，不借人物的位置和姿势：段 4 第一版参考帧里小王扶着隔板站着，
+        # 结果后面每一镜都照搬了这个姿势和构图。只有排座次时（1-01）才加 lock_positions
         parts.append("；".join(scene) + "。这些是同一个地方在同一场戏里的其他画面：家具、摆设、桌上物品、墙面和灯光，"
-                     "以及每个人所在的位置和穿着，都必须与这些参考画面一致。")
+                     + ("以及每个人所在的位置和穿着，都必须与这些参考画面一致。" if lock else
+                        "以及人物的穿着，都必须与这些参考画面一致；人物的位置、姿势、动作和镜头的景别角度按下面的描述来，不要照搬参考画面。"))
     parts += [CHARS["style"] + "。", shot["scene"] + "。", "镜头：" + shot["camera"] + "。"]
 
     audios = []
@@ -116,8 +130,10 @@ def build_prompt(shot: dict):
             who = line["who"]
             if who not in voice_of:
                 path, sec, _ = tts_client.speak_cached(line["text"], who, line.get("emotion"))
-                if not 2 <= sec <= 15:
-                    raise SystemExit(f"{shot['id']} {who} 的参考音频 {sec:.2f}s，要求 2–15 秒")
+                if sec < 2:
+                    path = pad_audio(path, 2.3)      # H3 要求参考音频 ≥ 2 秒，短台词（如"大家都这么做！"）后面补静音
+                elif sec > 15:
+                    raise SystemExit(f"{shot['id']} {who} 的参考音频 {sec:.2f}s，超过 15 秒")
                 audios.append(path)
                 voice_of[who] = len(audios)
             tone = line.get("tone") or TONE.get(line.get("emotion"), "自然")
@@ -184,11 +200,19 @@ def cmd_shot(args):
             failed.append(sid)
             continue
         print(f"[{sid}] 已提交 task_id={tid}，参考图 {len(refs)} 张", flush=True)
-    for sid in ids:
-        if sid in failed or h3.load_tasks().get(sid, {}).get("status") == "downloaded":
-            continue
-        path = h3.wait_and_download(sid)
-        print(f"[{sid}] 完成 -> {path}")
+    # 先下载已经完成的，再逐个等还在跑的；某一镜超时不影响其他镜头（一次交 7 镜时 4-03 排队超过 20 分钟）
+    pending = [s for s in ids if s not in failed and h3.load_tasks().get(s, {}).get("status") != "downloaded"]
+    pending.sort(key=lambda s: h3.query_task(h3.load_tasks()[s]["task_id"])["status"] not in h3.DONE)
+    late = []
+    for sid in pending:
+        try:
+            path = h3.wait_and_download(sid)
+            print(f"[{sid}] 完成 -> {path}")
+        except TimeoutError as e:
+            print(f"[{sid}] {e}", flush=True)
+            late.append(sid)
+    if late:
+        print(f"还在排队的镜头：{late}。稍后重跑同一条 shot 命令（不加 --force）即可继续下载，不会重复扣费")
     if failed:
         raise SystemExit(f"提交失败的镜头：{failed}")
 

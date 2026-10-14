@@ -1,0 +1,590 @@
+{
+ "out": "final/ep1_seg1-3.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0.0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   },
+   "end": 57.083
+  },
+  {
+   "file": "audio/sfx/bgm_sad.wav",
+   "start": 56.083,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   },
+   "end": 96.083
+  },
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 95.083,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   },
+   "end": 120.917
+  }
+ ],
+ "tables": {
+  "ranking": {
+   "title": "各网格业绩排名",
+   "header": [
+    "排名",
+    "姓名",
+    "宽带",
+    "流量扩容",
+    "完成率"
+   ],
+   "col_widths": [
+    1,
+    1.5,
+    1,
+    1.4,
+    1.4
+   ],
+   "rows": [
+    [
+     1,
+     "李娜",
+     45,
+     38,
+     "75%"
+    ],
+    [
+     2,
+     "王芳",
+     38,
+     32,
+     "65%"
+    ],
+    [
+     3,
+     "赵强",
+     35,
+     30,
+     "60%"
+    ],
+    [
+     4,
+     "张晓婷",
+     18,
+     22,
+     "38%"
+    ],
+    [
+     5,
+     "刘明",
+     16,
+     20,
+     "35%"
+    ]
+   ],
+   "highlight_rows": [
+    3
+   ]
+  }
+ },
+ "clips": [
+  {
+   "video": "ep1_1-01.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "某片区办公室·周例会",
+     "style": "place"
+    }
+   ],
+   "audio": []
+  },
+  {
+   "video": "ep1_1-02.mp4",
+   "look": "cool",
+   "subtitles": [],
+   "audio": [
+    {
+     "file": "audio/sfx/click.wav",
+     "start": 0.15,
+     "gain_db": -8
+    }
+   ],
+   "screens": [
+    {
+     "table": "ranking",
+     "start": 0,
+     "end": 6,
+     "keyframes": [
+      {
+       "t": 0.0,
+       "quad": [
+        [
+         126,
+         40
+        ],
+        [
+         1240,
+         44
+        ],
+        [
+         1257,
+         722
+        ],
+        [
+         104,
+         719
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-03.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 1.19,
+     "end": 5.0,
+     "text": "张晓婷！你这个月才完成18个宽带？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-03.mp4",
+     "start": 0,
+     "gain_db": 0.1
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-04.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.7,
+     "text": "李娜都45个了！四季度完不成，就扣绩效！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/19a23f22bb8e8ff9.mp3",
+     "start": 0.3
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-05.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.99,
+     "text": "还差42个宽带，28个流量扩容……",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/9296acc0330d667c.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/sfx/heartbeat.wav",
+     "start": 0.0,
+     "gain_db": -14
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-06.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.34,
+     "end": 4.24,
+     "text": "下周再看不到起色，我们得谈谈了！散会！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-06.mp4",
+     "start": 0,
+     "gain_db": 0.8
+    },
+    {
+     "file": "audio/sfx/chair_scrape.wav",
+     "start": 3.0,
+     "gain_db": -14
+    },
+    {
+     "file": "audio/sfx/footsteps.wav",
+     "start": 3.6,
+     "gain_db": -16
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-07.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 1.52,
+     "end": 3.56,
+     "text": "晓婷，你就是太老实了。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-07.mp4",
+     "start": 0,
+     "gain_db": -0.7,
+     "seek": 0.75
+    },
+    {
+     "file": "audio/sfx/footsteps.wav",
+     "start": 0.1,
+     "gain_db": -16
+    }
+   ],
+   "trim": 0.75
+  },
+  {
+   "video": "ep1_1-08.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 2.13,
+     "end": 5.0,
+     "text": "找几个熟人挂宽带，过了考核期再退。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-08.mp4",
+     "start": 0,
+     "gain_db": 1.1
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-09.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.58,
+     "end": 2.88,
+     "text": "这……不合规吧？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-09.mp4",
+     "start": 0,
+     "gain_db": -4.9
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-10.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 2.35,
+     "end": 4.82,
+     "text": "系统查不出来，大家都这么干。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-10.mp4",
+     "start": 0,
+     "gain_db": 0.1
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-11.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.22,
+     "end": 3.18,
+     "text": "你不做，业绩垫底，扣了钱怎么办？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-11.mp4",
+     "start": 0,
+     "gain_db": 1.9
+    },
+    {
+     "file": "audio/sfx/heels_away.wav",
+     "start": 3.2,
+     "gain_db": -10
+    }
+   ]
+  },
+  {
+   "video": "ep1_2-01.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "当晚",
+     "style": "place"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_2-01.mp4",
+     "start": 0,
+     "gain_db": 0
+    }
+   ]
+  },
+  {
+   "video": "ep1_2-02.mp4",
+   "look": "warm",
+   "subtitles": [],
+   "audio": [
+    {
+     "file": "ep1_2-02.mp4",
+     "start": 0,
+     "gain_db": 0
+    }
+   ]
+  },
+  {
+   "video": "ep1_2-03.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.34,
+     "end": 5.72,
+     "text": "这个月房贷你交了吗？我被投诉，扣了两千块……",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_2-03.mp4",
+     "start": 0,
+     "gain_db": 2.5
+    }
+   ]
+  },
+  {
+   "video": "ep1_2-04.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 2.15,
+     "end": 5.0,
+     "text": "我知道了，我明天去取钱。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_2-04.mp4",
+     "start": 0,
+     "gain_db": -5.6
+    }
+   ]
+  },
+  {
+   "video": "ep1_2-05.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 1.44,
+     "end": 5.0,
+     "text": "晓婷啊，降压药快吃完了。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_2-05.mp4",
+     "start": 0,
+     "gain_db": 0.8
+    }
+   ]
+  },
+  {
+   "video": "ep1_2-06.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.32,
+     "end": 1.84,
+     "text": "记得开发票。",
+     "style": "dialogue"
+    },
+    {
+     "start": 2.76,
+     "end": 4.19,
+     "text": "好的，妈。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_2-06.mp4",
+     "start": 0,
+     "gain_db": -6.6
+    }
+   ]
+  },
+  {
+   "video": "ep1_2-07.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 3.95,
+     "text": "要是扣了五千，房贷怎么办……",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/ac4b0d766af0c724.mp3",
+     "start": 0.3
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-01.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "第二天",
+     "style": "place"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-01.mp4",
+     "start": 0,
+     "gain_db": 0
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-02.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 1.94,
+     "end": 5.0,
+     "text": "小张啊！每次都帮我解决问题！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-02.mp4",
+     "start": 0,
+     "gain_db": -4.9
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-03.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.4,
+     "end": 3.93,
+     "text": "流量不够就扩个容，每月才加十块。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-03.mp4",
+     "start": 0,
+     "gain_db": -2.9
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-04.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.33,
+     "end": 3.65,
+     "text": "行！你帮我办，改天姐请你吃饭！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-04.mp4",
+     "start": 0,
+     "gain_db": -4.0
+    }
+   ]
+  },
+  {
+   "video": "ep1_3-05.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 5,
+     "text": "终于又完成一个……但还远远不够。",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_3-05.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
+     "file": "audio/lint/3ef784d6593bf373.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}
