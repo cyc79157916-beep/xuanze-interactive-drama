@@ -17,6 +17,7 @@
 import argparse
 import importlib
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -50,6 +51,30 @@ def face_ref(name: str):
     return p if p.exists() else None
 
 
+def scene_ref(spec: str) -> Path:
+    """场景参考图："ep1_1-06.mp4@0.3" → 从已生成的镜头里截这一帧，存到 output/_refs/。
+    用来让同一场景的不同镜头保持同一张桌子、同样的座次和陈设"""
+    video, _, sec = spec.partition("@")
+    out = h3.OUTPUT_DIR / "_refs" / f"{Path(video).stem}_{sec}.jpg"
+    if out.exists():
+        return out
+    import cv2
+    cwd = os.getcwd()
+    os.chdir(h3.OUTPUT_DIR)                      # OpenCV 打不开中文路径
+    try:
+        cap = cv2.VideoCapture(video)
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(float(sec) * cap.get(cv2.CAP_PROP_FPS)))
+        ok, frame = cap.read()
+        cap.release()
+    finally:
+        os.chdir(cwd)
+    if not ok:
+        raise SystemExit(f"场景参考图截不出来：output/{spec}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes())
+    return out
+
+
 # 音画同出时写进提示词的语气（台词里没写 tone 时按 emotion 取）
 TONE = {"angry": "严厉、愤怒", "sad": "低落、疲惫", "fearful": "犹豫、不安，声音发虚", "happy": "轻松、带着笑意",
         "calm": "平静", "surprised": "吃惊", "disgusted": "厌烦"}
@@ -71,6 +96,13 @@ def build_prompt(shot: dict):
     parts = []
     if intro:
         parts.append("；".join(intro) + "，画面中必须保持这些人物的面孔与参考图一致。")
+    scene = []
+    for r in shot.get("scene_refs") or []:
+        refs.append(scene_ref(r["from"]))
+        scene.append(f"图片{len(refs)}是{r['desc']}")
+    if scene:
+        parts.append("；".join(scene) + "。这些是同一间屋子在同一场戏里的其他画面：桌椅、座次、桌上物品、窗帘、空调柜机等陈设，"
+                     "以及每个人坐的位置和穿着，都必须与这些参考画面一致。")
     parts += [CHARS["style"] + "。", shot["scene"] + "。", "镜头：" + shot["camera"] + "。"]
 
     audios = []

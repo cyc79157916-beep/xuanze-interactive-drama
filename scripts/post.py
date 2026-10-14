@@ -173,12 +173,12 @@ def paste_screen(frame, tex, quad, alpha=1.0, key=None):
 
 
 # ------------------------------------------------------------------ 单个片段
-def sample_frames(video, n=6):
-    """均匀抽样几帧，给调色做统计（同一个片段用同一套参数，避免帧间闪烁）"""
+def sample_frames(video, n=6, skip=0):
+    """均匀抽样几帧，给调色做统计（同一个片段用同一套参数，避免帧间闪烁）；skip 为剪掉的开头帧数"""
     cap = cv2.VideoCapture(video)
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     frames = []
-    for i in np.linspace(0, total - 1, n).astype(int):
+    for i in np.linspace(skip, total - 1, n).astype(int):
         cap.set(cv2.CAP_PROP_POS_FRAMES, int(i))
         ok, f = cap.read()
         if ok:
@@ -189,14 +189,18 @@ def sample_frames(video, n=6):
 
 def process_clip(clip, tables, silent_path, default_look="neutral"):
     """逐帧：屏幕表格 → 统一调色 → 字幕，写出无声 mp4。返回 (fps, 实际时长秒)。
-    片段里写 "grade": false 可关闭调色，"look": "cool|neutral|warm|night" 选场景色调"""
-    grader = None
-    if clip.get("grade", True):
-        grader = grade.Grader(sample_frames(clip["video"]), look=clip.get("look", default_look))
+    片段里写 "grade": false 可关闭调色，"look": "cool|neutral|warm|night" 选场景色调；
+    "trim": 秒 剪掉素材开头（例如 H3 坏帧）。字幕、屏幕贴图的时间都按剪完后的片段计"""
     cap = cv2.VideoCapture(clip["video"])
     if not cap.isOpened():
         raise SystemExit(f"打不开视频 output/{clip['video']}")
     fps = cap.get(cv2.CAP_PROP_FPS)
+    skip = int(round(clip.get("trim", 0) * fps))
+    grader = None
+    if clip.get("grade", True):
+        grader = grade.Grader(sample_frames(clip["video"], skip=skip), look=clip.get("look", default_look))
+    for _ in range(skip):                      # 逐帧读掉，比按帧号跳转更准
+        cap.read()
     W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     vw = cv2.VideoWriter(silent_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (W, H))
     subs = [(s["start"], s["end"], render_text(s["text"], s.get("style", "dialogue"), W), s.get("style", "dialogue"))
@@ -237,7 +241,8 @@ def mux(silent, audio_events, dur, dst):
     wav = dst[:-4] + ".wav"
     args = []
     for ev in audio_events:
-        args += ["-i", ev["file"]]
+        # seek：从素材的第几秒开始取声音（剪过开头的音画同出镜头，自带音轨要跟着画面一起剪）
+        args += (["-ss", f"{ev['seek']:.3f}"] if ev.get("seek") else []) + ["-i", ev["file"]]
     if audio_events:
         parts, labels = [], []
         for k, ev in enumerate(audio_events):

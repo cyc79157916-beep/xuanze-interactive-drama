@@ -67,9 +67,9 @@ def pick(shots, spec, episode):
     return [s for s in shots if s["id"] in want]
 
 
-def sfx_for(desc):
+def sfx_for(desc, trim=0.0):
     """audio 字段 → 音效事件。某个音效后面写 "@秒" 可指定起点，例如 "椅子挪动声@3.2、脚步声@3.6"
-    （音画同出的镜头动作时间跟着台词走，音效要对上动作）"""
+    （音画同出的镜头动作时间跟着台词走，音效要对上动作）。@秒 按素材原始时间写，剪掉开头 trim 秒后自动前移"""
     events, unknown = [], []
     for part in filter(None, (desc or "").replace("，", "、").split("、")):
         part, _, at = part.partition("@")
@@ -77,7 +77,8 @@ def sfx_for(desc):
             continue
         hit = next((x for x in SFX if any(k in part for k in x[0])), None)
         if hit:
-            events.append({"file": f"audio/sfx/{hit[1]}.wav", "start": float(at) if at else hit[2], "gain_db": hit[3]})
+            start = max(float(at) - trim, 0) if at else hit[2]
+            events.append({"file": f"audio/sfx/{hit[1]}.wav", "start": round(start, 2), "gain_db": hit[3]})
         else:
             unknown.append(part)
     return events, unknown
@@ -130,36 +131,46 @@ def speech_spans(path, n_lines, hop=0.01):
     return [(a * hop, b * hop) for a, b in groups], level
 
 
-def native_clip(shot, clip):
-    """音画同出：台词用 H3 自带音轨，字幕按实际说话时间对齐，音量向本句 TTS 配音看齐"""
+def native_clip(shot, clip, trim=0.0):
+    """音画同出：台词用 H3 自带音轨，字幕按实际说话时间对齐，音量向本句 TTS 配音看齐。
+    剪掉开头 trim 秒时，自带音轨从 trim 秒处开始取，字幕时间同步前移"""
     lines = shot.get("lines") or []
     if any(l.get("kind") == "内心" for l in lines):
         raise SystemExit(f"{shot['id']} 是音画同出镜头，暂不支持再混内心独白，请拆镜或改回后期配音")
     video = h3.OUTPUT_DIR / clip["video"]
     spans, level = speech_spans(video, len(lines))
+    if spans[0][0] < trim:
+        raise SystemExit(f"{shot['id']} 剪掉开头 {trim}s 会切掉台词（人声从 {spans[0][0]:.2f}s 开始）")
     ref_path, _, _ = tts_client.speak_cached(lines[0]["text"], lines[0]["who"], lines[0].get("emotion"))
     ref = env_db(decode_mono(ref_path))
     ref_level = float(np.mean(ref[ref > max(ref.max() - 20, -50)]))
     gain = float(np.clip(ref_level - level, -12, 12))
-    dur = shot.get("duration", 5)
+    dur = shot.get("duration", 5) - trim
+    spans = [(a - trim, b - trim) for a, b in spans]
     for k, (line, (a, b)) in enumerate(zip(lines, spans)):
         nxt = spans[k + 1][0] if k + 1 < len(spans) else dur
         clip["subtitles"].append({"start": round(max(a - 0.05, 0), 2), "end": round(min(b + HOLD, nxt), 2),
                                   "text": line["text"], "style": "dialogue"})
-    clip["audio"].append({"file": clip["video"], "start": 0, "gain_db": round(gain, 1)})
-    print(f"[{shot['id']}] 音画同出：检测到人声 {[(round(a, 2), round(b, 2)) for a, b in spans]}，音量补偿 {gain:+.1f} dB")
+    ev = {"file": clip["video"], "start": 0, "gain_db": round(gain, 1)}
+    if trim:
+        ev["seek"] = trim
+    clip["audio"].append(ev)
+    print(f"[{shot['id']}] 音画同出：人声 {[(round(a, 2), round(b, 2)) for a, b in spans]}（剪完后的时间），"
+          f"音量补偿 {gain:+.1f} dB" + (f"，剪掉开头 {trim}s" if trim else ""))
     return clip
 
 
-def build_clip(shot):
+def build_clip(shot, trim=0.0):
     clip = {"video": f"{shot['id']}.mp4", "look": shot.get("look") or "neutral", "subtitles": [], "audio": []}
+    if trim:
+        clip["trim"] = trim
     if shot.get("subtitle"):
         clip["subtitles"].append({"start": 0.0, "end": PLACE_SEC, "text": shot["subtitle"], "style": "place"})
 
     t, billed = LEAD_IN, 0
     lines = [] if shot.get("native_audio") else shot.get("lines") or []
     if shot.get("native_audio"):
-        native_clip(shot, clip)
+        native_clip(shot, clip, trim)
     for k, line in enumerate(lines):
         path, sec, paid = tts_client.speak_cached(line["text"], line["who"], line.get("emotion"))
         billed += len(line["text"]) if paid else 0
@@ -170,7 +181,7 @@ def build_clip(shot):
         clip["audio"].append({"file": rel(path), "start": round(t, 2)})
         t = nxt
 
-    events, unknown = sfx_for(shot.get("audio"))
+    events, unknown = sfx_for(shot.get("audio"), trim)
     clip["audio"] += events
     return clip, billed, unknown
 
@@ -204,11 +215,13 @@ def main():
         if not (h3.OUTPUT_DIR / f"{shot['id']}.mp4").exists():
             skipped.append(f"{shot['id']}（视频还没生成）")
             continue
-        clip, b, unknown = build_clip(shot)
+        extra = dict(ov.get("shots", {}).get(shot["id"], {}))
+        trim = float(extra.pop("trim", 0) or 0)          # 剪开头要在算字幕、音效时间之前知道
+        clip, b, unknown = build_clip(shot, trim)
         billed += b
         if unknown:
             print(f"[{shot['id']}] 没有对应音效，已跳过：{'、'.join(unknown)}")
-        clips.append(merge(clip, ov.get("shots", {}).get(shot["id"], {})))
+        clips.append(merge(clip, {k: v for k, v in extra.items() if not k.startswith("_")}))
 
     if not clips:
         raise SystemExit("没有可用的镜头：" + "；".join(skipped))
