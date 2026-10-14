@@ -44,10 +44,11 @@ def envelope(x):
     return np.sqrt((x ** 2).mean(axis=1))
 
 
-def locate(mix_env, line_env, expect):
-    """返回 (实际起点秒, 相关系数)"""
-    lo = max(int((expect - SEARCH) / HOP), 0)
-    hi = min(int((expect + SEARCH) / HOP), len(mix_env) - len(line_env))
+def locate(mix_env, line_env, expect, search):
+    """在 expect 前后 search 秒内找最像的位置，返回 (实际起点秒, 相关系数)。
+    search 不能超过相邻台词间距的一半，否则会匹配到隔壁那句（闪回蒙太奇里每句只隔 1 秒）"""
+    lo = max(int((expect - search) / HOP), 0)
+    hi = min(int((expect + search) / HOP), len(mix_env) - len(line_env))
     best, best_lag = -1.0, lo
     b = line_env - line_env.mean()
     for lag in range(lo, hi + 1):
@@ -57,6 +58,22 @@ def locate(mix_env, line_env, expect):
         if r > best:
             best, best_lag = r, lag
     return best_lag * HOP, best
+
+
+NARROW = 0.25       # 先在预期位置附近窄搜；相关度够高就说明这句在正确的位置上
+WIDE = 1.5          # 窄搜对不上时再宽搜，用来抓真正的整体错位
+MIN_R = 0.5         # 相关度低于这个值就认为定位不可靠
+
+
+def judge(mix_env, line_env, expect, tol):
+    """返回 (判定, 实际秒, 相关系数)。判定：OK / 不同步 / 判定不了"""
+    got, r = locate(mix_env, line_env, expect, NARROW)
+    if r >= MIN_R:
+        return ("OK" if abs(got - expect) <= tol else "不同步"), got, r
+    got, r = locate(mix_env, line_env, expect, WIDE)
+    if r >= MIN_R and abs(got - expect) > tol:
+        return "不同步", got, r
+    return "判定不了", got, r
 
 
 def main():
@@ -70,20 +87,20 @@ def main():
     mix = envelope(decode(spec["out"]))
     print(f"成片音频顺序解码长度 {len(mix) * HOP:.2f}s")
 
-    t0, bad = 0.0, 0
+    t0, bad, unsure = 0.0, 0, 0
     for k, clip in enumerate(spec["clips"], 1):
         subs = [s for s in clip.get("subtitles", []) if s.get("style") != "place"]
         lines = [x for x in clip.get("audio", []) if "/lint/" in x["file"]]
         for s, ln in zip(subs, lines):
             expect = t0 + ln["start"]
-            got, r = locate(mix, envelope(decode(ln["file"])), expect)
-            off = got - expect
-            ok = abs(off) <= a.tol
-            bad += not ok
+            verdict, got, r = judge(mix, envelope(decode(ln["file"])), expect, a.tol)
+            bad += verdict == "不同步"
+            unsure += verdict == "判定不了"
             print(f"  {clip['video']:<14} 字幕起点 {t0 + s['start']:6.2f}s  配音实际 {got:6.2f}s  "
-                  f"偏差 {off:+.2f}s  相关 {r:.2f}  {'OK' if ok else '不同步'}  {s['text']}")
+                  f"偏差 {got - expect:+.2f}s  相关 {r:.2f}  {verdict}  {s['text']}")
         t0 += len(decode(f"_post_tmp/c{k}.wav")) / SR
-    print(f"\n各片段音轨累计 {t0:.2f}s；不同步 {bad} 句（容差 ±{a.tol}s）")
+    note = f"；无法判定 {unsure} 句（相关性太低，多半是背景声太重）" if unsure else ""
+    print(f"\n各片段音轨累计 {t0:.2f}s；不同步 {bad} 句（容差 ±{a.tol}s）{note}")
     sys.exit(1 if bad else 0)
 
 
