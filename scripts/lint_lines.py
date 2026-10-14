@@ -32,11 +32,11 @@ GAP = 0.35         # 同一镜头里换人说话的停顿
 # 音色见 shots/voices.json（tts_client.voice_for）
 
 def load_rows(episode):
-    """[(镜头号, 可用秒数, [(说话人, 说明, 文本)])]，只保留有台词的镜头"""
+    """[(镜头号, 可用秒数, [(说话人, 说明, 文本, 情绪)])]，只保留有台词的镜头"""
     shots = json.loads((HERE / "shots" / f"episode{episode}.json").read_text(encoding="utf-8"))
     rows = []
     for s in shots:
-        lines = [(l["who"], l.get("kind", ""), l["text"]) for l in s.get("lines") or []]
+        lines = [(l["who"], l.get("kind", ""), l["text"], l.get("emotion")) for l in s.get("lines") or []]
         if lines:
             avail = s.get("duration", SHOT_SEC) - LEAD_IN - TAIL
             rows.append((s["id"].split("_", 1)[-1], avail, lines))
@@ -50,8 +50,8 @@ def main():
     report, billed_chars = [], 0
     for shot, avail, lines in load_rows(args.episode):
         total, detail = 0.0, []
-        for k, (who, kind, text) in enumerate(lines):
-            _, sec, billed = tts_client.speak_cached(text, who)
+        for k, (who, kind, text, emotion) in enumerate(lines):
+            _, sec, billed = tts_client.speak_cached(text, who, emotion)
             billed_chars += len(text) if billed else 0
             total += sec + (GAP if k else 0)
             detail.append((who, text, sec))

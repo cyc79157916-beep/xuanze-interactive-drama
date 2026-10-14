@@ -9,6 +9,7 @@
 - 视频：output/<镜头id>.mp4（没下载的镜头跳过并提示）；色调取镜头的 look
 - 台词：逐句配音走 tts_client.speak_cached（和 lint_lines.py 共用缓存，预检过的台词不再计费），
   第一句从 LEAD_IN 开口、换人停 GAP；内心独白用 inner 样式，旁白用 narration，其余用 dialogue
+- 音画同出镜头（native_audio）：不叠配音，直接用 H3 自带音轨；字幕按音轨里检测到的说话区间对齐
 - 场景字幕：镜头的 subtitle → place 样式，显示 0–3 秒
 - 音效：按 audio 字段里的关键词对应 output/audio/sfx/*.wav；背景乐统一在整段铺 bgm
 - 手工补充（排名表、屏幕四角坐标、音量微调）写在 shots/post_overrides_ep{N}.json：
@@ -17,8 +18,12 @@
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
+
+import imageio_ffmpeg
+import numpy as np
 
 import h3_client as h3
 import tts_client
@@ -75,15 +80,85 @@ def sfx_for(desc):
     return events, unknown
 
 
+def decode_mono(path, sr=16000):
+    """用 ffmpeg 把音频（或视频里的音轨）解码成单声道 float 数组"""
+    r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-i", str(path),
+                        "-vn", "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768
+
+
+def env_db(x, sr=16000, hop=0.01):
+    n = int(sr * hop)
+    x = x[: len(x) // n * n].reshape(-1, n)
+    return 20 * np.log10(np.sqrt((x ** 2).mean(axis=1)) + 1e-9)
+
+
+def speech_spans(path, n_lines, hop=0.01):
+    """H3 自带音轨里的说话区间 [(起, 止)]，按停顿最长的位置切成 n_lines 段（每句台词一段）。
+    阈值取峰值下 20 dB（不低于 -50 dB），短于 0.3 秒的停顿算同一句；返回 (区间, 说话部分的平均 dB)"""
+    e = env_db(decode_mono(path), hop=hop)
+    on = e > max(e.max() - 20, -50)
+    segs, start = [], None
+    for i, v in enumerate(np.append(on, False)):
+        if v and start is None:
+            start = i
+        elif not v and start is not None:
+            segs.append([start, i])
+            start = None
+    merged = []
+    for s in segs:
+        if merged and (s[0] - merged[-1][1]) * hop < 0.3:
+            merged[-1][1] = s[1]
+        else:
+            merged.append(s)
+    merged = [s for s in merged if (s[1] - s[0]) * hop >= 0.12]
+    if len(merged) < n_lines:
+        raise SystemExit(f"{path} 只检测到 {len(merged)} 段人声，台词有 {n_lines} 句；请人工核对这一镜的声音")
+    gaps = sorted(range(len(merged) - 1), key=lambda i: merged[i + 1][0] - merged[i][1], reverse=True)[: n_lines - 1]
+    groups, cur = [], [merged[0][0], merged[0][1]]
+    for i in range(len(merged) - 1):
+        if i in gaps:
+            groups.append(cur)
+            cur = [merged[i + 1][0], merged[i + 1][1]]
+        else:
+            cur[1] = merged[i + 1][1]
+    groups.append(cur)
+    level = float(np.mean(e[on])) if on.any() else -60.0
+    return [(a * hop, b * hop) for a, b in groups], level
+
+
+def native_clip(shot, clip):
+    """音画同出：台词用 H3 自带音轨，字幕按实际说话时间对齐，音量向本句 TTS 配音看齐"""
+    lines = shot.get("lines") or []
+    if any(l.get("kind") in ("画外", "内心") for l in lines):
+        raise SystemExit(f"{shot['id']} 是音画同出镜头，暂不支持再混画外/内心台词，请拆镜或改回后期配音")
+    video = h3.OUTPUT_DIR / clip["video"]
+    spans, level = speech_spans(video, len(lines))
+    ref_path, _, _ = tts_client.speak_cached(lines[0]["text"], lines[0]["who"], lines[0].get("emotion"))
+    ref = env_db(decode_mono(ref_path))
+    ref_level = float(np.mean(ref[ref > max(ref.max() - 20, -50)]))
+    gain = float(np.clip(ref_level - level, -12, 12))
+    dur = shot.get("duration", 5)
+    for k, (line, (a, b)) in enumerate(zip(lines, spans)):
+        nxt = spans[k + 1][0] if k + 1 < len(spans) else dur
+        clip["subtitles"].append({"start": round(max(a - 0.05, 0), 2), "end": round(min(b + HOLD, nxt), 2),
+                                  "text": line["text"], "style": "dialogue"})
+    clip["audio"].append({"file": clip["video"], "start": 0, "gain_db": round(gain, 1)})
+    print(f"[{shot['id']}] 音画同出：检测到人声 {[(round(a, 2), round(b, 2)) for a, b in spans]}，音量补偿 {gain:+.1f} dB")
+    return clip
+
+
 def build_clip(shot):
     clip = {"video": f"{shot['id']}.mp4", "look": shot.get("look") or "neutral", "subtitles": [], "audio": []}
     if shot.get("subtitle"):
         clip["subtitles"].append({"start": 0.0, "end": PLACE_SEC, "text": shot["subtitle"], "style": "place"})
 
     t, billed = LEAD_IN, 0
-    lines = shot.get("lines") or []
+    lines = [] if shot.get("native_audio") else shot.get("lines") or []
+    if shot.get("native_audio"):
+        native_clip(shot, clip)
     for k, line in enumerate(lines):
-        path, sec, paid = tts_client.speak_cached(line["text"], line["who"])
+        path, sec, paid = tts_client.speak_cached(line["text"], line["who"], line.get("emotion"))
         billed += len(line["text"]) if paid else 0
         style = "narration" if line["who"] == "旁白" else "inner" if line.get("kind") == "内心" else "dialogue"
         nxt = t + sec + GAP

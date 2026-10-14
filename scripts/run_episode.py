@@ -50,8 +50,16 @@ def face_ref(name: str):
     return p if p.exists() else None
 
 
+# 音画同出时写进提示词的语气（台词里没写 tone 时按 emotion 取）
+TONE = {"angry": "严厉、愤怒", "sad": "低落、疲惫", "fearful": "犹豫、不安，声音发虚", "happy": "轻松、带着笑意",
+        "calm": "平静", "surprised": "吃惊", "disgusted": "厌烦"}
+
+
 def build_prompt(shot: dict):
-    """返回 (提示词, 参考图列表)。参考图顺序即提示词里的 图片1、图片2…"""
+    """返回 (提示词, 参考图列表, 参考音频列表)。参考图顺序即提示词里的 图片1、图片2…，参考音频即 音频1、音频2…
+
+    shot["native_audio"] 为真时走"音画同出"：画面里说话的台词（不含画外、内心）写进提示词，
+    让 H3 生成人声和嘴型；每个说话人附一段本句的 TTS 配音作为音色参考（2–15 秒）"""
     refs, intro = [], []
     for name in shot["characters"]:
         p = face_ref(name)
@@ -62,8 +70,28 @@ def build_prompt(shot: dict):
     parts = []
     if intro:
         parts.append("；".join(intro) + "，画面中必须保持这些人物的面孔与参考图一致。")
-    parts += [CHARS["style"] + "。", shot["scene"] + "。", "镜头：" + shot["camera"] + "。", CHARS["negative"] + "。"]
-    return "".join(parts), refs
+    parts += [CHARS["style"] + "。", shot["scene"] + "。", "镜头：" + shot["camera"] + "。"]
+
+    audios = []
+    if shot.get("native_audio"):
+        voice_of, said = {}, []
+        for line in shot.get("lines") or []:
+            if line.get("kind") in ("画外", "内心") or line["who"] not in shot["characters"]:
+                continue
+            who = line["who"]
+            if who not in voice_of:
+                path, sec, _ = tts_client.speak_cached(line["text"], who, line.get("emotion"))
+                if not 2 <= sec <= 15:
+                    raise SystemExit(f"{shot['id']} {who} 的参考音频 {sec:.2f}s，要求 2–15 秒")
+                audios.append(path)
+                voice_of[who] = len(audios)
+            tone = line.get("tone") or TONE.get(line.get("emotion"), "自然")
+            said.append(f"{who}用中文普通话开口说（语气{tone}，音色与音频{voice_of[who]}一致）：“{line['text']}”")
+        if said:
+            parts.append("对白：" + "；然后".join(said) + "。说话人的嘴型与台词同步，没有说话的人闭着嘴。")
+            parts.append("声音：只有上面的人物对白和轻微的环境声，没有背景音乐，没有旁白，也没有其他人说话。")
+    parts.append(CHARS["negative"] + "。")
+    return "".join(parts), refs, audios
 
 
 def cmd_faces(args):
@@ -89,8 +117,8 @@ def cmd_pick(args):
 
 def cmd_prompt(args):
     for sid in map(shot_id, args.ids):
-        text, refs = build_prompt(SHOTS[sid])
-        print(f"--- {sid}  参考图 {len(refs)} 张  {[r.parent.name for r in refs]}\n{text}\n")
+        text, refs, audios = build_prompt(SHOTS[sid])
+        print(f"--- {sid}  参考图 {len(refs)} 张  {[r.parent.name for r in refs]}  参考音频 {len(audios)} 段\n{text}\n")
 
 
 def cmd_shot(args):
@@ -106,9 +134,9 @@ def cmd_shot(args):
             moved = h3.archive_take(sid)
             print(f"[{sid}] 上一版已归档" + (f" -> {moved.name}" if moved else "（没有视频文件）"))
         shot = SHOTS[sid]
-        text, refs = build_prompt(shot)
+        text, refs, audios = build_prompt(shot)
         try:
-            tid = h3.submit_video(sid, text, refs=refs, duration=shot["duration"])
+            tid = h3.submit_video(sid, text, refs=refs, audios=audios, duration=shot["duration"])
         except RuntimeError as e:
             print(f"[{sid}] {e}", flush=True)
             failed.append(sid)

@@ -96,6 +96,10 @@ def to_data_url(path: Path) -> str:
         mime = "image/png"
     elif raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
         mime = "image/webp"
+    elif raw[:4] == b"RIFF" and raw[8:12] == b"WAVE":
+        mime = "audio/wav"
+    elif raw[:3] == b"ID3" or (raw[0] == 0xFF and raw[1] & 0xE0 == 0xE0):
+        mime = "audio/mp3"          # 不能写 audio/mpeg：H3 按子类型判断扩展名，报 audio format ".mpeg" not allowed
     else:
         mime = mimetypes.guess_type(str(path))[0] or "image/png"
     return f"data:{mime};base64," + base64.b64encode(raw).decode()
@@ -105,6 +109,12 @@ def image_part(src, role="reference_image") -> dict:
     """本地文件 -> Data URL；http(s) 地址 -> 原样使用"""
     url = src if str(src).startswith("http") else to_data_url(Path(src))
     return {"type": "image_url", "image_url": {"url": url}, "role": role}
+
+
+def audio_part(src, role="reference_audio") -> dict:
+    """参考音频（音色）：WAV/MP3，单段 2–15 秒，最多 3 段、总长 ≤ 15 秒；只能用在多模态参考模式"""
+    url = src if str(src).startswith("http") else to_data_url(Path(src))
+    return {"type": "audio_url", "audio_url": {"url": url}, "role": role}
 
 
 # ------------------------------------------------------------------ 任务登记
@@ -176,9 +186,10 @@ def generate_image(prompt, *, aspect_ratio="3:4", n=1, subject_ref=None, save_di
 
 
 # ------------------------------------------------------------------ H3 视频
-def submit_video(shot_id, text, *, refs=(), duration=5, resolution="768P", ratio="16:9") -> str:
-    """提交一个镜头，返回 task_id，并立刻登记。refs 为人脸参考图路径/URL，按顺序对应 提示词里的 图片1、图片2…"""
-    content = [{"type": "text", "text": text}] + [image_part(p) for p in refs]
+def submit_video(shot_id, text, *, refs=(), audios=(), duration=5, resolution="768P", ratio="16:9") -> str:
+    """提交一个镜头，返回 task_id，并立刻登记。refs 为人脸参考图路径/URL，按顺序对应 提示词里的 图片1、图片2…；
+    audios 为参考音频（角色音色），按顺序对应 提示词里的 音频1、音频2…"""
+    content = [{"type": "text", "text": text}] + [image_part(p) for p in refs] + [audio_part(a) for a in audios]
     payload = {
         "model": VIDEO_MODEL,
         "content": content,
@@ -201,6 +212,7 @@ def submit_video(shot_id, text, *, refs=(), duration=5, resolution="768P", ratio
         status="submitted",
         submitted_at=time.strftime("%Y-%m-%d %H:%M:%S"),
         refs=[str(p) for p in refs],
+        audios=[str(a) for a in audios],
         duration=duration,
         resolution=resolution,
         ratio=ratio,

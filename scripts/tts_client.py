@@ -74,21 +74,24 @@ def synthesize(text, voice_id, out_path: Path, *, speed=1.0, vol=1.0, pitch=0,
 
 
 def voice_for(who):
-    """返回 (voice_id, speed)；没配音色的说话人用 _default 指定的角色"""
+    """返回 (voice_id, speed, pitch)；没配音色的说话人用 _default 指定的角色"""
     cast = json.loads(CAST_FILE.read_text(encoding="utf-8"))
     v = cast["voices"].get(who) or cast["voices"][cast["_default"]]
-    return v["voice"], v.get("speed", 1.0)
+    return v["voice"], v.get("speed", 1.0), v.get("pitch", 0)
 
 
-def speak_cached(text, who):
-    """合成一句台词，返回 (mp3 路径, 秒数, 本次是否计费)。同一音色、语速、文本只合成一次"""
-    voice, speed = voice_for(who)
-    key = hashlib.sha1(f"{voice}|{speed}|{text}".encode("utf-8")).hexdigest()[:16]
+def speak_cached(text, who, emotion=None):
+    """合成一句台词，返回 (mp3 路径, 秒数, 本次是否计费)。同一音色、语速、音调、情绪、文本只合成一次。
+    emotion：happy/sad/angry/fearful/disgusted/surprised/calm（speech-2.8-hd 实测可用），None 为不指定"""
+    voice, speed, pitch = voice_for(who)
+    # 键沿用旧格式，音调、情绪只在设置了时才加进去，旧缓存仍然命中
+    raw = f"{voice}|{speed}|{text}" + (f"|p{pitch}" if pitch else "") + (f"|e{emotion}" if emotion else "")
+    key = hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
     path = LINE_DIR / f"{key}.mp3"
     cache = json.loads(LINE_CACHE.read_text(encoding="utf-8")) if LINE_CACHE.exists() else {}
     if key in cache and path.exists():
         return path, cache[key], False
-    info = synthesize(text, voice, path, speed=speed)
+    info = synthesize(text, voice, path, speed=speed, pitch=pitch, emotion=emotion)
     cache[key] = info["audio_length"] / 1000.0
     h3.STATE_DIR.mkdir(parents=True, exist_ok=True)
     LINE_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")

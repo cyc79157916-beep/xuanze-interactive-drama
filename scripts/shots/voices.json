@@ -1,14 +1,20 @@
 {
-  "_说明": "角色 → TTS 音色。初步音色，用户在 output/audio/audition/index.html 试听选定后只改这里；改完要重跑 lint_lines.py。未列出的说话人用 _default 指定的角色音色。",
+  "_说明": "角色 → TTS 音色。2026-10-14 用户试听后选定（括号里是试听页的选项）。改完要重跑 lint_lines.py。未列出的说话人用 _default 指定的角色音色。pitch 省略为 0。",
   "_default": "旁白",
   "voices": {
-    "片区经理": {"voice": "Chinese (Mandarin)_Reliable_Executive", "speed": 1.0},
-    "张晓婷": {"voice": "Chinese (Mandarin)_Gentle_Senior", "speed": 0.95},
-    "李娜": {"voice": "female-yujie", "speed": 1.0},
-    "老公": {"voice": "Chinese (Mandarin)_Southern_Young_Man", "speed": 0.98},
-    "婆婆": {"voice": "Chinese (Mandarin)_Kind-hearted_Elder", "speed": 0.9},
-    "王姐": {"voice": "Chinese (Mandarin)_Kind-hearted_Antie", "speed": 1.0},
-    "小王": {"voice": "Chinese (Mandarin)_Unrestrained_Young_Man", "speed": 1.05},
-    "旁白": {"voice": "Chinese (Mandarin)_Radio_Host", "speed": 0.9}
+    "片区经理": {"voice": "male-qn-badao", "speed": 1.0, "pitch": -1, "_选项": "B"},
+    "张晓婷": {"voice": "Chinese (Mandarin)_Gentle_Senior", "speed": 0.95, "_选项": "A"},
+    "李娜": {"voice": "female-tianmei", "speed": 1.05, "_选项": "C"},
+    "老公": {"voice": "Chinese (Mandarin)_Gentle_Youth", "speed": 0.95, "pitch": -1, "_选项": "B"},
+    "婆婆": {"voice": "Chinese (Mandarin)_Kind-hearted_Elder", "speed": 0.9, "_选项": "A"},
+    "王姐": {"voice": "Chinese (Mandarin)_Kind-hearted_Antie", "speed": 1.05, "_选项": "A"},
+    "小王": {"voice": "Chinese (Mandarin)_Stubborn_Friend", "speed": 1.05, "_选项": "C"},
+    "刘阿姨": {"voice": "female-chengshu", "speed": 0.95, "pitch": -2, "_选项": "C"},
+    "纪检组长": {"voice": "Chinese (Mandarin)_Sincere_Adult", "speed": 0.92, "pitch": -2, "_选项": "C"},
+    "纪检组员": {"voice": "Chinese (Mandarin)_Gentleman", "speed": 1.0, "_选项": "B"},
+    "民警": {"voice": "Chinese (Mandarin)_News_Anchor", "speed": 1.0, "_选项": "A"},
+    "法官": {"voice": "Chinese (Mandarin)_News_Anchor", "speed": 0.88, "pitch": -2, "_选项": "B（和民警是同一底层音色，只是更慢更低）"},
+    "交警": {"voice": "male-qn-jingying", "speed": 1.0, "_选项": "B"},
+    "旁白": {"voice": "Chinese (Mandarin)_Lyrical_Voice", "speed": 0.9, "_选项": "C"}
   }
 }
