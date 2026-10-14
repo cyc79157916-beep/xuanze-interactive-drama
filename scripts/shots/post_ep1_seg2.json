@@ -113,8 +113,8 @@
    "look": "warm",
    "subtitles": [
     {
-     "start": 0.29,
-     "end": 5.45,
+     "start": 0.34,
+     "end": 5.72,
      "text": "这个月房贷你交了吗？我被投诉，扣了两千块……",
      "style": "dialogue"
     }
@@ -123,7 +123,7 @@
     {
      "file": "ep1_2-03.mp4",
      "start": 0,
-     "gain_db": 9.6
+     "gain_db": 2.5
     }
    ]
   },
@@ -132,7 +132,7 @@
    "look": "warm",
    "subtitles": [
     {
-     "start": 1.92,
+     "start": 2.15,
      "end": 5.0,
      "text": "我知道了，我明天去取钱。",
      "style": "dialogue"
@@ -142,7 +142,7 @@
     {
      "file": "ep1_2-04.mp4",
      "start": 0,
-     "gain_db": -3.0
+     "gain_db": -5.6
     }
    ]
   },

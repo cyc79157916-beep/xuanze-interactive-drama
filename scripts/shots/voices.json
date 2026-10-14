@@ -5,7 +5,7 @@
     "片区经理": {"voice": "male-qn-badao", "speed": 1.0, "pitch": -1, "_选项": "B"},
     "张晓婷": {"voice": "Chinese (Mandarin)_Gentle_Senior", "speed": 0.95, "_选项": "A"},
     "李娜": {"voice": "female-tianmei", "speed": 1.05, "_选项": "C"},
-    "老公": {"voice": "Chinese (Mandarin)_Gentle_Youth", "speed": 0.95, "pitch": -1, "_选项": "B"},
+    "老公": {"voice": "male-qn-qingse", "speed": 0.95, "pitch": -2, "_选项": "10/14 换音色试听 D（原来 B 温润青年和形象不搭）"},
     "婆婆": {"voice": "Chinese (Mandarin)_Kind-hearted_Elder", "speed": 0.9, "_选项": "A"},
     "王姐": {"voice": "Chinese (Mandarin)_Kind-hearted_Antie", "speed": 1.05, "_选项": "A"},
     "小王": {"voice": "Chinese (Mandarin)_Stubborn_Friend", "speed": 1.05, "_选项": "C"},
