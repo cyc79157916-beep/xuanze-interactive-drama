@@ -53,6 +53,8 @@ def row(s):
         tags.append("先拍（定场镜头）")
     if s.get("also_in"):
         tags.append("共用：" + "、".join(s["also_in"]))
+    if s.get("slot"):
+        tags.append("插入位置：" + "、".join(f"{k} 第{v}镜之后" for k, v in s["slot"].items()))
     if s.get("freeze_for"):
         tags.append("结尾定格→选择" + s["freeze_for"])
     pic = s.get("scene", "") + (f"（{LOOK[s['look']]}）" if s.get("look") in LOOK else "") + "".join(f"**〔{t}〕**" for t in tags)

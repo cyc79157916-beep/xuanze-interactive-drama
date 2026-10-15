@@ -12,6 +12,7 @@ next / to 可以是节点名，也可以是 [{"when": 条件, "to": 节点}, ...
 
   python story_check.py           打印汇总
   python story_check.py --paths   连每条路径的选择也打印出来
+  python story_check.py --sync    先按 --shots 的算法，把节点时长写回 story.json（只改 "sec" 数字，其余格式不动）
   python story_check.py --shots   节点时长改用 shots/episode{N}.json 里已写好的分镜（镜头 duration 之和，
                                   每镜再加 0.3 秒实际渲染余量）；还没写分镜的节点沿用 story.json 里的预算，
                                   并打印每个节点"预算 vs 分镜"的差异
@@ -90,7 +91,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--paths", action="store_true")
     ap.add_argument("--shots", action="store_true")
+    ap.add_argument("--sync", action="store_true")
     args = ap.parse_args()
+    if args.sync:
+        import re
+        rows = apply_shots()
+        path = HERE / "shots" / "story.json"
+        text = path.read_text(encoding="utf-8")
+        for n, _, real, _ in rows:
+            text, k = re.subn(rf'("{re.escape(n)}":\s*\{{"ep": \d, "sec": )\d+', rf"\g<1>{round(real)}", text)
+            assert k == 1, f"story.json 里找不到节点 {n} 的 sec"
+        path.write_text(text, encoding="utf-8")
+        print(f"已把 {len(rows)} 个节点的时长写回 story.json")
+        sys.exit(0)
     if args.shots:
         print(f"{'节点':<10}{'预算':>5}{'分镜':>7}{'镜数':>5}")
         for n, budget, real, cnt in apply_shots():
