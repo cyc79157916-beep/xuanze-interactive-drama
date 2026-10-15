@@ -34,16 +34,21 @@ sys.stderr.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
 CHAR_DIR = HERE / "characters"
 CHARS = json.loads((HERE / "shots" / "characters.json").read_text(encoding="utf-8"))
-SHOTS = {s["id"]: s for s in json.loads((HERE / "shots" / "episode1.json").read_text(encoding="utf-8"))}
+# 三集的镜头合并成一张表（镜头号都带 ep1_/ep2_/ep3_ 前缀，不会重名）
+SHOTS = {}
+for _f in sorted((HERE / "shots").glob("episode[0-9].json")):
+    SHOTS.update({s["id"]: s for s in json.loads(_f.read_text(encoding="utf-8"))})
+STRICT = True       # prompt 命令只看提示词，场景参考的素材还没拍出来时不报错（STRICT=False）
 
 
 def shot_id(sid: str) -> str:
-    """1-04 → ep1_1-04"""
+    """完整镜头号，或省略前缀：1-04 → ep1_1-04，01-1 → ep2_01-1。前缀省略后有歧义时报错"""
     if sid in SHOTS:
         return sid
-    if f"ep1_{sid}" in SHOTS:
-        return f"ep1_{sid}"
-    raise SystemExit(f"episode1.json 里没有镜头 {sid}")
+    hits = [f"ep{n}_{sid}" for n in (1, 2, 3) if f"ep{n}_{sid}" in SHOTS]
+    if len(hits) == 1:
+        return hits[0]
+    raise SystemExit(f"没有镜头 {sid}" if not hits else f"镜头号 {sid} 有歧义：{hits}，请写完整")
 
 
 def face_ref(name: str):
@@ -59,6 +64,8 @@ def scene_ref(spec: str) -> Path:
     out = h3.OUTPUT_DIR / "_refs" / f"{Path(video).stem}_{sec}.jpg"
     if out.exists():
         return out
+    if not STRICT and not (h3.OUTPUT_DIR / video).exists():
+        return out                                   # 只看提示词：参考镜头还没拍
     import cv2
     cwd = os.getcwd()
     os.chdir(h3.OUTPUT_DIR)                      # OpenCV 打不开中文路径
@@ -136,8 +143,8 @@ def build_prompt(shot: dict):
         voice_of, said = {}, []
         for line in shot.get("lines") or []:
             off = line.get("kind") == "画外"
-            if line.get("kind") == "内心" or (not off and line["who"] not in shot["characters"]):
-                continue
+            if line.get("kind") == "内心" or line.get("dub") == "post" or (not off and line["who"] not in shot["characters"]):
+                continue        # 内心独白、旁白、标了 "dub": "post" 的变体台词都后期配音
             who = line["who"]
             if who not in voice_of:
                 path, sec, _ = tts_client.speak_cached(line["text"], who, line.get("emotion"))
@@ -185,6 +192,8 @@ def cmd_pick(args):
 
 
 def cmd_prompt(args):
+    global STRICT
+    STRICT = False
     for sid in map(shot_id, args.ids):
         text, refs, audios = build_prompt(SHOTS[sid])
         print(f"--- {sid}  参考图 {len(refs)} 张  {[r.parent.name for r in refs]}  参考音频 {len(audios)} 段\n{text}\n")

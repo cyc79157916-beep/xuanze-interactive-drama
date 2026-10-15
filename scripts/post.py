@@ -40,6 +40,8 @@ STYLES = {
     "place": dict(size=30, color=(255, 255, 255), stroke=0, pos="topleft", box=(0, 0, 0, 150)),
     "title": dict(size=64, color=(255, 255, 255), stroke=4, pos="center", bold=True),
     "card": dict(size=34, color=(215, 215, 215), stroke=0, pos="lower"),      # 片尾卡大标题下面的一行小字
+    "list": dict(size=46, color=(255, 255, 255), stroke=0, pos="center", bold=True),   # 处分／判决清单，逐行叠加
+    "law": dict(size=36, color=(225, 225, 225), stroke=0, pos="center"),               # 法条卡
 }
 
 
@@ -55,14 +57,15 @@ def render_text(text, style, frame_w):
     text = st.get("prefix", "") + text + st.get("suffix", "")
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     maxw = int(frame_w * 0.82)
-    lines, cur = [], ""
-    for ch in text:
-        if cur and probe.textlength(cur + ch, font=font) > maxw:
-            lines.append(cur)
-            cur = ch
-        else:
-            cur += ch
-    if cur:
+    lines = []
+    for seg in text.split(chr(10)):                   # 文字里的换行是硬换行，每一段再按宽度自动折行
+        cur = ""
+        for ch in seg:
+            if cur and probe.textlength(cur + ch, font=font) > maxw:
+                lines.append(cur)
+                cur = ch
+            else:
+                cur += ch
         lines.append(cur)
     lh = int(st["size"] * 1.35)
     pad = 14 if st.get("box") else st.get("stroke", 0) + 2

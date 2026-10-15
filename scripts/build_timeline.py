@@ -251,7 +251,8 @@ def build_clip(shot, trim=0.0):
         # 画面里/画外的台词由 H3 生成（与 run_episode.build_prompt 的规则一致）；
         # 内心独白、旁白仍后期配音，和 H3 的环境声叠在一起
         def by_h3(l):
-            return l.get("kind") != "内心" and (l.get("kind") == "画外" or l["who"] in shot["characters"])
+            return (l.get("kind") != "内心" and l.get("dub") != "post"
+                    and (l.get("kind") == "画外" or l["who"] in shot["characters"]))
         spoken = [l for l in lines if by_h3(l)]
         lines = [l for l in lines if not by_h3(l)]
         if spoken and lines:

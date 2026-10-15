@@ -36,10 +36,20 @@ def load_rows(episode):
     shots = json.loads((HERE / "shots" / f"episode{episode}.json").read_text(encoding="utf-8"))
     rows = []
     for s in shots:
-        lines = [(l["who"], l.get("kind", ""), l["text"], l.get("emotion")) for l in s.get("lines") or []]
-        if lines:
-            avail = s.get("duration", SHOT_SEC) - LEAD_IN - TAIL
-            rows.append((s["id"].split("_", 1)[-1], avail, lines))
+        raw = s.get("lines") or []
+        # 带 when 的是互斥的变体台词（按观众之前的选择只播其中一句）：每种变体各自和公共台词排一遍，取最长的
+        keys = []
+        for l in raw:
+            k = json.dumps(l["when"], sort_keys=True, ensure_ascii=False) if l.get("when") else None
+            if k and k not in keys:
+                keys.append(k)
+        variants = [None] if not keys else keys
+        avail = s.get("duration", SHOT_SEC) - LEAD_IN - TAIL
+        for k in variants:
+            lines = [(l["who"], l.get("kind", ""), l["text"], l.get("emotion")) for l in raw
+                     if not l.get("when") or json.dumps(l["when"], sort_keys=True, ensure_ascii=False) == k]
+            if lines:
+                rows.append((s["id"].split("_", 1)[-1] + (f"[{k}]" if k else ""), avail, lines))
     return rows
 
 

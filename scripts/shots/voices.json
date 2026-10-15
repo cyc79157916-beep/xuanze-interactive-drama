@@ -15,6 +15,8 @@
     "民警": {"voice": "Chinese (Mandarin)_News_Anchor", "speed": 1.0, "_选项": "A"},
     "法官": {"voice": "Chinese (Mandarin)_News_Anchor", "speed": 0.88, "pitch": -2, "_选项": "B（和民警是同一底层音色，只是更慢更低）"},
     "交警": {"voice": "male-qn-jingying", "speed": 1.0, "_选项": "B"},
+    "神秘男子": {"voice": "Chinese (Mandarin)_Unrestrained_Young_Man", "speed": 1.0, "pitch": -2, "_选项": "第二、三集新增，10/14 暂定，没经用户试听；电话里的信息贩子，只出声音"},
+    "街坊们": {"voice": "Chinese (Mandarin)_Humorous_Elder", "speed": 1.1, "_选项": "第二集新增，10/14 暂定，没经用户试听；答谢宴上起哄的人群"},
     "旁白": {"voice": "Chinese (Mandarin)_Lyrical_Voice", "speed": 0.9, "_选项": "C"}
   }
 }

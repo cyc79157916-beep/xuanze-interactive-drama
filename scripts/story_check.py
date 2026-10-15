@@ -12,6 +12,9 @@ next / to 可以是节点名，也可以是 [{"when": 条件, "to": 节点}, ...
 
   python story_check.py           打印汇总
   python story_check.py --paths   连每条路径的选择也打印出来
+  python story_check.py --shots   节点时长改用 shots/episode{N}.json 里已写好的分镜（镜头 duration 之和，
+                                  每镜再加 0.3 秒实际渲染余量）；还没写分镜的节点沿用 story.json 里的预算，
+                                  并打印每个节点"预算 vs 分镜"的差异
 """
 
 import argparse
@@ -62,10 +65,38 @@ def walk(node_id, state, score, secs, choices, seen, out):
     out.append(dict(ending=state["ending"], secs=secs, score=max(lo, min(hi, score)), raw=score, choices=choices))
 
 
+SHOT_OVERHEAD = 0.3     # H3 的 5 秒镜头实际 5.17 秒，6 秒镜头实际 6.59 秒，平均多约 0.3 秒
+
+
+def apply_shots():
+    """用分镜 JSON 里的镜头时长覆盖节点预算。镜头的 node 是它所在节点；also_in 里列出的节点共用这个镜头"""
+    per, count = defaultdict(float), defaultdict(int)
+    for f in sorted((HERE / "shots").glob("episode[0-9].json")):
+        for sh in json.loads(f.read_text(encoding="utf-8")):
+            for n in [sh.get("node")] + list(sh.get("also_in") or []):
+                if n:
+                    per[n] += sh.get("duration", 5) + SHOT_OVERHEAD
+                    count[n] += 1
+    rows = []
+    for n, sec in per.items():
+        if n not in NODES:
+            raise SystemExit(f"分镜里的节点 {n} 不在 story.json 里")
+        rows.append((n, NODES[n]["sec"], round(sec, 1), count[n]))
+        NODES[n]["sec"] = round(sec)
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--paths", action="store_true")
+    ap.add_argument("--shots", action="store_true")
     args = ap.parse_args()
+    if args.shots:
+        print(f"{'节点':<10}{'预算':>5}{'分镜':>7}{'镜数':>5}")
+        for n, budget, real, cnt in apply_shots():
+            flag = "  ← 超预算" if real > budget + 1 else ""
+            print(f"{n:<10}{budget:>4}s{real:>6.1f}s{cnt:>5}{flag}")
+        print()
 
     paths, seen = [], set()
     walk(STORY["start"], dict(STORY["state"]), STORY["score"]["start"], {}, [], seen, paths)
