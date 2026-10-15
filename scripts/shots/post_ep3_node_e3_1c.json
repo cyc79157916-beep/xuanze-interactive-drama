@@ -3,7 +3,7 @@
  "default_look": "neutral",
  "bgm": [
   {
-   "file": "audio/sfx/bgm_tense.wav",
+   "file": "audio/sfx/bgm_relief.wav",
    "start": 0,
    "gain_db": -4,
    "fade_in": 1.2,

@@ -67,10 +67,15 @@ def main():
             if not clips:
                 print(f"[{node}{suffix}] 没有可用镜头，跳过：" + "；".join(skipped))
                 continue
+            # 节点级 BGM：结局①④⑤用释然，法条卡用庄严，其余默认紧张（10/15 真配乐入库后定）
+            node_bgm = {"e3_1a": "bgm_relief", "e3_1c": "bgm_relief", "e3_4": "bgm_relief", "e3_5": "bgm_relief",
+                        "e3_law": "bgm_solemn"}
+            bgm = [dict(b, file=f"audio/sfx/{node_bgm[node]}.wav") for b in bt.DEFAULT_BGM] \
+                if node in node_bgm else bt.DEFAULT_BGM
             spec = {
                 "out": f"final/ep{args.episode}_{node}{suffix}.mp4",
                 "default_look": "neutral",
-                "bgm": bt.DEFAULT_BGM,
+                "bgm": bgm,
                 "tables": ov.get("tables", {}),
                 "clips": clips,
             }
