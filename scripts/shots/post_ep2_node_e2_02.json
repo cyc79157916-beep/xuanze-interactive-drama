@@ -1,0 +1,47 @@
+{
+ "out": "final/ep2_e2_02.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_02-1.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "几天后·晚上",
+     "style": "place"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 0.2,
+     "gain_db": -10
+    }
+   ]
+  },
+  {
+   "video": "_placeholder/ep2_02-4.mp4",
+   "look": "warm",
+   "subtitles": [],
+   "audio": []
+  }
+ ]
+}

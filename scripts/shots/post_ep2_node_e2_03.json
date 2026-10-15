@@ -1,0 +1,69 @@
+{
+ "out": "final/ep2_e2_03.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_03-1.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "又过了几天",
+     "style": "place"
+    },
+    {
+     "start": 0.3,
+     "end": 4.56,
+     "text": "张经理，听说你手上客户资源不少？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/ce543b5aae387f1d.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/sfx/phone_ring.wav",
+     "start": 0.2,
+     "gain_db": -10
+    }
+   ]
+  },
+  {
+   "video": "_placeholder/ep2_03-2.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 3.95,
+     "text": "一个客户信息20块，你考虑考虑？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/6d64e6e3632b263a.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}

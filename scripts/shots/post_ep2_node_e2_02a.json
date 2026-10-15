@@ -1,0 +1,45 @@
+{
+ "out": "final/ep2_e2_02a.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_02a-1.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.2,
+     "text": "就3个……过了考核期就退……",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/342f9f9f69c56ad5.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/sfx/click.wav",
+     "start": 0.15,
+     "gain_db": -8
+    }
+   ]
+  }
+ ]
+}

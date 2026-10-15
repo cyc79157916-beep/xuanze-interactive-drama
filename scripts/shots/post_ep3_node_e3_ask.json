@@ -1,0 +1,41 @@
+{
+ "out": "final/ep3_e3_ask.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep3_ask-1.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 3.95,
+     "text": "如果再给你一次机会，你会怎么选？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/2a3a47c2d8f4321d.mp3",
+     "start": 0.3
+    }
+   ],
+   "grade": false
+  }
+ ]
+}

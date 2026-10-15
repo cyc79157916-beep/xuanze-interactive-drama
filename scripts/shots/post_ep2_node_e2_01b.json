@@ -1,0 +1,40 @@
+{
+ "out": "final/ep2_e2_01b.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_01b-1.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.24,
+     "text": "阿姨，心意我领了，规定不能收。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/d119de7b31374514.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}

@@ -95,7 +95,7 @@ def blit_rgba(frame, rgba, x, y):
     frame[y0:y1, x0:x1] = (roi * (1 - a) + bgr * a).astype(np.uint8)
 
 
-def place_subtitle(frame, rgba, style):
+def place_subtitle(frame, rgba, style, dy=0):
     H, W = frame.shape[:2]
     h, w = rgba.shape[:2]
     pos = STYLES[style]["pos"]
@@ -107,7 +107,7 @@ def place_subtitle(frame, rgba, style):
         x, y = (W - w) // 2, int(H * 0.60)
     else:
         x, y = (W - w) // 2, (H - h) // 2
-    blit_rgba(frame, rgba, x, y)
+    blit_rgba(frame, rgba, x, y + dy)      # dy：清单卡逐行叠加时的行偏移（像素，下正）
 
 
 # ------------------------------------------------------------------ 屏幕表格 + 透视贴图
@@ -246,8 +246,8 @@ def process_clip(clip, tables, silent_path, default_look="neutral"):
         cap.read()
     W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     vw = cv2.VideoWriter(silent_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (W, H))
-    subs = [(s["start"], s["end"], render_text(s["text"], s.get("style", "dialogue"), W), s.get("style", "dialogue"))
-            for s in clip.get("subtitles", [])]
+    subs = [(s["start"], s["end"], render_text(s["text"], s.get("style", "dialogue"), W), s.get("style", "dialogue"),
+             s.get("dy", 0)) for s in clip.get("subtitles", [])]
     screens = [(s, screen_texture(s, tables)) for s in clip.get("screens", [])]
     n = 0
     while True:
@@ -263,18 +263,18 @@ def process_clip(clip, tables, silent_path, default_look="neutral"):
         if grader:
             frame = grader(frame, n)
         base = frame.copy()
-        for a, b, rgba, style in subs:
+        for a, b, rgba, style, dy in subs:
             if a <= t < b:
-                place_subtitle(frame, rgba, style)
+                place_subtitle(frame, rgba, style, dy)
         vw.write(frame)
         n += 1
     cap.release()
     # "hold": 秒 —— 最后一帧定格（5-04 推近眼睛后停住），字幕照常按时间显示
     for _ in range(int(round(clip.get("hold", 0) * fps)) if n else 0):
         t, frame = n / fps, base.copy()
-        for a, b, rgba, style in subs:
+        for a, b, rgba, style, dy in subs:
             if a <= t < b:
-                place_subtitle(frame, rgba, style)
+                place_subtitle(frame, rgba, style, dy)
         vw.write(frame)
         n += 1
     vw.release()

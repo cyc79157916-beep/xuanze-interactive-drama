@@ -1,0 +1,47 @@
+{
+ "out": "final/ep3_e3_law__3.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep3_law-1__3.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.5,
+     "end": 15,
+     "text": "《刑法》第二百五十三条之一\n违法所得5000元以上属于“情节严重”，履职中获得的信息从重处罚",
+     "style": "law"
+    },
+    {
+     "start": 0.3,
+     "end": 3.77,
+     "text": "客户的信息，不是你的资源。",
+     "style": "narration"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/d299ec189bc08049.mp3",
+     "start": 0.3
+    }
+   ],
+   "grade": false
+  }
+ ]
+}

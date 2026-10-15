@@ -1,0 +1,181 @@
+{
+ "out": "final/ep3_e3_9.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep3_9-1.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "几天后",
+     "style": "place"
+    },
+    {
+     "start": 0.3,
+     "end": 4.56,
+     "text": "血液酒精含量162毫克，醉酒驾驶。",
+     "style": "dialogue"
+    },
+    {
+     "start": 4.61,
+     "end": 7.83,
+     "text": "涉嫌危险驾驶罪，依法立案。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/01c6b56d82712106.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/lint/f71ed739c9f02f22.mp3",
+     "start": 4.61
+    }
+   ]
+  },
+  {
+   "video": "ep3_9-card.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.6,
+     "end": 8,
+     "text": "开除党籍",
+     "style": "list",
+     "dy": -198
+    },
+    {
+     "start": 1.3,
+     "end": 8,
+     "text": "解除劳动合同",
+     "style": "list",
+     "dy": -132
+    },
+    {
+     "start": 2.0,
+     "end": 8,
+     "text": "吊销驾驶证，五年内不得重新取得",
+     "style": "list",
+     "dy": -66
+    },
+    {
+     "start": 2.7,
+     "end": 8,
+     "text": "拘役3个月，罚金5000元（变体 line=D）",
+     "style": "list",
+     "dy": 0
+    },
+    {
+     "start": 3.4,
+     "end": 8,
+     "text": "拘役3个月，罚金5000元（变体 line=Q）",
+     "style": "list",
+     "dy": 66
+    },
+    {
+     "start": 4.1,
+     "end": 8,
+     "text": "刷单造假，一并处理（变体 line=D）",
+     "style": "list",
+     "dy": 132
+    },
+    {
+     "start": 4.8,
+     "end": 8,
+     "text": "数罪并罚：有期徒刑1年，罚金2.5万元（变体 line=S）",
+     "style": "list",
+     "dy": 198
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 0.6,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 1.3,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 2.0,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 2.7,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 3.4,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 4.1,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 4.8,
+     "gain_db": -12
+    }
+   ],
+   "grade": false
+  },
+  {
+   "video": "_placeholder/ep3_9-2.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.74,
+     "text": "那天，王姐问我要不要叫代驾……",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/0f5f23960609fde8.mp3",
+     "start": 0.3
+    }
+   ]
+  },
+  {
+   "video": "ep3_9-title.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.8,
+     "end": 3,
+     "text": "结局⑨　醉驾入刑",
+     "style": "title"
+    }
+   ],
+   "audio": [],
+   "grade": false
+  }
+ ]
+}

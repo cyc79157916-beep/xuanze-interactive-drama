@@ -6,7 +6,8 @@
   python build_timeline.py --shots 1-01:1-05 --out final/ep1_pilot.mp4 --name pilot
       → shots/post_ep1_pilot.json，然后 python post.py shots/post_ep1_pilot.json
 
-- 视频：output/<镜头id>.mp4（没下载的镜头跳过并提示）；色调取镜头的 look
+- 视频：output/<镜头id>.mp4（没下载的镜头跳过并提示；--placeholder 时用 output/_placeholder/ 占位画面补齐）；色调取镜头的 look
+- 卡片镜头：card_lines 黑屏清单卡逐行叠加（每行一声鼓点，占位用提示音）；by_ending 法条卡由 build_nodes.py 按结局展开
 - 台词：逐句配音走 tts_client.speak_cached（和 lint_lines.py 共用缓存，预检过的台词不再计费），
   第一句从 LEAD_IN 开口、换人停 GAP；内心独白用 inner 样式，旁白用 narration，其余用 dialogue
 - 音画同出镜头（native_audio）：不叠配音，直接用 H3 自带音轨；字幕按音轨里检测到的说话区间对齐
@@ -47,6 +48,7 @@ SFX = [
     (("关门", "摔门"), "door_slam", 0.2, -12),
     (("滴答声加速", "滴答加速"), "clock_fast", 0.0, -10),  # 要排在"滴答"前面
     (("钟表", "滴答"), "clock_tick", 0.0, -14),
+    (("鼓点",), "ping", 0.2, -12),                       # 占位：没有鼓点素材，先拿提示音顶着
     (("椅子",), "chair_scrape", 0.1, -14),
     (("高跟鞋",), "heels_away", 0.2, -10),       # 要排在"脚步"前面
     (("脚步",), "footsteps", 0.1, -16),
@@ -184,6 +186,31 @@ def ffmpeg(args):
         raise SystemExit("ffmpeg 失败：" + r.stderr.decode("utf-8", "replace")[-800:])
 
 
+def placeholder_video(shot):
+    """H3 视频还没生成时的占位画面：深灰蓝底 + 镜头 id/节点/场景，输出 output/_placeholder/<镜头id>.mp4。
+    只写 _placeholder/ 目录，绝不覆盖 output/ 里的真实素材"""
+    from PIL import Image, ImageDraw, ImageFont
+    from post import FONT                                  # 和字幕渲染用同一个字体文件
+    dur = shot.get("duration", 5)
+    ph = h3.OUTPUT_DIR / "_placeholder"
+    ph.mkdir(exist_ok=True)
+    if (ph / f"{shot['id']}.mp4").exists():
+        return
+    img = Image.new("RGB", (1344, 768), (34, 40, 54))
+    d = ImageDraw.Draw(img)
+    f = ImageFont.truetype(FONT, 72)
+    d.text(((1344 - d.textlength(shot["id"], font=f)) / 2, 190), shot["id"], font=f, fill=(235, 235, 235))
+    f2 = ImageFont.truetype(FONT, 34)
+    info = f"占位画面（视频待生成）　节点 {shot.get('node') or '-'}　{dur}s"
+    d.text(((1344 - d.textlength(info, font=f2)) / 2, 300), info, font=f2, fill=(170, 180, 200))
+    scene = (shot.get("scene") or "")[:80]
+    for j, l in enumerate([scene[i:i + 34] for i in range(0, len(scene), 34)]):
+        d.text((120, 400 + j * 52), l, font=f2, fill=(140, 150, 170))
+    img.save(ph / f"{shot['id']}.png")
+    ffmpeg(["-loop", "1", "-i", f"_placeholder/{shot['id']}.png", "-t", f"{dur}", "-r", "24",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-an", f"_placeholder/{shot['id']}.mp4"])
+
+
 def render_post_video(shot, shots_by_id):
     """后期镜头的画面：有 reuse 的是闪回蒙太奇（每段素材各取一小截快切，切换处白闪），没有的是黑屏片尾卡。
     输出 output/<镜头id>.mp4（无声），之后和 H3 镜头一样走字幕、调色、混音"""
@@ -218,7 +245,7 @@ def post_extras(shot, clip):
     """后期镜头的字幕和声音：蒙太奇的台词碎片（带回声、每段一句），片尾卡的大标题和小字。返回新计费字符数"""
     billed, dur = 0, shot.get("duration", 5)
     frags = shot.get("fragments") or []
-    win = dur / max(len(shot.get("reuse") or []), 1)
+    win = dur / max(len(shot.get("reuse") or frags), 1)     # 占位黑场（reuse 缺失）时碎片也按时间铺开
     for i, f in enumerate(frags):
         path, _, paid = tts_client.speak_cached(f["text"], f["who"], f.get("emotion"))
         billed += len(f["text"]) if paid else 0
@@ -234,41 +261,89 @@ def post_extras(shot, clip):
     return billed
 
 
-def build_clip(shot, trim=0.0):
+def card_extras(shot, clip):
+    """黑屏清单卡（card_lines：逐行叠加，每行出现时一声鼓点，最后一行停留到镜头结束）
+    和法条卡（card_law：多行条文，build_nodes 按结局展开 by_ending 时写入）"""
+    dur = shot.get("duration", 5)
+    items = shot.get("card_lines") or []
+    n = len(items)
+    for i, item in enumerate(items):
+        text, when = (item["text"], item.get("when")) if isinstance(item, dict) else (item, None)
+        if when:                                             # 条件条目照常渲染，行尾标注条件
+            text += "（变体 " + "、".join(f"{a}={b}" for a, b in when.items()) + "）"
+        t0 = round(0.6 + i * 0.7, 2)
+        dy = int((i - (n - 1) / 2) * 66)                     # 整块居中，逐行向下叠加（post.py 的 dy 行偏移）
+        clip["subtitles"].append({"start": t0, "end": dur, "text": text, "style": "list", "dy": dy})
+        clip["audio"].append({"file": "audio/sfx/ping.wav", "start": t0, "gain_db": -12})   # 鼓点占位：提示音
+    if shot.get("card_law"):
+        clip["subtitles"].append({"start": 0.5, "end": dur, "text": shot["card_law"], "style": "law"})
+
+
+def pick_lines(lines, placeholder):
+    """台词列表 → (台词, when条件或None)。占位预览里带 when 的条件变体每组只取第一个（审片用），
+    返回的 when 用来在字幕旁加一行小字标注"""
+    if not placeholder:
+        return [(l, None) for l in lines]
+    out, seen = [], set()
+    for l in lines:
+        w = l.get("when")
+        if w:
+            g = tuple(sorted(w))                             # 同一条件的不同取值算一组
+            if g in seen:
+                continue
+            seen.add(g)
+        out.append((l, w))
+    return out
+
+
+def build_clip(shot, trim=0.0, placeholder=False):
     clip = {"video": f"{shot['id']}.mp4", "look": shot.get("look") or "neutral", "subtitles": [], "audio": []}
+    if placeholder:
+        clip["video"] = f"_placeholder/{shot['id']}.mp4"     # 占位画面（placeholder_video 已生成）
     if trim:
         clip["trim"] = trim
     if shot.get("subtitle") and shot.get("type") != "post":
         clip["subtitles"].append({"start": 0.0, "end": PLACE_SEC, "text": shot["subtitle"], "style": "place"})
 
     t, billed = LEAD_IN, 0
-    lines = shot.get("lines") or []
+    lines = pick_lines(shot.get("lines") or [], placeholder)
     if shot.get("hold"):
         clip["hold"] = shot["hold"]
     if shot.get("type") == "post":
         billed += post_extras(shot, clip)
-    if shot.get("native_audio"):
+    card_extras(shot, clip)
+    if shot.get("native_audio") and not placeholder:
         # 画面里/画外的台词由 H3 生成（与 run_episode.build_prompt 的规则一致）；
-        # 内心独白、旁白仍后期配音，和 H3 的环境声叠在一起
+        # 内心独白、旁白仍后期配音，和 H3 的环境声叠在一起。
+        # 占位画面没有 H3 音轨，不能跑 speech_spans：全部台词都走 TTS 后期配音
         def by_h3(l):
             return (l.get("kind") != "内心" and l.get("dub") != "post"
                     and (l.get("kind") == "画外" or l["who"] in shot["characters"]))
-        spoken = [l for l in lines if by_h3(l)]
-        lines = [l for l in lines if not by_h3(l)]
+        spoken = [l for l, _ in lines if by_h3(l)]
+        lines = [(l, w) for l, w in lines if not by_h3(l)]
         if spoken and lines:
             raise SystemExit(f"{shot['id']} 同时有 H3 对白和后期配音（内心/旁白），时间不好排，请拆镜")
         native_clip(shot, clip, trim, spoken)
-    for k, line in enumerate(lines):
+    for k, (line, when) in enumerate(lines):
         path, sec, paid = tts_client.speak_cached(line["text"], line["who"], line.get("emotion"))
         billed += len(line["text"]) if paid else 0
         style = "narration" if line["who"] == "旁白" else "inner" if line.get("kind") == "内心" else "dialogue"
         nxt = t + sec + GAP
         end = min(t + sec + HOLD, nxt if k + 1 < len(lines) else shot.get("duration", 5))
         clip["subtitles"].append({"start": round(t, 2), "end": round(end, 2), "text": line["text"], "style": style})
+        if when:                                             # 条件变体：旁边加一行小字标注，避免审片时看不懂
+            cond = "、".join(f"{a}={b}" for a, b in when.items())
+            clip["subtitles"].append({"start": round(t, 2), "end": round(end, 2),
+                                      "text": f"变体 {cond}", "style": "place"})
         clip["audio"].append({"file": rel(path), "start": round(t, 2)})
         t = nxt
 
-    events, unknown = ([], []) if shot.get("native_sfx") else sfx_for(shot.get("audio"), trim)
+    if shot.get("card_lines"):
+        events, unknown = [], []          # 清单卡的音效就是逐行鼓点（card_extras 已排），不再按 audio 描述匹配
+    elif shot.get("native_sfx") and not placeholder:
+        events, unknown = [], []          # 占位画面是静音的，H3 自带的音效也没有，照常按 audio 描述配音效
+    else:
+        events, unknown = sfx_for(shot.get("audio"), trim)
     clip["audio"] += events
     return clip, billed, unknown
 
@@ -315,39 +390,61 @@ def bgm_by_segment(clips, segs, table):
     return out
 
 
+def build_spec(shots, ov, selected, placeholder=False):
+    """把选中的镜头逐个转成时间线片段（build_timeline 和 build_nodes 共用）。
+    返回 (clips, segs, 新计费字符数, 跳过列表, 占位画面个数)"""
+    clips, segs, billed, skipped, n_ph = [], [], 0, [], 0
+    by_id = {s["id"]: s for s in shots}
+    for ep in (1, 2, 3):                                 # reuse 可能跨集引用（ep2_00-1 闪回第一集），索引合并全部分镜
+        f = HERE / "shots" / f"episode{ep}.json"
+        if f.exists():
+            for s in json.loads(f.read_text(encoding="utf-8")):
+                by_id.setdefault(s["id"], s)
+    for shot in selected:
+        ph = False
+        if shot.get("type") == "post":
+            missing = [r for r in shot.get("reuse") or [] if not (h3.OUTPUT_DIR / f"{r}.mp4").exists()]
+            if missing:
+                if not placeholder:
+                    skipped.append(f"{shot['id']}（复用的镜头还没生成：{missing}）")
+                    continue
+                print(f"[{shot['id']}] 复用素材未生成 {missing}，占位模式改用黑场")
+                shot = {**shot, "reuse": []}
+            render_post_video(shot, by_id)
+            print(f"[{shot['id']}] 后期镜头：" + ("闪回蒙太奇" if shot.get("reuse") else "黑屏片尾卡") + " 已生成画面")
+        elif not (h3.OUTPUT_DIR / f"{shot['id']}.mp4").exists():
+            if not placeholder:
+                skipped.append(f"{shot['id']}（视频还没生成）")
+                continue
+            placeholder_video(shot)
+            ph, n_ph = True, n_ph + 1
+            print(f"[{shot['id']}] 视频还没生成，用占位画面")
+        extra = dict(ov.get("shots", {}).get(shot["id"], {}))
+        trim = float(extra.pop("trim", 0) or 0)          # 剪开头要在算字幕、音效时间之前知道
+        clip, b, unknown = build_clip(shot, trim, placeholder=ph)
+        billed += b
+        if unknown:
+            print(f"[{shot['id']}] 没有对应音效，已跳过：{'、'.join(unknown)}")
+        clips.append(merge(clip, {k: v for k, v in extra.items() if not k.startswith("_")}))
+        segs.append(shot.get("segment"))
+    return clips, segs, billed, skipped, n_ph
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--episode", type=int, default=1)
     ap.add_argument("--shots", required=True, help="1-01:1-05（区间）或 1-01,1-03（列举）")
     ap.add_argument("--out", required=True, help="成片路径，相对 output/，如 final/ep1_pilot.mp4")
     ap.add_argument("--name", required=True, help="时间线文件名后缀：shots/post_ep{N}_<name>.json")
+    ap.add_argument("--placeholder", action="store_true", help="视频没生成的镜头用占位画面补齐，不再跳过")
     args = ap.parse_args()
 
     shots = json.loads((HERE / "shots" / f"episode{args.episode}.json").read_text(encoding="utf-8"))
     ov_file = HERE / "shots" / f"post_overrides_ep{args.episode}.json"
     ov = json.loads(ov_file.read_text(encoding="utf-8")) if ov_file.exists() else {}
 
-    clips, segs, billed, skipped = [], [], 0, []
-    by_id = {s["id"]: s for s in shots}
-    for shot in pick(shots, args.shots, args.episode):
-        if shot.get("type") == "post":
-            missing = [r for r in shot.get("reuse") or [] if not (h3.OUTPUT_DIR / f"{r}.mp4").exists()]
-            if missing:
-                skipped.append(f"{shot['id']}（复用的镜头还没生成：{missing}）")
-                continue
-            render_post_video(shot, by_id)
-            print(f"[{shot['id']}] 后期镜头：" + ("闪回蒙太奇" if shot.get("reuse") else "黑屏片尾卡") + " 已生成画面")
-        elif not (h3.OUTPUT_DIR / f"{shot['id']}.mp4").exists():
-            skipped.append(f"{shot['id']}（视频还没生成）")
-            continue
-        extra = dict(ov.get("shots", {}).get(shot["id"], {}))
-        trim = float(extra.pop("trim", 0) or 0)          # 剪开头要在算字幕、音效时间之前知道
-        clip, b, unknown = build_clip(shot, trim)
-        billed += b
-        if unknown:
-            print(f"[{shot['id']}] 没有对应音效，已跳过：{'、'.join(unknown)}")
-        clips.append(merge(clip, {k: v for k, v in extra.items() if not k.startswith("_")}))
-        segs.append(shot.get("segment"))
+    clips, segs, billed, skipped, n_ph = build_spec(shots, ov, pick(shots, args.shots, args.episode),
+                                                    placeholder=args.placeholder)
 
     if not clips:
         raise SystemExit("没有可用的镜头：" + "；".join(skipped))
@@ -366,7 +463,8 @@ def main():
     }
     dst = HERE / "shots" / f"post_ep{args.episode}_{args.name}.json"
     dst.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"时间线 {len(clips)} 个片段 -> {dst.relative_to(HERE.parent)}；配音新计费 {billed} 个字符")
+    print(f"时间线 {len(clips)} 个片段 -> {dst.relative_to(HERE.parent)}；配音新计费 {billed} 个字符"
+          + (f"；占位画面 {n_ph} 个" if n_ph else ""))
     for s in skipped:
         print("  跳过", s)
 

@@ -1,0 +1,45 @@
+{
+ "out": "final/ep2_e2_02b.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_02b-1.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 2.76,
+     "text": "大不了，我多跑几家。",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/118bec16c80c0c77.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/sfx/knock.wav",
+     "start": 0.2,
+     "gain_db": -8
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "out": "final/ep2_e2_04c.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_04c-1.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 2.83,
+     "text": "小张好酒量！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/b291ce9f2fd2de98.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}

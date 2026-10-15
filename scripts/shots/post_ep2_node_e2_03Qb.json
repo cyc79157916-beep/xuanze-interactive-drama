@@ -1,0 +1,40 @@
+{
+ "out": "final/ep2_e2_03Qb.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_03Qb-1.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 2.44,
+     "text": "不需要，谢谢。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/e7526d0bbb4d3cdb.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}

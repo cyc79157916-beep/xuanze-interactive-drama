@@ -1,0 +1,40 @@
+{
+ "out": "final/ep2_e2_00.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep2_00-1.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.45,
+     "text": "她动摇了。接下来，由你替她选。",
+     "style": "narration"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/9407d59d263182e4.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}

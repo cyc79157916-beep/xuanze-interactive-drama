@@ -1,0 +1,29 @@
+{
+ "out": "final/ep3_e3_end.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep3_end-1.mp4",
+   "look": "neutral",
+   "subtitles": [],
+   "audio": [],
+   "grade": false
+  }
+ ]
+}

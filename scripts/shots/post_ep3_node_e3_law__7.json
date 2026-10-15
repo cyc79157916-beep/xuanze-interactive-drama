@@ -1,0 +1,47 @@
+{
+ "out": "final/ep3_e3_law__7.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep3_law-1__7.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.5,
+     "end": 15,
+     "text": "《刑法》第二百五十三条之一\n《中国共产党纪律处分条例》党员故意犯罪被判处刑罚、应当开除党籍的规定",
+     "style": "law"
+    },
+    {
+     "start": 0.3,
+     "end": 4.78,
+     "text": "一错再错，就再也回不了头。",
+     "style": "narration"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/f2fe130ec9457620.mp3",
+     "start": 0.3
+    }
+   ],
+   "grade": false
+  }
+ ]
+}

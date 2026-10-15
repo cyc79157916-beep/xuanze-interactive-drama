@@ -1,0 +1,45 @@
+{
+ "out": "final/ep2_e2_01a.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_01a-2.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.06,
+     "text": "就一盒茶叶……应该没事吧？",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/f18b0ad2d03c3fb5.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/sfx/footsteps.wav",
+     "start": 0.1,
+     "gain_db": -16
+    }
+   ]
+  }
+ ]
+}

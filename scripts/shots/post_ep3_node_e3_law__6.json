@@ -1,0 +1,47 @@
+{
+ "out": "final/ep3_e3_law__6.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep3_law-1__6.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.5,
+     "end": 15,
+     "text": "《中国共产党纪律处分条例》关于主动交代从轻、减轻处分的规定",
+     "style": "law"
+    },
+    {
+     "start": 0.3,
+     "end": 6.76,
+     "text": "坦白要趁早。证据摆到面前才开口，就晚了一步。",
+     "style": "narration"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/2e7b95d6d8e1c6db.mp3",
+     "start": 0.3
+    }
+   ],
+   "grade": false
+  }
+ ]
+}

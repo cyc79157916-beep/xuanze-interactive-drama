@@ -1,0 +1,40 @@
+{
+ "out": "final/ep2_e2_03D.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_03D-2.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.74,
+     "text": "客户信息……这肯定不行，这是底线。",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/3430b035eb03f178.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}

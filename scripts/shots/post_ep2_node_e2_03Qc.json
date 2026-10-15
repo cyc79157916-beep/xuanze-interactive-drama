@@ -1,0 +1,64 @@
+{
+ "out": "final/ep2_e2_03Qc.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_03Qc-2.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "夜里",
+     "style": "place"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/sfx/click.wav",
+     "start": 0.15,
+     "gain_db": -8
+    }
+   ]
+  },
+  {
+   "video": "_placeholder/ep2_03Qc-3.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 3.84,
+     "text": "就这一次……没人会知道。",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/c8bd4dbd63f06dbf.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 0.2,
+     "gain_db": -10
+    }
+   ]
+  }
+ ]
+}

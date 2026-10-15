@@ -1,0 +1,28 @@
+{
+ "out": "final/ep2_e2_04b.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_04b-1.mp4",
+   "look": "warm",
+   "subtitles": [],
+   "audio": []
+  }
+ ]
+}

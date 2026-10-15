@@ -1,0 +1,50 @@
+{
+ "out": "final/ep2_e2_04a.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_04a-1.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.02,
+     "text": "王姐，我开车，以茶代酒！",
+     "style": "dialogue"
+    },
+    {
+     "start": 4.07,
+     "end": 6.93,
+     "text": "行！心意到了就好！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/203761da42ab17d3.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/lint/5265ae76b313ad72.mp3",
+     "start": 4.07
+    }
+   ]
+  }
+ ]
+}

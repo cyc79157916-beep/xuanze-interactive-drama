@@ -1,0 +1,74 @@
+{
+ "out": "final/ep2_e2_04.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_04-2.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "周五晚上",
+     "style": "place"
+    },
+    {
+     "start": 0.3,
+     "end": 3.34,
+     "text": "王姐，我开车来的……",
+     "style": "dialogue"
+    },
+    {
+     "start": 3.39,
+     "end": 5.74,
+     "text": "就一杯！不醉人！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/28475a11a9c9afa6.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/lint/a488edb5e5d0011e.mp3",
+     "start": 3.39
+    }
+   ]
+  },
+  {
+   "video": "_placeholder/ep2_04-3.mp4",
+   "look": "warm",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 3.05,
+     "text": "喝一个！喝一个！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/a791ea7a12a2a5d1.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}

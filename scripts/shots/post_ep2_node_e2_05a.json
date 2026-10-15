@@ -1,0 +1,40 @@
+{
+ "out": "final/ep2_e2_05a.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "_placeholder/ep2_05a-1.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 3.16,
+     "text": "算了，不差这几十块。",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/a4cefdd58ecc8436.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}
