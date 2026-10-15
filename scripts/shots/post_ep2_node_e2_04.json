@@ -58,14 +58,14 @@
    "subtitles": [
     {
      "start": 0.3,
-     "end": 3.05,
+     "end": 2.51,
      "text": "喝一个！喝一个！",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/a791ea7a12a2a5d1.mp3",
+     "file": "audio/lint/629dcce32f5a1aa1.mp3",
      "start": 0.3
     }
    ]

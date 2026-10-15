@@ -30,14 +30,14 @@
     },
     {
      "start": 0.3,
-     "end": 4.56,
+     "end": 4.06,
      "text": "张经理，听说你手上客户资源不少？",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/ce543b5aae387f1d.mp3",
+     "file": "audio/lint/2ddfa42ef604f9f7.mp3",
      "start": 0.3
     },
     {
@@ -53,14 +53,14 @@
    "subtitles": [
     {
      "start": 0.3,
-     "end": 3.95,
+     "end": 3.8,
      "text": "一个客户信息20块，你考虑考虑？",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/6d64e6e3632b263a.mp3",
+     "file": "audio/lint/a68dda05c86a4c04.mp3",
      "start": 0.3
     }
    ]
