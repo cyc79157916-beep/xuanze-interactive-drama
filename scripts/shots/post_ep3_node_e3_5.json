@@ -39,6 +39,16 @@
     {
      "file": "audio/lint/961d6c4c948420c9.mp3",
      "start": 0.3
+    },
+    {
+     "file": "audio/sfx/drawer_close.wav",
+     "start": 0.1,
+     "gain_db": -14
+    },
+    {
+     "file": "audio/sfx/latch_click.wav",
+     "start": 0.3,
+     "gain_db": -12
     }
    ]
   },

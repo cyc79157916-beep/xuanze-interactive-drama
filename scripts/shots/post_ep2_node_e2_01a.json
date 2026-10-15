@@ -35,6 +35,11 @@
      "start": 0.3
     },
     {
+     "file": "audio/sfx/corridor_ambient.wav",
+     "start": 0.0,
+     "gain_db": -22
+    },
+    {
      "file": "audio/sfx/footsteps.wav",
      "start": 0.1,
      "gain_db": -16

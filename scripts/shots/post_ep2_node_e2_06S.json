@@ -41,9 +41,14 @@
      "start": 0.3
     },
     {
-     "file": "audio/sfx/phone_ring.wav",
+     "file": "audio/sfx/doorbell.wav",
      "start": 0.2,
      "gain_db": -10
+    },
+    {
+     "file": "audio/sfx/door_open.wav",
+     "start": 0.2,
+     "gain_db": -12
     }
    ]
   },
@@ -51,7 +56,13 @@
    "video": "_placeholder/ep2_06S-3.mp4",
    "look": "warm",
    "subtitles": [],
-   "audio": []
+   "audio": [
+    {
+     "file": "audio/sfx/phone_thud.wav",
+     "start": 0.2,
+     "gain_db": -12
+    }
+   ]
   },
   {
    "video": "ep2_06S-4.mp4",

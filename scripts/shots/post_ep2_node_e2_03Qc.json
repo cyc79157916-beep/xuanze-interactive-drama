@@ -54,7 +54,7 @@
      "start": 0.3
     },
     {
-     "file": "audio/sfx/ping.wav",
+     "file": "audio/sfx/msg_ding.wav",
      "start": 0.2,
      "gain_db": -10
     }

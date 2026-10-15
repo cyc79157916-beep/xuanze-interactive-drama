@@ -33,6 +33,16 @@
     {
      "file": "audio/lint/51bd7ecde129f0f9.mp3",
      "start": 0.3
+    },
+    {
+     "file": "audio/sfx/car_window.wav",
+     "start": 0.1,
+     "gain_db": -14
+    },
+    {
+     "file": "audio/sfx/car_start.wav",
+     "start": 0.3,
+     "gain_db": -14
     }
    ]
   },
@@ -51,6 +61,11 @@
     {
      "file": "audio/lint/a0742d22fe8c5165.mp3",
      "start": 0.3
+    },
+    {
+     "file": "audio/sfx/breathalyzer.wav",
+     "start": 0.1,
+     "gain_db": -10
     }
    ]
   },

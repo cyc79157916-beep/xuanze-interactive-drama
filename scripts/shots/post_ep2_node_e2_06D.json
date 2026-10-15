@@ -45,6 +45,11 @@
     {
      "file": "audio/lint/e807d0cabfb1d292.mp3",
      "start": 0.3
+    },
+    {
+     "file": "audio/sfx/paper_flip.wav",
+     "start": 0.1,
+     "gain_db": -14
     }
    ]
   },

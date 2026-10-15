@@ -140,9 +140,14 @@
      "start": 0.3
     },
     {
-     "file": "audio/sfx/knock.wav",
-     "start": 0.2,
-     "gain_db": -8
+     "file": "audio/sfx/keyboard.wav",
+     "start": 0.1,
+     "gain_db": -14
+    },
+    {
+     "file": "audio/sfx/laughter_away.wav",
+     "start": 0.1,
+     "gain_db": -16
     }
    ]
   },

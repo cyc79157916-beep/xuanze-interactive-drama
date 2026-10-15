@@ -33,6 +33,11 @@
     {
      "file": "audio/lint/2a3a47c2d8f4321d.mp3",
      "start": 0.3
+    },
+    {
+     "file": "audio/sfx/corridor_ambient.wav",
+     "start": 0.0,
+     "gain_db": -22
     }
    ],
    "grade": false

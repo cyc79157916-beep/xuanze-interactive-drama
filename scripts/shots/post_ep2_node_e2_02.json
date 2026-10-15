@@ -31,8 +31,8 @@
    ],
    "audio": [
     {
-     "file": "audio/sfx/ping.wav",
-     "start": 0.2,
+     "file": "audio/sfx/msg_ding3.wav",
+     "start": 0.1,
      "gain_db": -10
     }
    ]

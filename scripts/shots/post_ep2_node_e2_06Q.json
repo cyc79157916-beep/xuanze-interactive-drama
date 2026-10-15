@@ -44,6 +44,11 @@
      "file": "audio/sfx/phone_ring.wav",
      "start": 0.2,
      "gain_db": -10
+    },
+    {
+     "file": "audio/sfx/office_ambient.wav",
+     "start": 0.0,
+     "gain_db": -22
     }
    ]
   },

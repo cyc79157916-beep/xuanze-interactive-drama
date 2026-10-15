@@ -1022,6 +1022,11 @@
      "start": 0.3
     },
     {
+     "file": "audio/sfx/bed_rustle.wav",
+     "start": 0.2,
+     "gain_db": -16
+    },
+    {
      "file": "audio/sfx/clock_tick.wav",
      "start": 0.0,
      "gain_db": -14

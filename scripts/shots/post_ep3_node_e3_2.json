@@ -130,6 +130,16 @@
     {
      "file": "audio/lint/76fce55f8710e3bc.mp3",
      "start": 0.3
+    },
+    {
+     "file": "audio/sfx/birds.wav",
+     "start": 0.2,
+     "gain_db": -18
+    },
+    {
+     "file": "audio/sfx/wind.wav",
+     "start": 0.0,
+     "gain_db": -18
     }
    ]
   },
