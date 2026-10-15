@@ -130,6 +130,15 @@
   }
 
   function onKey(e) {
+    // 视频播放中按 s 跳过本段（审片/测试用）；选择点、开始页、结局页上不生效
+    const playing = currentId && story.nodes[currentId] && !story.nodes[currentId].type
+      && $("choiceOverlay").classList.contains("hidden")
+      && $("startOverlay").classList.contains("hidden")
+      && $("endOverlay").classList.contains("hidden");
+    if ((e.key === "s" || e.key === "S") && playing) {
+      finishNode();
+      return;
+    }
     if ($("choiceOverlay").classList.contains("hidden")) return;
     const node = story.nodes[currentId];
     const i = parseInt(e.key, 10) - 1;
@@ -190,8 +199,9 @@
     if (!DEBUG) return;
     show($("debugPanel"));
     const v = $("video");
+    const file = v.currentSrc ? v.currentSrc.split("/").pop() : "-";
     $("debugPanel").textContent =
-      `node: ${currentId}\nscore: ${score}\nvideo: ${v.currentTime.toFixed(1)}/${(v.duration || 0).toFixed(1)}s\n` +
+      `node: ${currentId}\nscore: ${score}\nvideo: ${file} ${v.currentTime.toFixed(1)}/${(v.duration || 0).toFixed(1)}s\n` +
       (lastPlaySecs == null ? "" : `上段实际播放: ${lastPlaySecs.toFixed(1)}s（墙钟）\n`)
       + JSON.stringify(state, null, 1);
   }
