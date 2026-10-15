@@ -414,6 +414,19 @@ def bed_rustle(sec=2.5):
     return peak_norm(x * env, 0.4)
 
 
+def glass_down():
+    """酒杯放下：玻璃碰桌面的清脆一声 + 低沉的桌面闷响"""
+    out = np.zeros(int(0.9 * SR))
+    tt = T(0.4)
+    clink = (np.sin(2 * np.pi * 2100 * tt) + 0.7 * np.sin(2 * np.pi * 3150 * tt)
+             + 0.4 * np.sin(2 * np.pi * 4700 * tt)) * np.exp(-tt / 0.09) * np.minimum(tt / 0.002, 1)
+    put(out, clink, 0.08)
+    tt2 = T(0.25)
+    thud = np.sin(2 * np.pi * 130 * tt2) * np.exp(-tt2 / 0.05) * 0.6
+    put(out, thud, 0.09)
+    return peak_norm(out, 0.6)
+
+
 def drawer_close():
     """抽屉推上：木质滑轨摩擦 + 到位的闷响"""
     out = np.zeros(int(1.2 * SR))
@@ -607,6 +620,7 @@ ITEMS = {
     "keys_dish": keys_dish, "bed_rustle": bed_rustle, "drawer_close": drawer_close,
     "latch_click": latch_click, "phone_thud": phone_thud, "paper_flip": paper_flip, "gavel": gavel,
     "msg_ding": msg_ding, "msg_ding3": msg_ding3, "doorbell": doorbell, "breathalyzer": breathalyzer,
+    "glass_down": glass_down,
     "applause": applause, "laughter": laughter, "cheering": cheering, "laughter_away": laughter_away,
     "bgm_tense": bgm_tense, "bgm_sad": bgm_sad,
 }
