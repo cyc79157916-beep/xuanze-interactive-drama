@@ -1,5 +1,5 @@
 {
- "out": "final/ep1_full_preview.mp4",
+ "out": "final/ep1_full.mp4",
  "default_look": "neutral",
  "bgm": [
   {
@@ -56,7 +56,7 @@
     "attack": 25,
     "release": 600
    },
-   "end": 195.55
+   "end": 196.008
   }
  ],
  "tables": {
@@ -1006,7 +1006,7 @@
    ]
   },
   {
-   "video": "_placeholder/ep1_5-03.mp4",
+   "video": "ep1_5-03.mp4",
    "look": "night",
    "subtitles": [
     {
@@ -1018,23 +1018,18 @@
    ],
    "audio": [
     {
+     "file": "ep1_5-03.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
      "file": "audio/lint/8fe24b4ae9218ea3.mp3",
      "start": 0.3
-    },
-    {
-     "file": "audio/sfx/bed_rustle.wav",
-     "start": 0.2,
-     "gain_db": -16
-    },
-    {
-     "file": "audio/sfx/clock_tick.wav",
-     "start": 0.0,
-     "gain_db": -14
     }
    ]
   },
   {
-   "video": "_placeholder/ep1_5-04.mp4",
+   "video": "ep1_5-04.mp4",
    "look": "night",
    "subtitles": [
     {
@@ -1045,6 +1040,11 @@
     }
    ],
    "audio": [
+    {
+     "file": "ep1_5-04.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
     {
      "file": "audio/lint/ec353976b6220565.mp3",
      "start": 0.3
