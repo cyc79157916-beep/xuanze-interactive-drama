@@ -525,9 +525,9 @@
    "look": "neutral",
    "subtitles": [
     {
-     "start": 1.94,
+     "start": 1.83,
      "end": 5.0,
-     "text": "小张啊！每次都帮我解决问题！",
+     "text": "小张来啦！盼着你帮我解决问题呢",
      "style": "dialogue"
     }
    ],
@@ -535,7 +535,7 @@
     {
      "file": "ep1_3-02.mp4",
      "start": 0,
-     "gain_db": -4.9
+     "gain_db": -2.9
     }
    ]
   },
@@ -724,7 +724,8 @@
      "start": 0,
      "gain_db": 0.7
     }
-   ]
+   ],
+   "flip": true
   },
   {
    "video": "ep1_4-07.mp4",

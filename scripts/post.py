@@ -233,7 +233,7 @@ def sample_frames(video, n=6, skip=0):
 def process_clip(clip, tables, silent_path, default_look="neutral"):
     """逐帧：屏幕表格 → 统一调色 → 字幕，写出无声 mp4。返回 (fps, 实际时长秒)。
     片段里写 "grade": false 可关闭调色，"look": "cool|neutral|warm|night" 选场景色调；
-    "trim": 秒 剪掉素材开头（例如 H3 坏帧）。字幕、屏幕贴图的时间都按剪完后的片段计"""
+    "trim": 秒 剪掉素材开头（例如 H3 坏帧），"flip": true 水平翻转（修跳边）。字幕、屏幕贴图的时间都按剪完后的片段计"""
     cap = cv2.VideoCapture(clip["video"])
     if not cap.isOpened():
         raise SystemExit(f"打不开视频 output/{clip['video']}")
@@ -254,6 +254,8 @@ def process_clip(clip, tables, silent_path, default_look="neutral"):
         ok, frame = cap.read()
         if not ok:
             break
+        if clip.get("flip"):                   # 水平翻转：修轴线跳边（如 4-06 小王站到了画面左边）
+            frame = cv2.flip(frame, 1)
         t = n / fps
         for s, tex in screens:
             if s.get("start", 0) <= t <= s.get("end", 1e9):
