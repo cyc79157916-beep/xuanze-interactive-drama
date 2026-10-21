@@ -525,8 +525,8 @@
    "look": "neutral",
    "subtitles": [
     {
-     "start": 1.83,
-     "end": 5.0,
+     "start": 1.26,
+     "end": 4.53,
      "text": "小张来啦！盼着你帮我解决问题呢",
      "style": "dialogue"
     }
@@ -535,7 +535,7 @@
     {
      "file": "ep1_3-02.mp4",
      "start": 0,
-     "gain_db": -2.9
+     "gain_db": -3.1
     }
    ]
   },
