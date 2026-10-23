@@ -29,8 +29,8 @@
      "style": "place"
     },
     {
-     "start": 2.51,
-     "end": 5.97,
+     "start": 2.24,
+     "end": 6.0,
      "text": "张晓婷吗？我是纪检组的，你来一趟。",
      "style": "dialogue"
     }
@@ -39,7 +39,7 @@
     {
      "file": "ep2_06Q-1.mp4",
      "start": 0,
-     "gain_db": -4.2
+     "gain_db": 10.3
     }
    ]
   },

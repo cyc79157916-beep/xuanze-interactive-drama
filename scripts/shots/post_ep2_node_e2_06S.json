@@ -29,7 +29,7 @@
      "style": "place"
     },
     {
-     "start": 1.45,
+     "start": 0.12,
      "end": 6.0,
      "text": "请问张晓婷在家吗？我们是派出所的。",
      "style": "dialogue"
@@ -39,7 +39,7 @@
     {
      "file": "ep2_06S-2.mp4",
      "start": 0,
-     "gain_db": -3.3
+     "gain_db": -2.0
     }
    ]
   },
