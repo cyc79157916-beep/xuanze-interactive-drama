@@ -19,7 +19,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_06S-2.mp4",
+   "video": "ep2_06S-2.mp4",
    "look": "warm",
    "subtitles": [
     {
@@ -29,38 +29,29 @@
      "style": "place"
     },
     {
-     "start": 0.3,
-     "end": 4.16,
+     "start": 1.45,
+     "end": 6.0,
      "text": "请问张晓婷在家吗？我们是派出所的。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/7b17828cc2aaa613.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/sfx/doorbell.wav",
-     "start": 0.2,
-     "gain_db": -10
-    },
-    {
-     "file": "audio/sfx/door_open.wav",
-     "start": 0.2,
-     "gain_db": -12
+     "file": "ep2_06S-2.mp4",
+     "start": 0,
+     "gain_db": -3.3
     }
    ]
   },
   {
-   "video": "_placeholder/ep2_06S-3.mp4",
+   "video": "ep2_06S-3.mp4",
    "look": "warm",
    "subtitles": [],
    "audio": [
     {
-     "file": "audio/sfx/phone_thud.wav",
-     "start": 0.2,
-     "gain_db": -12
+     "file": "ep2_06S-3.mp4",
+     "start": 0,
+     "gain_db": 0
     }
    ]
   },

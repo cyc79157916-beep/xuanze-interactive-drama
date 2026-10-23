@@ -19,19 +19,14 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_04b-1.mp4",
+   "video": "ep2_04b-1.mp4",
    "look": "warm",
    "subtitles": [],
    "audio": [
     {
-     "file": "audio/sfx/applause.wav",
-     "start": 0.1,
-     "gain_db": -12
-    },
-    {
-     "file": "audio/sfx/laughter.wav",
-     "start": 0.1,
-     "gain_db": -14
+     "file": "ep2_04b-1.mp4",
+     "start": 0,
+     "gain_db": 0
     }
    ]
   }

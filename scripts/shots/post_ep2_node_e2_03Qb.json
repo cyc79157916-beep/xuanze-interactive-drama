@@ -19,20 +19,21 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_03Qb-1.mp4",
+   "video": "ep2_03Qb-1.mp4",
    "look": "neutral",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 2.44,
+     "start": 0.26,
+     "end": 1.75,
      "text": "不需要，谢谢。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/e7526d0bbb4d3cdb.mp3",
-     "start": 0.3
+     "file": "ep2_03Qb-1.mp4",
+     "start": 0,
+     "gain_db": -4.3
     }
    ]
   }

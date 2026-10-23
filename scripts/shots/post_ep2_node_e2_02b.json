@@ -19,7 +19,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_02b-1.mp4",
+   "video": "ep2_02b-1.mp4",
    "look": "warm",
    "subtitles": [
     {
@@ -31,13 +31,13 @@
    ],
    "audio": [
     {
-     "file": "audio/lint/118bec16c80c0c77.mp3",
-     "start": 0.3
+     "file": "ep2_02b-1.mp4",
+     "start": 0,
+     "gain_db": 0
     },
     {
-     "file": "audio/sfx/keyboard.wav",
-     "start": 0.1,
-     "gain_db": -14
+     "file": "audio/lint/118bec16c80c0c77.mp3",
+     "start": 0.3
     }
    ]
   }

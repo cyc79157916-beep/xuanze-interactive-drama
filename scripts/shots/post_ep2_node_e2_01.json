@@ -19,7 +19,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_01-2.mp4",
+   "video": "ep2_01-2.mp4",
    "look": "neutral",
    "subtitles": [
     {
@@ -29,44 +29,42 @@
      "style": "place"
     },
     {
-     "start": 0.3,
-     "end": 4.24,
+     "start": 0.35,
+     "end": 3.46,
      "text": "女儿从杭州带的龙井，尝尝！",
      "style": "dialogue"
     },
     {
-     "start": 4.29,
-     "end": 7,
+     "start": 5.02,
+     "end": 7.0,
      "text": "阿姨，这可不行……",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/d602d6447d552d5a.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/lint/826f8e72ff1b1e15.mp3",
-     "start": 4.29
+     "file": "ep2_01-2.mp4",
+     "start": 0,
+     "gain_db": -5.5
     }
    ]
   },
   {
-   "video": "_placeholder/ep2_01-3.mp4",
+   "video": "ep2_01-3.mp4",
    "look": "neutral",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 4.45,
+     "start": 0.37,
+     "end": 3.64,
      "text": "就一盒茶叶！你不拿，我过意不去。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/ebc011063c61c9d5.mp3",
-     "start": 0.3
+     "file": "ep2_01-3.mp4",
+     "start": 0,
+     "gain_db": 0.4
     }
    ]
   }

@@ -19,7 +19,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_03Qc-2.mp4",
+   "video": "ep2_03Qc-2.mp4",
    "look": "night",
    "subtitles": [
     {
@@ -31,14 +31,14 @@
    ],
    "audio": [
     {
-     "file": "audio/sfx/click.wav",
-     "start": 0.15,
-     "gain_db": -8
+     "file": "ep2_03Qc-2.mp4",
+     "start": 0,
+     "gain_db": 0
     }
    ]
   },
   {
-   "video": "_placeholder/ep2_03Qc-3.mp4",
+   "video": "ep2_03Qc-3.mp4",
    "look": "night",
    "subtitles": [
     {
@@ -50,13 +50,13 @@
    ],
    "audio": [
     {
-     "file": "audio/lint/c8bd4dbd63f06dbf.mp3",
-     "start": 0.3
+     "file": "ep2_03Qc-3.mp4",
+     "start": 0,
+     "gain_db": 0
     },
     {
-     "file": "audio/sfx/msg_ding.wav",
-     "start": 0.2,
-     "gain_db": -10
+     "file": "audio/lint/c8bd4dbd63f06dbf.mp3",
+     "start": 0.3
     }
    ]
   }

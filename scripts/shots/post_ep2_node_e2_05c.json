@@ -19,35 +19,32 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_05c-1.mp4",
+   "video": "ep2_05c-1.mp4",
    "look": "night",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 4.16,
+     "start": 0.96,
+     "end": 4.09,
      "text": "162毫克，醉酒驾驶！",
      "style": "dialogue"
     },
     {
-     "start": 4.21,
-     "end": 7.21,
+     "start": 5.44,
+     "end": 7.96,
      "text": "请下车，跟我们去医院抽血。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/38b395402a77216b.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/lint/7adbd4df8bc7c02e.mp3",
-     "start": 4.21
+     "file": "ep2_05c-1.mp4",
+     "start": 0,
+     "gain_db": -4.0
     }
    ]
   },
   {
-   "video": "_placeholder/ep2_05c-2.mp4",
+   "video": "ep2_05c-2.mp4",
    "look": "night",
    "subtitles": [
     {
@@ -58,6 +55,11 @@
     }
    ],
    "audio": [
+    {
+     "file": "ep2_05c-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
     {
      "file": "audio/lint/14866e9e76a3e823.mp3",
      "start": 0.3

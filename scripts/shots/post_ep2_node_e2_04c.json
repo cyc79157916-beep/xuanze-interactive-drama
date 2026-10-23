@@ -19,35 +19,21 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_04c-1.mp4",
+   "video": "ep2_04c-1.mp4",
    "look": "warm",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 2.83,
+     "start": 0.23,
+     "end": 3.78,
      "text": "小张好酒量！",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/b291ce9f2fd2de98.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/sfx/cheering.wav",
-     "start": 0.1,
-     "gain_db": -12
-    },
-    {
-     "file": "audio/sfx/laughter.wav",
-     "start": 0.1,
-     "gain_db": -14
-    },
-    {
-     "file": "audio/sfx/glass_down.wav",
-     "start": 0.2,
-     "gain_db": -14
+     "file": "ep2_04c-1.mp4",
+     "start": 0,
+     "gain_db": -3.1
     }
    ]
   }

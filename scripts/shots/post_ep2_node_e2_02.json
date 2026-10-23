@@ -19,7 +19,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_02-1.mp4",
+   "video": "ep2_02-1.mp4",
    "look": "warm",
    "subtitles": [
     {
@@ -31,17 +31,23 @@
    ],
    "audio": [
     {
-     "file": "audio/sfx/msg_ding3.wav",
-     "start": 0.1,
-     "gain_db": -10
+     "file": "ep2_02-1.mp4",
+     "start": 0,
+     "gain_db": 0
     }
    ]
   },
   {
-   "video": "_placeholder/ep2_02-4.mp4",
+   "video": "ep2_02-4.mp4",
    "look": "warm",
    "subtitles": [],
-   "audio": []
+   "audio": [
+    {
+     "file": "ep2_02-4.mp4",
+     "start": 0,
+     "gain_db": 0
+    }
+   ]
   }
  ]
 }

@@ -19,86 +19,70 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_05bc-1.mp4",
+   "video": "ep2_05bc-1.mp4",
    "look": "night",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 3.44,
+     "start": 1.2,
+     "end": 5.0,
      "text": "没事，就10分钟路程。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/51bd7ecde129f0f9.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/sfx/car_window.wav",
-     "start": 0.1,
-     "gain_db": -14
-    },
-    {
-     "file": "audio/sfx/car_start.wav",
-     "start": 0.3,
-     "gain_db": -14
+     "file": "ep2_05bc-1.mp4",
+     "start": 0,
+     "gain_db": -1.5
     }
    ]
   },
   {
-   "video": "_placeholder/ep2_05bc-3.mp4",
+   "video": "ep2_05bc-3.mp4",
    "look": "night",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 3.34,
+     "start": 0.44,
+     "end": 7.0,
      "text": "您好，请配合酒精检测。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/a0742d22fe8c5165.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/sfx/breathalyzer.wav",
-     "start": 0.1,
-     "gain_db": -10
+     "file": "ep2_05bc-3.mp4",
+     "start": 0,
+     "gain_db": 1.5
     }
    ]
   },
   {
-   "video": "_placeholder/ep2_05b-1.mp4",
+   "video": "ep2_05b-1.mp4",
    "look": "night",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 3.16,
+     "start": 1.51,
+     "end": 3.5,
      "text": "45毫克，饮酒驾驶。",
      "style": "dialogue"
     },
     {
-     "start": 3.21,
-     "end": 7.47,
+     "start": 4.35,
+     "end": 7.89,
      "text": "超过80就是醉驾，要追究刑事责任。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/9abf91dea6e04273.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/lint/be80aec2a173e080.mp3",
-     "start": 3.21
+     "file": "ep2_05b-1.mp4",
+     "start": 0,
+     "gain_db": -3.2
     }
    ]
   },
   {
-   "video": "_placeholder/ep2_05b-2.mp4",
+   "video": "ep2_05b-2.mp4",
    "look": "night",
    "subtitles": [
     {
@@ -109,6 +93,11 @@
     }
    ],
    "audio": [
+    {
+     "file": "ep2_05b-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
     {
      "file": "audio/lint/be9e3ebfa55d7cbc.mp3",
      "start": 0.3

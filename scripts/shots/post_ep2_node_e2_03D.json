@@ -19,7 +19,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_03D-2.mp4",
+   "video": "ep2_03D-2.mp4",
    "look": "neutral",
    "subtitles": [
     {
@@ -30,6 +30,11 @@
     }
    ],
    "audio": [
+    {
+     "file": "ep2_03D-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
     {
      "file": "audio/lint/3430b035eb03f178.mp3",
      "start": 0.3

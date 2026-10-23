@@ -19,7 +19,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_01a-2.mp4",
+   "video": "ep2_01a-2.mp4",
    "look": "neutral",
    "subtitles": [
     {
@@ -31,18 +31,13 @@
    ],
    "audio": [
     {
+     "file": "ep2_01a-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
      "file": "audio/lint/f18b0ad2d03c3fb5.mp3",
      "start": 0.3
-    },
-    {
-     "file": "audio/sfx/corridor_ambient.wav",
-     "start": 0.0,
-     "gain_db": -22
-    },
-    {
-     "file": "audio/sfx/footsteps.wav",
-     "start": 0.1,
-     "gain_db": -16
     }
    ]
   }

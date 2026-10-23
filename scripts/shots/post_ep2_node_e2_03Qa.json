@@ -19,20 +19,21 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_03Qa-2.mp4",
+   "video": "ep2_03Qa-2.mp4",
    "look": "neutral",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 4.74,
+     "start": 1.49,
+     "end": 4.97,
      "text": "经理，有人要买客户信息，号码发您。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/c6237499e633321b.mp3",
-     "start": 0.3
+     "file": "ep2_03Qa-2.mp4",
+     "start": 0,
+     "gain_db": -5.9
     }
    ]
   }

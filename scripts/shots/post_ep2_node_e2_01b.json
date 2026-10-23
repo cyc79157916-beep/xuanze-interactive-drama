@@ -19,20 +19,21 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep2_01b-1.mp4",
+   "video": "ep2_01b-1.mp4",
    "look": "neutral",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 4.24,
+     "start": 3.0,
+     "end": 6.0,
      "text": "阿姨，心意我领了，规定不能收。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/d119de7b31374514.mp3",
-     "start": 0.3
+     "file": "ep2_01b-1.mp4",
+     "start": 0,
+     "gain_db": -3.7
     }
    ]
   }
