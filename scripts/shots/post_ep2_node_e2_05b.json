@@ -42,7 +42,7 @@
    "look": "night",
    "subtitles": [
     {
-     "start": 0.44,
+     "start": 0.29,
      "end": 7.0,
      "text": "您好，请配合酒精检测。",
      "style": "dialogue"
@@ -52,7 +52,7 @@
     {
      "file": "ep2_05bc-3.mp4",
      "start": 0,
-     "gain_db": 1.5
+     "gain_db": 2.7
     }
    ]
   },
@@ -61,14 +61,14 @@
    "look": "night",
    "subtitles": [
     {
-     "start": 1.51,
-     "end": 3.5,
+     "start": 1.89,
+     "end": 3.87,
      "text": "45毫克，饮酒驾驶。",
      "style": "dialogue"
     },
     {
-     "start": 4.35,
-     "end": 7.89,
+     "start": 4.89,
+     "end": 8.0,
      "text": "超过80就是醉驾，要追究刑事责任。",
      "style": "dialogue"
     }
@@ -77,7 +77,7 @@
     {
      "file": "ep2_05b-1.mp4",
      "start": 0,
-     "gain_db": -3.2
+     "gain_db": -2.5
     }
    ]
   },
