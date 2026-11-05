@@ -1,6 +1,11 @@
 {
- "out": "final/ep3_e3_2.mp4",
+ "out": "final/ep3_e3_2__report0_tea0.mp4",
  "default_look": "neutral",
+ "variant": {
+  "report": 0,
+  "tea": 0,
+  "ending": "②"
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -19,7 +24,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep3_2-1.mp4",
+   "video": "ep3_2-1.mp4",
    "look": "cool",
    "subtitles": [
     {
@@ -29,26 +34,23 @@
      "style": "place"
     },
     {
-     "start": 0.3,
-     "end": 2.54,
+     "start": 0.93,
+     "end": 2.34,
      "text": "一杯也是酒驾。",
      "style": "dialogue"
     },
     {
-     "start": 2.59,
-     "end": 5.34,
+     "start": 5.37,
+     "end": 7.33,
      "text": "给予你党内警告处分。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/4dfdc25a5013a2a6.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/lint/60ebccd5ec501d96.mp3",
-     "start": 2.59
+     "file": "ep3_2-1.mp4",
+     "start": 0,
+     "gain_db": -1.6
     }
    ]
   },
@@ -61,28 +63,21 @@
      "end": 7,
      "text": "党内警告处分",
      "style": "list",
-     "dy": -99
+     "dy": -66
     },
     {
      "start": 1.3,
      "end": 7,
      "text": "年度考核一票否决",
      "style": "list",
-     "dy": -33
+     "dy": 0
     },
     {
      "start": 2.0,
      "end": 7,
      "text": "暂扣驾驶证6个月，罚款",
      "style": "list",
-     "dy": 33
-    },
-    {
-     "start": 2.7,
-     "end": 7,
-     "text": "退还所收礼品（变体 tea=1）",
-     "style": "list",
-     "dy": 99
+     "dy": 66
     }
    ],
    "audio": [
@@ -100,17 +95,12 @@
      "file": "audio/sfx/ping.wav",
      "start": 2.0,
      "gain_db": -12
-    },
-    {
-     "file": "audio/sfx/ping.wav",
-     "start": 2.7,
-     "gain_db": -12
     }
    ],
    "grade": false
   },
   {
-   "video": "_placeholder/ep3_2-2.mp4",
+   "video": "ep3_2-2.mp4",
    "look": "neutral",
    "subtitles": [
     {
@@ -128,18 +118,13 @@
    ],
    "audio": [
     {
+     "file": "ep3_2-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
      "file": "audio/lint/76fce55f8710e3bc.mp3",
      "start": 0.3
-    },
-    {
-     "file": "audio/sfx/birds.wav",
-     "start": 0.2,
-     "gain_db": -18
-    },
-    {
-     "file": "audio/sfx/wind.wav",
-     "start": 0.0,
-     "gain_db": -18
     }
    ]
   },

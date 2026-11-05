@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_04c.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -19,12 +22,12 @@
  "tables": {},
  "clips": [
   {
-   "video": "ep2_04c-1.mp4",
+   "video": "_post_tmp/ep2_04c-1_whitefix.mp4",
    "look": "warm",
    "subtitles": [
     {
-     "start": 0.23,
-     "end": 3.78,
+     "start": 0.2,
+     "end": 4.79,
      "text": "小张好酒量！",
      "style": "dialogue"
     }
@@ -33,7 +36,7 @@
     {
      "file": "ep2_04c-1.mp4",
      "start": 0,
-     "gain_db": -3.1
+     "gain_db": -2.3
     }
    ]
   }

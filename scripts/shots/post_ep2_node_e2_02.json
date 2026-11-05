@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_02.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -27,6 +30,12 @@
      "end": 3.0,
      "text": "几天后·晚上",
      "style": "place"
+    },
+    {
+     "start": 0.3,
+     "end": 4.85,
+     "text": "晓婷姐，把你手上的客户资料发我，我帮你冲业绩。",
+     "style": "dialogue"
     }
    ],
    "audio": [
@@ -34,6 +43,10 @@
      "file": "ep2_02-1.mp4",
      "start": 0,
      "gain_db": 0
+    },
+    {
+     "file": "audio/lint/60e8defb9cce3850.mp3",
+     "start": 0.3
     }
    ]
   },

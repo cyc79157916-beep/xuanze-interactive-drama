@@ -1,6 +1,10 @@
 {
- "out": "final/ep3_e3_7.mp4",
+ "out": "final/ep3_e3_7__drive1.mp4",
  "default_look": "neutral",
+ "variant": {
+  "drive": 1,
+  "ending": "⑦"
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -19,35 +23,32 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep3_7-1.mp4",
+   "video": "ep3_7-1.mp4",
    "look": "cool",
    "subtitles": [
     {
-     "start": 0.3,
-     "end": 2.44,
+     "start": 0.27,
+     "end": 1.73,
      "text": "我没什么要说的。",
      "style": "dialogue"
     },
     {
-     "start": 2.49,
-     "end": 5.13,
+     "start": 4.77,
+     "end": 6.0,
      "text": "那就移交司法机关。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/c016cf2ca53ee3de.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/lint/ebda8eaa52f1e4f7.mp3",
-     "start": 2.49
+     "file": "ep3_7-1.mp4",
+     "start": 0,
+     "gain_db": -2.5
     }
    ]
   },
   {
-   "video": "_placeholder/ep3_7-2.mp4",
+   "video": "ep3_7-2.mp4",
    "look": "cool",
    "subtitles": [
     {
@@ -57,26 +58,62 @@
      "style": "place"
     },
     {
-     "start": 0.3,
-     "end": 4.67,
+     "start": 0.33,
+     "end": 3.92,
      "text": "你发给小王的68户资料，被他转卖了。",
      "style": "dialogue"
     },
     {
-     "start": 4.72,
-     "end": 8.26,
+     "start": 5.53,
+     "end": 8.65,
      "text": "资料是小王卖的，可源头是你。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/08393840987f2531.mp3",
+     "file": "ep3_7-2.mp4",
+     "start": 0,
+     "gain_db": -2.4
+    }
+   ]
+  },
+  {
+   "video": "ep3_court-1.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "法庭",
+     "style": "place"
+    },
+    {
+     "start": 0.3,
+     "end": 5.14,
+     "text": "被告人张晓婷犯侵犯公民个人信息罪，",
+     "style": "dialogue"
+    },
+    {
+     "start": 5.19,
+     "end": 11.25,
+     "text": "判处有期徒刑六个月，缓刑一年，并处罚金一万元。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep3_court-1.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
+     "file": "audio/lint/338f2b662ac561e7.mp3",
      "start": 0.3
     },
     {
-     "file": "audio/lint/b641d24b162f58d5.mp3",
-     "start": 4.72
+     "file": "audio/lint/4c29e2fe396ecc8e.mp3",
+     "start": 5.19
     }
    ]
   },
@@ -115,7 +152,7 @@
     {
      "start": 3.4,
      "end": 7,
-     "text": "饮酒驾驶：暂扣驾驶证6个月（变体 drive=1）",
+     "text": "饮酒驾驶：暂扣驾驶证6个月",
      "style": "list",
      "dy": 132
     }

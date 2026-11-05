@@ -11,17 +11,17 @@
     "e1":      {"ep": 1, "sec": 180, "title": "第一集《指标》（线性，36 镜）", "next": "e2_00"},
 
     "e2_00":   {"ep": 2, "sec": 5,  "title": "回顾", "next": "e2_01"},
-    "e2_01":   {"ep": 2, "sec": 14, "title": "刘阿姨的茶叶", "next": "c1"},
-    "c1":      {"type": "choice", "ep": 2, "no": "①", "prompt": "茶叶已经在她包里，刘阿姨笑眯眯地看着她",
+    "e2_01":   {"ep": 2, "sec": 22, "title": "刘阿姨的茶叶", "next": "c1"},
+    "c1":      {"type": "choice", "ep": 2, "no": "①", "prompt": "渠道供应商送的茶叶，收了可能构成违规收礼；婉拒才能守住底线。你替她选：",
                 "options": [
                   {"label": "收下", "score": -10, "set": {"tea": 1}, "to": "e2_01a"},
                   {"label": "婉拒", "score": 5, "to": "e2_01b"}]},
     "e2_01a":  {"ep": 2, "sec": 5, "title": "收下", "next": "e2_02"},
     "e2_01b":  {"ep": 2, "sec": 6, "title": "婉拒", "next": "e2_02"},
     "e2_02":   {"ep": 2, "sec": 10, "title": "小王要客户资料", "next": "c2"},
-    "c2":      {"type": "choice", "ep": 2, "no": "②", "prompt": "她的手指悬在屏幕上方",
+    "c2":      {"type": "choice", "ep": 2, "no": "②", "prompt": "小王催她发送客户资料，她犹豫了",
                 "options": [
-                  {"label": "发送资料", "score": -30, "set": {"line": "D"}, "to": "e2_02a"},
+                  {"label": "按小王要求发送", "score": -30, "set": {"line": "D"}, "to": "e2_02a"},
                   {"label": "拒绝", "score": 15, "set": {"line": "Q"}, "to": "e2_02b"}]},
     "e2_02a":  {"ep": 2, "sec": 6, "title": "发送（刷单线）", "next": "e2_03"},
     "e2_02b":  {"ep": 2, "sec": 6, "title": "拒绝（清白线）", "next": "e2_03"},

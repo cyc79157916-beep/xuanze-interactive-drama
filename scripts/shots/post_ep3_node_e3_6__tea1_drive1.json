@@ -1,0 +1,170 @@
+{
+ "out": "final/ep3_e3_6__tea1_drive1.mp4",
+ "default_look": "neutral",
+ "variant": {
+  "tea": 1,
+  "drive": 1,
+  "ending": "⑥"
+ },
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep3_6-1.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 2.27,
+     "end": 6.0,
+     "text": "现在说，和一开始就说，性质不一样了。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep3_6-1.mp4",
+     "start": 0,
+     "gain_db": 8.8
+    }
+   ]
+  },
+  {
+   "video": "ep3_6-card.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.6,
+     "end": 8,
+     "text": "留党察看一年",
+     "style": "list",
+     "dy": -165
+    },
+    {
+     "start": 1.3,
+     "end": 8,
+     "text": "调离网格经理岗位",
+     "style": "list",
+     "dy": -99
+    },
+    {
+     "start": 2.0,
+     "end": 8,
+     "text": "年度考核一票否决",
+     "style": "list",
+     "dy": -33
+    },
+    {
+     "start": 2.7,
+     "end": 8,
+     "text": "扣除季度绩效，退还虚假业务提成",
+     "style": "list",
+     "dy": 33
+    },
+    {
+     "start": 3.4,
+     "end": 8,
+     "text": "退还所收礼品",
+     "style": "list",
+     "dy": 99
+    },
+    {
+     "start": 4.1,
+     "end": 8,
+     "text": "饮酒驾驶：已由公安机关处理",
+     "style": "list",
+     "dy": 165
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 0.6,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 1.3,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 2.0,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 2.7,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 3.4,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 4.1,
+     "gain_db": -12
+    }
+   ],
+   "grade": false
+  },
+  {
+   "video": "ep3_6-2.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "一个月后",
+     "style": "place"
+    },
+    {
+     "start": 0.3,
+     "end": 2.76,
+     "text": "如果一开始就说……",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep3_6-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
+     "file": "audio/lint/04928a13d28dec5d.mp3",
+     "start": 0.3
+    }
+   ]
+  },
+  {
+   "video": "ep3_6-title.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.8,
+     "end": 3,
+     "text": "结局⑥　被动交代",
+     "style": "title"
+    }
+   ],
+   "audio": [],
+   "grade": false
+  }
+ ]
+}

@@ -1,6 +1,9 @@
 {
  "out": "final/ep3_e3_law__1.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": "①"
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_solemn.wav",
@@ -25,7 +28,7 @@
     {
      "start": 0.5,
      "end": 15,
-     "text": "《中国共产党纪律处分条例》关于弄虚作假的规定\n中央八项规定精神（礼品、宴请）",
+     "text": "中央八项规定精神：严禁违规收送礼品礼金、违规吃喝\n客户资料属于工作信息，不得私自提供或出售",
      "style": "law"
     },
     {

@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_05c.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -18,6 +21,44 @@
  ],
  "tables": {},
  "clips": [
+  {
+   "video": "ep2_05bc-1.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 1.2,
+     "end": 5.0,
+     "text": "没事，就10分钟路程。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep2_05bc-1.mp4",
+     "start": 0,
+     "gain_db": -1.5
+    }
+   ]
+  },
+  {
+   "video": "ep2_05bc-3.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.29,
+     "end": 7.0,
+     "text": "您好，请配合酒精检测。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep2_05bc-3.mp4",
+     "start": 0,
+     "gain_db": 2.7
+    }
+   ]
+  },
   {
    "video": "ep2_05c-1.mp4",
    "look": "night",
@@ -58,13 +99,15 @@
     {
      "file": "ep2_05c-2.mp4",
      "start": 0,
-     "gain_db": 0
+     "gain_db": 0,
+     "seek": 1.5
     },
     {
      "file": "audio/lint/14866e9e76a3e823.mp3",
      "start": 0.3
     }
-   ]
+   ],
+   "trim": 1.5
   },
   {
    "video": "ep2_05c-3.mp4",

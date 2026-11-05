@@ -649,7 +649,7 @@
    "look": "neutral",
    "subtitles": [
     {
-     "start": 2.23,
+     "start": 2.2,
      "end": 5.0,
      "text": "我这边有些“资源”，可以帮你冲一冲数据。",
      "style": "dialogue"
@@ -659,7 +659,7 @@
     {
      "file": "ep1_4-03.mp4",
      "start": 0,
-     "gain_db": 1.7
+     "gain_db": 1.5
     }
    ]
   },

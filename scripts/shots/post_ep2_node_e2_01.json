@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_01.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -18,6 +21,37 @@
  ],
  "tables": {},
  "clips": [
+  {
+   "video": "_post_tmp/ep2_01_intro.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.8,
+     "end": 8,
+     "text": "刘阿姨｜合作渠道供应商",
+     "style": "title"
+    },
+    {
+     "start": 2.5,
+     "end": 8,
+     "text": "年中重点渠道伙伴家庭走访",
+     "style": "card"
+    },
+    {
+     "start": 0.3,
+     "end": 6.36,
+     "text": "年中重点渠道伙伴家庭走访时，刘阿姨送茶致谢。",
+     "style": "narration"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/2a8347db5b52f64d.mp3",
+     "start": 0.3
+    }
+   ],
+   "grade": false
+  },
   {
    "video": "ep2_01-2.mp4",
    "look": "neutral",

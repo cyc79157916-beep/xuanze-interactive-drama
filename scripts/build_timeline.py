@@ -245,9 +245,15 @@ def placeholder_video(shot):
 
 
 def render_post_video(shot, shots_by_id):
-    """后期镜头的画面：有 reuse 的是闪回蒙太奇（每段素材各取一小截快切，切换处白闪），没有的是黑屏片尾卡。
+    """后期镜头的画面：reuse_clip 复用单个镜头，reuse 是闪回蒙太奇，其余为黑屏片尾卡。
     输出 output/<镜头id>.mp4（无声），之后和 H3 镜头一样走字幕、调色、混音"""
     dur, out = shot.get("duration", 5), f"{shot['id']}.mp4"
+    reuse_clip = shot.get("reuse_clip")
+    if reuse_clip:
+        ffmpeg(["-ss", str(reuse_clip.get("trim", 0)), "-i", f"{reuse_clip['video']}.mp4",
+                "-t", str(dur), "-an", "-vf", f"fps=24,scale=1344:768,setsar=1,tpad=stop_mode=clone:stop_duration={dur}",
+                "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", out])
+        return out
     reuse = shot.get("reuse") or []
     if not reuse:
         ffmpeg(["-f", "lavfi", "-i", f"color=c=black:s=1344x768:r=24:d={dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", out])
@@ -436,15 +442,19 @@ def build_spec(shots, ov, selected, placeholder=False):
     for shot in selected:
         ph = False
         if shot.get("type") == "post":
-            missing = [r for r in shot.get("reuse") or [] if not (h3.OUTPUT_DIR / f"{r}.mp4").exists()]
+            reuse_ids = list(shot.get("reuse") or [])
+            if shot.get("reuse_clip"):
+                reuse_ids.append(shot["reuse_clip"]["video"])
+            missing = [r for r in reuse_ids if not (h3.OUTPUT_DIR / f"{r}.mp4").exists()]
             if missing:
                 if not placeholder:
                     skipped.append(f"{shot['id']}（复用的镜头还没生成：{missing}）")
                     continue
                 print(f"[{shot['id']}] 复用素材未生成 {missing}，占位模式改用黑场")
-                shot = {**shot, "reuse": []}
+                shot = {**shot, "reuse": [], "reuse_clip": None}
             render_post_video(shot, by_id)
-            print(f"[{shot['id']}] 后期镜头：" + ("闪回蒙太奇" if shot.get("reuse") else "黑屏片尾卡") + " 已生成画面")
+            kind = "复用单镜头" if shot.get("reuse_clip") else ("闪回蒙太奇" if shot.get("reuse") else "黑屏片尾卡")
+            print(f"[{shot['id']}] 后期镜头：{kind} 已生成画面")
         elif not (h3.OUTPUT_DIR / f"{shot['id']}.mp4").exists():
             if not placeholder:
                 skipped.append(f"{shot['id']}（视频还没生成）")

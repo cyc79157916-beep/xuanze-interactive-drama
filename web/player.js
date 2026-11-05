@@ -17,7 +17,7 @@
 
   /* ---------------------------------------------------------- 初始化 */
   async function init() {
-    story = await (await fetch("../scripts/shots/story.json")).json();
+    story = await (await fetch("../scripts/shots/story.json", { cache: "no-store" })).json();
     $("appTitle").textContent = story.title;
     reset();
     $("startBtn").addEventListener("click", () => {
@@ -35,7 +35,7 @@
     $("missingSkip").addEventListener("click", () => finishNode());
     document.addEventListener("keydown", onKey);
     const v = $("video");                                 // debug 面板里实时显示播放进度，便于排查
-    v.ontimeupdate = () => updateDebug();
+    v.ontimeupdate = () => { updateRecap(); updateDebug(); };
   }
 
   function reset() {
@@ -69,10 +69,13 @@
     updateDebug();
   }
 
+  let recapItems = [];
+
   /* 当前视频节点播完 / 被跳过 → 按 next 跳转 */
   function finishNode() {
     const node = story.nodes[currentId];
     hide($("missingOverlay"));
+    hide($("recapOverlay"));
     if (!node || node.type) return;
     go(Engine.evalNext(node.next, state));
   }
@@ -82,13 +85,42 @@
     $("nodeTitle").textContent = node.title || id;
     hide($("choiceOverlay"));
     hide($("missingOverlay"));
+    hide($("recapOverlay"));
     show($("skipBtn"));
     const v = $("video");
     v.onerror = () => showMissing(id, node);              // 文件还没渲染出来：占位提示 + 可跳过
     v.onended = () => { lastPlaySecs = (performance.now() - playT0) / 1000; finishNode(); };
-    v.src = Engine.videoFor(id, node, state);
+    v.src = `${Engine.videoFor(id, node, state)}?v=${params.get("v") || "20261105"}`;
+    if (id === "e3_00") startRecap();
     playT0 = performance.now();
     v.play().catch(() => {});                             // 自动播放被拦时等用户点一下画面
+  }
+
+  function startRecap() {
+    const ids = { "①": "c1", "②": "c2", "③": "c3", "④": "c4", "⑤": "c5", "⑥": "c6" };
+    recapItems = path.slice(-4).filter(p => ids[p.no]).map(p => ({ image: ids[p.no], label: p.label }));
+    $("recapImage").removeAttribute("src");
+    delete $("recapImage").dataset.index;
+    show($("recapTitle"));
+    hide($("recapImage"));
+    hide($("recapLabel"));
+    show($("recapOverlay"));
+  }
+
+  function updateRecap() {
+    if (currentId !== "e3_00" || $("recapOverlay").classList.contains("hidden")) return;
+    const t = $("video").currentTime;
+    if (t < 1 || !recapItems.length) return;
+    const i = Math.min(Math.floor(t - 1), recapItems.length - 1);
+    const item = recapItems[i];
+    hide($("recapTitle"));
+    if ($("recapImage").dataset.index !== String(i)) {
+      $("recapImage").dataset.index = String(i);
+      $("recapImage").src = `../output/_refs/recap_${item.image}.jpg`;
+      $("recapLabel").textContent = `你选了——${item.label}`;
+    }
+    show($("recapImage"));
+    show($("recapLabel"));
   }
 
   function showMissing(id, node) {
@@ -124,7 +156,7 @@
     path.push({ no: node.no, prompt: node.prompt, label: opt.label, delta });
     hide($("choiceOverlay"));
     updateHud(true);
-    flashScore(delta);                                    // “廉洁值 +5 / −10”反馈动画，然后跳转
+    flashScore(delta);                                    // “合规分 +5 / −10”反馈动画，然后跳转
     updateDebug();
     setTimeout(() => go(res.next), 1300);
   }
@@ -160,7 +192,7 @@
 
   function flashScore(delta) {
     const el = $("scoreFlash");
-    el.textContent = `廉洁值 ${delta >= 0 ? "+" : "−"}${Math.abs(delta)}`;
+    el.textContent = `合规分 ${delta >= 0 ? "+" : "−"}${Math.abs(delta)}`;
     el.className = "scoreFlash " + (delta >= 0 ? "up" : "down");
     void el.offsetWidth;
     el.classList.add("play");
@@ -173,7 +205,7 @@
     hide($("skipBtn"));
     const ec = state.ending;
     $("endTitle").textContent = ec ? `结局${ec} ${story.endings[ec] || ""}` : "剧终";
-    $("endScore").textContent = `最终廉洁值：${score}`;
+    $("endScore").textContent = `最终合规分：${score}`;
     $("endScore").className = score >= 60 ? "good" : score >= 30 ? "warn" : "bad";
     const ul = $("endPath");
     ul.innerHTML = "";

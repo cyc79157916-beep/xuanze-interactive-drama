@@ -1,0 +1,25 @@
+{
+  "shots": {
+    "ep2_01-1": {
+      "video": "_post_tmp/ep2_01_intro.mp4"
+    },
+    "ep2_04-2": {
+      "video": "_post_tmp/ep2_04-2_whitefix.mp4"
+    },
+    "ep2_04-3": {
+      "video": "_post_tmp/ep2_04-3_whitefix.mp4"
+    },
+    "ep2_04a-1": {
+      "video": "_post_tmp/ep2_04a-1_whitefix.mp4"
+    },
+    "ep2_04b-1": {
+      "video": "_post_tmp/ep2_04b-1_singlewhite.mp4"
+    },
+    "ep2_04c-1": {
+      "video": "_post_tmp/ep2_04c-1_whitefix.mp4"
+    },
+    "ep2_05c-2": {
+      "trim": 1.5
+    }
+  }
+}

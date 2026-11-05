@@ -63,7 +63,15 @@ eq(Engine.endingNum("⑨"), 9, "结局⑨ → __9");
 eq(Engine.videoFor("e3_law", story.nodes.e3_law, { ending: "②" }),
   "../output/final/ep3_e3_law__2.mp4", "e3_law 按结局选视频文件");
 eq(Engine.videoFor("e2_04", story.nodes.e2_04, {}), "../output/final/ep2_e2_04.mp4", "普通节点视频映射");
-eq(Engine.videoFor("e1", story.nodes.e1, {}), "../output/final/ep1_full_preview.mp4", "e1 视频映射");
+eq(Engine.videoFor("e1", story.nodes.e1, {}), "../output/final/ep1_full.mp4", "e1 视频映射");
+eq(Engine.videoFor("e3_1a", story.nodes.e3_1a, { report: 1, tea: 0 }),
+  "../output/final/ep3_e3_1a__report1_tea0.mp4", "第三集按 report/tea 选择视频变体");
+eq(Engine.videoFor("e3_3", story.nodes.e3_3, { drive: 1 }),
+  "../output/final/ep3_e3_3__drive1.mp4", "第三集结局③按 drive 选择视频变体");
+eq(Engine.videoFor("e3_9", story.nodes.e3_9, { line: "S" }),
+  "../output/final/ep3_e3_9__lineS.mp4", "第三集结局⑨按 line 选择视频变体");
+eq(Engine.videoFor("e2_06D", story.nodes.e2_06D, { drive: 1 }),
+  "../output/final/ep2_e2_06D.mp4", "第二集视频映射保持不变");
 
 /* ---- 整线走查：清白线（应到达结局①）和醉驾线（应到达结局⑨）---- */
 function walk(picks, start) {
@@ -99,6 +107,37 @@ function walk(picks, start) {
   eq(w.trail.includes("e2_05c") && w.trail.includes("e3_9"), true, "醉驾线路径经过 e2_05c/e3_9");
   eq(w.score, Math.max(0, 60 - 10 - 30 - 20 - 30), "醉驾线记分：60-10-30-20-30=0（clamp）");
   eq(w.trail.includes("c6"), false, "醉驾线不经过纪检谈话 c6（直接被带走）");
+}
+
+{
+  const missing = [];
+  const endingsSeen = new Set();
+  let completed = 0;
+  function visit(id, state, score, depth) {
+    if (depth > 100) return missing.push(`循环跳转：${id}`);
+    if (id == null) {
+      completed++;
+      endingsSeen.add(state.ending);
+      return;
+    }
+    const node = story.nodes[id];
+    if (node.ending) state = { ...state, ending: node.ending };
+    if (node.type === "router") return visit(Engine.evalNext(node.next, state), state, score, depth + 1);
+    if (node.type === "choice") {
+      for (const opt of node.options) {
+        const r = Engine.applyOption(score, state, opt, CFG);
+        visit(r.next, r.state, r.score, depth + 1);
+      }
+      return;
+    }
+    const file = Engine.videoFor(id, node, state);
+    if (!fs.existsSync(path.resolve(__dirname, file))) missing.push(`${id}: ${file}`);
+    visit(Engine.evalNext(node.next, state), state, score, depth + 1);
+  }
+  visit(story.start, { ...base }, CFG.start, 0);
+  eq(missing, [], "全部剧情路径的视频文件均存在");
+  eq(completed, 64, "全部 64 条观看路径均可达");
+  eq(endingsSeen.size, 9, "9 种结局全部可达");
 }
 
 console.log(`\n${passed} 通过，${failed} 失败`);

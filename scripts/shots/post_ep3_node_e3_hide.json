@@ -1,6 +1,9 @@
 {
  "out": "final/ep3_e3_hide.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -19,7 +22,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep3_hide-1.mp4",
+   "video": "ep3_hide-1.mp4",
    "look": "cool",
    "subtitles": [
     {
@@ -29,39 +32,37 @@
      "style": "place"
     },
     {
-     "start": 0.3,
-     "end": 3.77,
+     "start": 0.39,
+     "end": 3.04,
      "text": "3个客户电话打不通，地址是假的。",
      "style": "dialogue"
     },
     {
-     "start": 3.82,
-     "end": 7.36,
+     "start": 4.82,
+     "end": 7.95,
      "text": "证据确凿，你还要隐瞒吗？",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/d27b191782389674.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/lint/e7697d55387eabc3.mp3",
-     "start": 3.82
-    },
-    {
-     "file": "audio/sfx/keyboard.wav",
-     "start": 0.1,
-     "gain_db": -14
+     "file": "ep3_hide-1.mp4",
+     "start": 0,
+     "gain_db": 2.6
     }
    ]
   },
   {
-   "video": "_placeholder/ep3_hide-2.mp4",
+   "video": "ep3_hide-2.mp4",
    "look": "cool",
    "subtitles": [],
-   "audio": []
+   "audio": [
+    {
+     "file": "ep3_hide-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    }
+   ]
   }
  ]
 }

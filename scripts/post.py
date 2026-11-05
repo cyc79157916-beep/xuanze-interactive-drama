@@ -41,7 +41,7 @@ STYLES = {
     "title": dict(size=64, color=(255, 255, 255), stroke=4, pos="center", bold=True),
     "card": dict(size=34, color=(215, 215, 215), stroke=0, pos="lower"),      # 片尾卡大标题下面的一行小字
     "list": dict(size=46, color=(255, 255, 255), stroke=0, pos="center", bold=True),   # 处分／判决清单，逐行叠加
-    "law": dict(size=36, color=(225, 225, 225), stroke=0, pos="center"),               # 法条卡
+    "law": dict(size=40, color=(225, 225, 225), stroke=3, pos="center"),               # 法条卡与对白同字号、同描边
 }
 
 
@@ -309,7 +309,7 @@ def mux(silent, audio_events, dur, dst):
             labels.append(f"[a{k}]")
         # 音轨必须用静音补满到画面长度：否则拼接后按顺序播放时，后面镜头的声音会整体提前（音画不同步）
         parts.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,"
-                                       f"apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}[aout]")
+                                       f"apad=pad_dur={dur:.3f},atrim=0:{dur:.3f}[aout]")
         args += ["-filter_complex", ";".join(parts), "-map", "[aout]"]
     else:
         args += ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]

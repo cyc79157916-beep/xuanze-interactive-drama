@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_04b.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -19,7 +22,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "ep2_04b-1.mp4",
+   "video": "_post_tmp/ep2_04b-1_singlewhite.mp4",
    "look": "warm",
    "subtitles": [],
    "audio": [

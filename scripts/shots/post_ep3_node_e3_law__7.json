@@ -1,6 +1,9 @@
 {
  "out": "final/ep3_e3_law__7.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": "⑦"
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_solemn.wav",

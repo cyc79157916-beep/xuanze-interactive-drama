@@ -1,6 +1,9 @@
 {
  "out": "final/ep3_e3_1c.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_relief.wav",
@@ -19,7 +22,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep3_1c-1.mp4",
+   "video": "ep3_1c-1.mp4",
    "look": "cool",
    "subtitles": [
     {
@@ -29,31 +32,28 @@
      "style": "place"
     },
     {
-     "start": 0.3,
-     "end": 3.55,
+     "start": 0.4,
+     "end": 2.69,
      "text": "晓婷的18个，个个是真的。",
      "style": "dialogue"
     },
     {
-     "start": 3.6,
-     "end": 7.14,
+     "start": 3.97,
+     "end": 7.87,
      "text": "真实的18个，比虚的45个强。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/1e0b01d5c73b0c97.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/lint/f5ff94e9a6754cb1.mp3",
-     "start": 3.6
+     "file": "ep3_1c-1.mp4",
+     "start": 0,
+     "gain_db": -0.5
     }
    ]
   },
   {
-   "video": "_placeholder/ep3_1c-2.mp4",
+   "video": "ep3_1c-2.mp4",
    "look": "warm",
    "subtitles": [
     {
@@ -64,6 +64,11 @@
     }
    ],
    "audio": [
+    {
+     "file": "ep3_1c-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
     {
      "file": "audio/lint/ee15e86a4d5e7743.mp3",
      "start": 0.3

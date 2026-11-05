@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_03Qa.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -25,7 +28,7 @@
     {
      "start": 1.49,
      "end": 4.97,
-     "text": "经理，有人要买客户信息，号码发您。",
+     "text": "经理，有人要买客户资料，我没答应，请公司核查。",
      "style": "dialogue"
     }
    ],

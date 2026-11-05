@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_01b.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -23,9 +26,9 @@
    "look": "neutral",
    "subtitles": [
     {
-     "start": 3.0,
-     "end": 6.0,
-     "text": "阿姨，心意我领了，规定不能收。",
+     "start": 1.43,
+     "end": 5.43,
+     "text": "阿姨，心意我领了，这茶叶我不能收。",
      "style": "dialogue"
     }
    ],
@@ -33,7 +36,7 @@
     {
      "file": "ep2_01b-1.mp4",
      "start": 0,
-     "gain_db": -3.7
+     "gain_db": -5.0
     }
    ]
   }

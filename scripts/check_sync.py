@@ -16,6 +16,7 @@ import sys
 import wave
 from pathlib import Path
 
+import cv2
 import imageio_ffmpeg
 import numpy as np
 
@@ -42,6 +43,14 @@ def envelope(x):
     n = int(SR * HOP)
     x = x[: len(x) // n * n].reshape(-1, n)
     return np.sqrt((x ** 2).mean(axis=1))
+
+
+def video_seconds(clip):
+    cap = cv2.VideoCapture(clip["video"])
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    seconds = cap.get(cv2.CAP_PROP_FRAME_COUNT) / fps
+    cap.release()
+    return seconds - clip.get("trim", 0) + clip.get("hold", 0)
 
 
 def locate(mix_env, line_env, expect, search):
@@ -98,7 +107,7 @@ def main():
             unsure += verdict == "判定不了"
             print(f"  {clip['video']:<14} 字幕起点 {t0 + s['start']:6.2f}s  配音实际 {got:6.2f}s  "
                   f"偏差 {got - expect:+.2f}s  相关 {r:.2f}  {verdict}  {s['text']}")
-        t0 += len(decode(f"_post_tmp/c{k}.wav")) / SR
+        t0 += video_seconds(clip)
     note = f"；无法判定 {unsure} 句（相关性太低，多半是背景声太重）" if unsure else ""
     print(f"\n各片段音轨累计 {t0:.2f}s；不同步 {bad} 句（容差 ±{a.tol}s）{note}")
     sys.exit(1 if bad else 0)

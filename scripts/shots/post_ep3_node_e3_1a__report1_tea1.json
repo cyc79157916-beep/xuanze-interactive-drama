@@ -1,6 +1,11 @@
 {
- "out": "final/ep3_e3_1a.mp4",
+ "out": "final/ep3_e3_1a__report1_tea1.mp4",
  "default_look": "neutral",
+ "variant": {
+  "report": 1,
+  "tea": 1,
+  "ending": "①"
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_relief.wav",
@@ -19,7 +24,7 @@
  "tables": {},
  "clips": [
   {
-   "video": "_placeholder/ep3_1a-1.mp4",
+   "video": "ep3_1a-1.mp4",
    "look": "cool",
    "subtitles": [
     {
@@ -29,26 +34,23 @@
      "style": "place"
     },
     {
-     "start": 0.3,
-     "end": 3.98,
+     "start": 0.43,
+     "end": 3.11,
      "text": "小王找了好几个网格经理冲数据。",
      "style": "dialogue"
     },
     {
-     "start": 4.03,
-     "end": 7.43,
+     "start": 4.56,
+     "end": 7.59,
      "text": "李娜名下，有17户是假的。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/47ec07bfe484a5e4.mp3",
-     "start": 0.3
-    },
-    {
-     "file": "audio/lint/e8de5ec10224f875.mp3",
-     "start": 4.03
+     "file": "ep3_1a-1.mp4",
+     "start": 0,
+     "gain_db": 0.3
     }
    ]
   }

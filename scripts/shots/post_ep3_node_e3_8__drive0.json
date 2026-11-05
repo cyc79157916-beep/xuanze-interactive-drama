@@ -1,0 +1,192 @@
+{
+ "out": "final/ep3_e3_8__drive0.mp4",
+ "default_look": "neutral",
+ "variant": {
+  "drive": 0,
+  "ending": "⑧"
+ },
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep3_8-1.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "一周后",
+     "style": "place"
+    },
+    {
+     "start": 0.39,
+     "end": 2.57,
+     "text": "资料是她主动发给我的！",
+     "style": "dialogue"
+    },
+    {
+     "start": 3.43,
+     "end": 5.29,
+     "text": "聊天记录都在，你们查！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep3_8-1.mp4",
+     "start": 0,
+     "gain_db": -3.5
+    }
+   ]
+  },
+  {
+   "video": "ep3_8-2.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.59,
+     "end": 3.16,
+     "text": "你欺骗组织，拖了这一周，",
+     "style": "dialogue"
+    },
+    {
+     "start": 4.65,
+     "end": 6.99,
+     "text": "68户资料已经被转卖了。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep3_8-2.mp4",
+     "start": 0,
+     "gain_db": -1.9
+    }
+   ]
+  },
+  {
+   "video": "ep3_court-1.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "法庭",
+     "style": "place"
+    },
+    {
+     "start": 0.3,
+     "end": 5.14,
+     "text": "被告人张晓婷犯侵犯公民个人信息罪，",
+     "style": "dialogue"
+    },
+    {
+     "start": 5.19,
+     "end": 9.63,
+     "text": "判处有期徒刑一年，并处罚金二万元。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep3_court-1.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
+     "file": "audio/lint/338f2b662ac561e7.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/lint/2bc1862726d7ee0a.mp3",
+     "start": 5.19
+    }
+   ]
+  },
+  {
+   "video": "ep3_8-card.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.6,
+     "end": 7,
+     "text": "开除党籍",
+     "style": "list",
+     "dy": -99
+    },
+    {
+     "start": 1.3,
+     "end": 7,
+     "text": "解除劳动合同",
+     "style": "list",
+     "dy": -33
+    },
+    {
+     "start": 2.0,
+     "end": 7,
+     "text": "有期徒刑1年，罚金2万元",
+     "style": "list",
+     "dy": 33
+    },
+    {
+     "start": 2.7,
+     "end": 7,
+     "text": "欺骗组织、拒不认罪，从重处理",
+     "style": "list",
+     "dy": 99
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 0.6,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 1.3,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 2.0,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 2.7,
+     "gain_db": -12
+    }
+   ],
+   "grade": false
+  },
+  {
+   "video": "ep3_8-title.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.8,
+     "end": 3,
+     "text": "结局⑧　罪加一等",
+     "style": "title"
+    }
+   ],
+   "audio": [],
+   "grade": false
+  }
+ ]
+}

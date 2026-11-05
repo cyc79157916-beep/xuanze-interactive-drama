@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_03.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -29,7 +32,7 @@
      "style": "place"
     },
     {
-     "start": 3.51,
+     "start": 3.54,
      "end": 6.0,
      "text": "张经理，听说你手上客户资源不少？",
      "style": "dialogue"
@@ -39,7 +42,7 @@
     {
      "file": "ep2_03-1.mp4",
      "start": 0,
-     "gain_db": 1.6
+     "gain_db": 1.2
     }
    ]
   },
@@ -58,7 +61,7 @@
     {
      "file": "ep2_03-2.mp4",
      "start": 0,
-     "gain_db": 2.9
+     "gain_db": 2.8
     }
    ]
   }

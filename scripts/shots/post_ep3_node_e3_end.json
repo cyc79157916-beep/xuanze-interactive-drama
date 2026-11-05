@@ -1,6 +1,9 @@
 {
  "out": "final/ep3_e3_end.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
