@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_05b.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",

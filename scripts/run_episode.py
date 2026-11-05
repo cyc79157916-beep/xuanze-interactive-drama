@@ -166,7 +166,8 @@ def build_prompt(shot: dict):
             if shot.get("native_sfx") else [])
         parts.append("声音：只有" + "、".join(sounds + ["轻微的环境声"]) + "，没有背景音乐，没有旁白，"
                      + ("也没有其他人说话。" if said else "没有人说话。"))
-    parts.append(CHARS["negative"] + "。")
+    if not shot.get("allow_text"):
+        parts.append(CHARS["negative"] + "。")
     return "".join(parts), refs, audios
 
 

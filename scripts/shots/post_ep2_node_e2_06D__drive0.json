@@ -1,0 +1,92 @@
+{
+ "out": "final/ep2_e2_06D__drive0.mp4",
+ "default_look": "neutral",
+ "variant": {
+  "drive": 0,
+  "ending": null
+ },
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep2_06D-2.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "三天后",
+     "style": "place"
+    },
+    {
+     "start": 0.3,
+     "end": 4.92,
+     "text": "张晓婷同志，公司在做业务专项核查。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep2_06D-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
+     "file": "audio/lint/1a8ebee0d140b78d.mp3",
+     "start": 0.3
+    }
+   ]
+  },
+  {
+   "video": "ep2_06D-3.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.42,
+     "end": 7.02,
+     "text": "核查中发现，你名下3笔宽带资料有疑点。",
+     "style": "dialogue"
+    },
+    {
+     "start": 8.56,
+     "end": 9.89,
+     "text": "是不是通过代理商刷单？请你如实说明。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep2_06D-3.mp4",
+     "start": 0,
+     "gain_db": 1.0
+    }
+   ]
+  },
+  {
+   "video": "ep2_06D-6.mp4",
+   "look": "cool",
+   "subtitles": [],
+   "audio": [
+    {
+     "file": "ep2_06D-6.mp4",
+     "start": 0,
+     "gain_db": 0
+    }
+   ]
+  }
+ ]
+}

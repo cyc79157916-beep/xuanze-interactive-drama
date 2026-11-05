@@ -12,7 +12,7 @@
 
     "e2_00":   {"ep": 2, "sec": 5,  "title": "回顾", "next": "e2_01"},
     "e2_01":   {"ep": 2, "sec": 22, "title": "刘阿姨的茶叶", "next": "c1"},
-    "c1":      {"type": "choice", "ep": 2, "no": "①", "prompt": "渠道供应商送的茶叶，收了可能构成违规收礼；婉拒才能守住底线。你替她选：",
+    "c1":      {"type": "choice", "ep": 2, "no": "①", "prompt": "你替她选：",
                 "options": [
                   {"label": "收下", "score": -10, "set": {"tea": 1}, "to": "e2_01a"},
                   {"label": "婉拒", "score": 5, "to": "e2_01b"}]},
@@ -27,7 +27,7 @@
     "e2_02b":  {"ep": 2, "sec": 6, "title": "拒绝（清白线）", "next": "e2_03"},
     "e2_03":   {"ep": 2, "sec": 12, "title": "陌生来电",
                 "next": [{"when": {"line": "D"}, "to": "e2_03D"}, {"to": "c3"}]},
-    "e2_03D":  {"ep": 2, "sec": 5, "title": "她拒绝了，却没意识到资料已经发出去了", "next": "e2_04"},
+    "e2_03D":  {"ep": 2, "sec": 5, "title": "陌生来电之后", "next": "e2_04"},
     "c3":      {"type": "choice", "ep": 2, "no": "③", "prompt": "她握着手机，听筒里的人还在说",
                 "options": [
                   {"label": "挂断，向公司报告", "score": 15, "set": {"report": 1}, "to": "e2_03Qa"},
@@ -44,7 +44,7 @@
                   {"label": "喝开了，来者不拒", "score": -20, "set": {"drink": 2}, "to": "e2_04c"}]},
     "e2_04a":  {"ep": 2, "sec": 7, "title": "以茶代酒", "next": "r_e2end"},
     "e2_04b":  {"ep": 2, "sec": 5,  "title": "就喝一杯", "next": "e2_05"},
-    "e2_04c":  {"ep": 2, "sec": 6, "title": "喝开了", "next": "e2_05"},
+    "e2_04c":  {"ep": 2, "sec": 8, "title": "喝开了", "next": "e2_05"},
     "e2_05":   {"ep": 2, "sec": 11, "title": "酒后，坐进驾驶座", "variants": ["drink"], "next": "c5"},
     "c5":      {"type": "choice", "ep": 2, "no": "⑤", "prompt": "钥匙悬在点火开关前",
                 "options": [

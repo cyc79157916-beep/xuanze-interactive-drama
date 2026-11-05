@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_02a.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -27,6 +30,12 @@
      "end": 4.2,
      "text": "就3个……过了考核期就退……",
      "style": "inner"
+    },
+    {
+     "start": 0.5,
+     "end": 5.8,
+     "style": "caption",
+     "text": "《片区客户资料（68户）.xlsx》已发送"
     }
    ],
    "audio": [

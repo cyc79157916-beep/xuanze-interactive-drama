@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_03D.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -27,6 +30,12 @@
      "end": 4.74,
      "text": "客户信息……这肯定不行，这是底线。",
      "style": "inner"
+    },
+    {
+     "start": 0.5,
+     "end": 4.8,
+     "style": "caption",
+     "text": "小王聊天页：片区客户资料.xlsx 已发送"
     }
    ],
    "audio": [

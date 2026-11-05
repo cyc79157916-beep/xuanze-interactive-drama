@@ -34,6 +34,12 @@
      "style": "place"
     },
     {
+     "start": 3.2,
+     "end": 8,
+     "text": "她报告的那个号码，帮了大忙",
+     "style": "caption"
+    },
+    {
      "start": 0.93,
      "end": 2.34,
      "text": "一杯也是酒驾。",

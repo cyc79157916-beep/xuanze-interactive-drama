@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_03Qc.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -27,6 +30,12 @@
      "end": 3.0,
      "text": "夜里",
      "style": "place"
+    },
+    {
+     "start": 3.2,
+     "end": 4.8,
+     "style": "caption",
+     "text": "《客户名单（300条）.xlsx》已发送"
     }
    ],
    "audio": [

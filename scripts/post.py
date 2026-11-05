@@ -42,6 +42,7 @@ STYLES = {
     "card": dict(size=34, color=(215, 215, 215), stroke=0, pos="lower"),      # 片尾卡大标题下面的一行小字
     "list": dict(size=46, color=(255, 255, 255), stroke=0, pos="center", bold=True),   # 处分／判决清单，逐行叠加
     "law": dict(size=40, color=(225, 225, 225), stroke=3, pos="center"),               # 法条卡与对白同字号、同描边
+    "caption": dict(size=28, color=(225, 225, 225), stroke=1, pos="topleft", box=(0, 0, 0, 130)),
 }
 
 
@@ -103,6 +104,8 @@ def place_subtitle(frame, rgba, style, dy=0):
         x, y = (W - w) // 2, H - int(H * 0.07) - h
     elif pos == "topleft":
         x, y = int(W * 0.03), int(H * 0.05)
+    elif pos == "top":
+        x, y = (W - w) // 2, int(H * 0.11)
     elif pos == "lower":
         x, y = (W - w) // 2, int(H * 0.60)
     else:
@@ -167,9 +170,47 @@ def render_notice(spec, size=(540, 935)):           # 宽高比按 4-08 实拍�
     return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
 
 
+def render_chat(spec, size=(540, 935)):
+    W, H = size
+    img = Image.new("RGB", (W, H), (237, 240, 244))
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, W, 100), fill=(31, 42, 56))
+    title = spec.get("sender", "消息")
+    f = _font(34, True)
+    d.text(((W - d.textlength(title, font=f)) / 2, 30), title, font=f, fill=(255, 255, 255))
+    y = 140
+    for message in spec.get("messages", []):
+        own = message.get("from") == "me"
+        text = message["text"]
+        f = _font(29)
+        maxw = 390
+        lines, cur = [], ""
+        for ch in text:
+            if cur and d.textlength(cur + ch, font=f) > maxw:
+                lines.append(cur)
+                cur = ch
+            else:
+                cur += ch
+        lines.append(cur)
+        w = max(int(d.textlength(line, font=f)) for line in lines) + 36
+        h = len(lines) * 44 + 30
+        x = W - w - 24 if own else 24
+        d.rounded_rectangle((x, y, x + w, y + h), radius=18, fill=(149, 226, 117) if own else (255, 255, 255))
+        for i, line in enumerate(lines):
+            d.text((x + 18, y + 15 + i * 44), line, font=f, fill=(25, 30, 35))
+        y += h + 28
+    return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
+
+
 def screen_texture(s, tables):
-    """screens 里写 "table" 用表格，写 "notice" 用手机通知"""
-    return render_notice(s["notice"]) if "notice" in s else render_table(tables[s["table"]])
+    """screens 支持表格、手机锁屏通知、微信聊天页和纯色遮挡。"""
+    if "notice" in s:
+        return render_notice(s["notice"])
+    if "chat" in s:
+        return render_chat(s["chat"])
+    if "solid" in s:
+        return np.full((64, 64, 3), s["solid"], dtype=np.uint8)
+    return render_table(tables[s["table"]])
 
 
 def quad_at(keyframes, t):

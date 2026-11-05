@@ -3,6 +3,50 @@
     "ep2_01-1": {
       "video": "_post_tmp/ep2_01_intro.mp4"
     },
+    "ep2_02-1": {
+      "screens": [
+        {
+          "notice": {"app": "微信", "sender": "小王", "text": "考虑得怎么样了？", "clock": "21:16", "date": "10月20日 星期二"},
+          "start": 0.4, "end": 1.6, "fade_in": 0.2,
+          "keyframes": [{"t": 0, "quad": [[417, 218], [636, 190], [737, 556], [477, 586]]}]
+        },
+        {
+          "notice": {"app": "微信", "sender": "小王", "text": "月底考核，备好了5个配合户", "clock": "21:16", "date": "10月20日 星期二"},
+          "start": 1.6, "end": 2.8, "fade_in": 0.2,
+          "keyframes": [{"t": 0, "quad": [[417, 218], [636, 190], [737, 556], [477, 586]]}]
+        },
+        {
+          "notice": {"app": "微信", "sender": "小王", "text": "把客户资料发我，挑几个合适的", "clock": "21:16", "date": "10月20日 星期二"},
+          "start": 2.8, "end": 4.8, "fade_in": 0.2,
+          "keyframes": [{"t": 0, "quad": [[417, 218], [636, 190], [737, 556], [477, 586]]}]
+        }
+      ]
+    },
+    "ep2_02-4": {
+      "screens": [
+        {
+          "chat": {"sender": "小王", "messages": [{"from": "other", "text": "把你手上的客户资料发我，我挑几个合适的。"}]},
+          "start": 0, "end": 4,
+          "key": {"warm": -20},
+          "keyframes": [{"t": 0, "quad": [[628, 162], [793, 166], [781, 523], [593, 517]]}]
+        }
+      ]
+    },
+    "ep2_02a-1": {
+      "subtitles": [
+        {"start": 0.5, "end": 5.8, "style": "caption", "text": "《片区客户资料（68户）.xlsx》已发送"}
+      ]
+    },
+    "ep2_03D-2": {
+      "subtitles": [
+        {"start": 0.5, "end": 4.8, "style": "caption", "text": "小王聊天页：片区客户资料.xlsx 已发送"}
+      ]
+    },
+    "ep2_03Qc-2": {
+      "subtitles": [
+        {"start": 3.2, "end": 4.8, "style": "caption", "text": "《客户名单（300条）.xlsx》已发送"}
+      ]
+    },
     "ep2_04-2": {
       "video": "_post_tmp/ep2_04-2_whitefix.mp4"
     },
@@ -19,6 +63,7 @@
       "video": "_post_tmp/ep2_04c-1_whitefix.mp4"
     },
     "ep2_05c-2": {
+      "video": "_post_tmp/ep2_05c-2_crop.mp4",
       "trim": 1.5
     }
   }

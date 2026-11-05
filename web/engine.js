@@ -43,7 +43,7 @@
   function videoFor(nodeId, node, state) {
     if (nodeId === "e1") return "../output/final/ep1_full.mp4";
     if (nodeId === "e3_law") return `../output/final/ep3_e3_law__${endingNum(state.ending)}.mp4`;
-    const variants = node.ep === 3 ? (node.variants || []) : [];
+    const variants = node.variants || [];
     const suffix = variants.length ? "__" + variants.map(k => `${k}${state[k]}`).join("_") : "";
     return `../output/final/ep${node.ep}_${nodeId}${suffix}.mp4`;
   }

@@ -28,6 +28,12 @@
    "look": "cool",
    "subtitles": [
     {
+     "start": 3.2,
+     "end": 6,
+     "text": "她交代了，小王已被控制，资料尚未扩散",
+     "style": "caption"
+    },
+    {
      "start": 2.27,
      "end": 6.0,
      "text": "现在说，和一开始就说，性质不一样了。",

@@ -70,8 +70,14 @@ eq(Engine.videoFor("e3_3", story.nodes.e3_3, { drive: 1 }),
   "../output/final/ep3_e3_3__drive1.mp4", "第三集结局③按 drive 选择视频变体");
 eq(Engine.videoFor("e3_9", story.nodes.e3_9, { line: "S" }),
   "../output/final/ep3_e3_9__lineS.mp4", "第三集结局⑨按 line 选择视频变体");
-eq(Engine.videoFor("e2_06D", story.nodes.e2_06D, { drive: 1 }),
-  "../output/final/ep2_e2_06D.mp4", "第二集视频映射保持不变");
+eq(Engine.videoFor("e2_05", story.nodes.e2_05, { drink: 1 }),
+  "../output/final/ep2_e2_05__drink1.mp4", "第二集酒后按 drink 选择视频变体");
+eq(Engine.videoFor("e2_05", story.nodes.e2_05, { drink: 2 }),
+  "../output/final/ep2_e2_05__drink2.mp4", "第二集醉驾前按 drink 选择视频变体");
+eq(Engine.videoFor("e2_06D", story.nodes.e2_06D, { drive: 0 }),
+  "../output/final/ep2_e2_06D__drive0.mp4", "第二集纪检谈话按 drive 选择视频变体");
+eq(Engine.videoFor("e2_06Q", story.nodes.e2_06Q, { tea: 0, drive: 1 }),
+  "../output/final/ep2_e2_06Q__tea0_drive1.mp4", "第二集纪检来电按 tea/drive 选择视频变体");
 
 /* ---- 整线走查：清白线（应到达结局①）和醉驾线（应到达结局⑨）---- */
 function walk(picks, start) {

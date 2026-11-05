@@ -56,7 +56,7 @@
     "attack": 25,
     "release": 600
    },
-   "end": 196.008
+   "end": 195.842
   }
  ],
  "tables": {
@@ -611,8 +611,8 @@
      "style": "place"
     },
     {
-     "start": 0.29,
-     "end": 4.95,
+     "start": 1.99,
+     "end": 5.0,
      "text": "晓婷姐，听说你这个月业绩有点紧张？",
      "style": "dialogue"
     }
@@ -621,7 +621,7 @@
     {
      "file": "ep1_4-01.mp4",
      "start": 0,
-     "gain_db": -0.2
+     "gain_db": -0.3
     }
    ]
   },
@@ -1042,16 +1042,12 @@
    ],
    "audio": [
     {
-     "file": "ep1_5-04.mp4",
-     "start": 0,
-     "gain_db": 0
-    },
-    {
      "file": "audio/lint/ec353976b6220565.mp3",
      "start": 0.3
     }
    ],
-   "hold": 0.8
+   "hold": 0.8,
+   "grade": false
   },
   {
    "video": "ep1_5-05.mp4",

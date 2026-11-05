@@ -13,10 +13,10 @@
     display: flex; flex-direction: column; }
 
   /* 顶部标题栏 */
-  #topbar { display: flex; justify-content: space-between; align-items: center;
+  #topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px;
     padding: 10px 16px; background: #0c1018; border-bottom: 1px solid #1d2432; }
   #appTitle { font-size: 17px; font-weight: 600; color: #cfd8e6; }
-  #nodeTitle { font-size: 14px; color: #7f8ba0; }
+  #nodeTitle { font-size: 14px; color: #7f8ba0; text-align: right; }
 
   /* 视频区 */
   #stage { position: relative; background: #000; }
@@ -24,7 +24,7 @@
   #recapOverlay { position: absolute; inset: 0; z-index: 5; overflow: hidden;
     background: #000; pointer-events: none; }
   #recapTitle { position: absolute; inset: 0; display: flex; justify-content: center;
-    align-items: center; font-size: 42px; font-weight: 600; letter-spacing: 6px; }
+    align-items: center; font-size: 64px; font-weight: 600; letter-spacing: 6px; }
   #recapImage { display: block; width: 100%; height: 100%; object-fit: cover; }
   #recapLabel { position: absolute; left: 0; right: 0; bottom: 8%; padding: 12px 24px;
     background: rgba(0, 0, 0, 0.68); font-size: 22px; text-align: center; }
@@ -32,12 +32,27 @@
 
   /* 覆盖层通用 */
   .overlay { position: absolute; inset: 0; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; text-align: center;
-    background: rgba(4, 6, 10, 0.88); padding: 24px; z-index: 10; }
+    justify-content: center; align-items: center; text-align: center; overflow-y: auto;
+    background: rgba(4, 6, 10, 0.94); padding: 24px; z-index: 10; }
+
+  /* 人员登记 */
+  #loginForm { width: min(460px, 100%); text-align: left; }
+  #loginForm h1, #loginForm .loginIntro { text-align: center; }
+  #loginForm h1 { font-size: 36px; margin-bottom: 10px; letter-spacing: 4px; }
+  #loginForm .loginIntro { color: #8b96aa; line-height: 1.7; margin-bottom: 22px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 15px; color: #cfd8e6; margin-bottom: 8px; }
+  .field input { width: 100%; padding: 13px 14px; border: 1px solid #3a4a66; border-radius: 8px;
+    background: #111827; color: #fff; font: 18px "Microsoft YaHei", "微软雅黑", sans-serif; }
+  .field input:focus { outline: 2px solid #2e6fe0; border-color: transparent; }
+  #loginError { min-height: 22px; color: #f87171; font-size: 14px; margin-bottom: 8px; }
+  #loginForm .bigBtn { width: 100%; }
+  .privacyNote { margin-top: 14px; color: #7f8ba0; font-size: 12px; line-height: 1.6; text-align: center; }
 
   /* 开始页 */
   #startOverlay h1 { font-size: 40px; margin-bottom: 14px; letter-spacing: 4px; }
   #startOverlay p { color: #8b96aa; margin-bottom: 30px; line-height: 1.8; }
+  #participantGreeting { color: #cfd8e6; }
   .bigBtn { font-size: 20px; padding: 14px 48px; border: none; border-radius: 8px;
     background: #2e6fe0; color: #fff; cursor: pointer; font-family: inherit; }
   .bigBtn:hover { background: #3d80f2; }
@@ -73,11 +88,12 @@
   @keyframes flash { 0% { opacity: 0; transform: translateY(16px); }
     20% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; } 100% { opacity: 0; } }
 
-  /* 渲染中提示 */
-  #missingOverlay p { font-size: 20px; color: #b8c2d4; margin-bottom: 20px; }
+  /* 加载异常 */
+  #missingOverlay p { font-size: 20px; color: #b8c2d4; margin-bottom: 20px; line-height: 1.7; }
 
   /* 结局页 */
   #endOverlay h2 { font-size: 36px; margin-bottom: 10px; color: #f0d48a; }
+  #endParticipant { color: #8b96aa; margin-bottom: 8px; }
   #endScore { font-size: 22px; margin-bottom: 18px; }
   #endScore.good { color: #4ade80; } #endScore.warn { color: #facc15; } #endScore.bad { color: #f87171; }
   #endPath { list-style: none; max-width: 640px; max-height: 38vh; overflow-y: auto;
@@ -88,7 +104,7 @@
   #endPath .good { color: #4ade80; } #endPath .bad { color: #f87171; }
 
   /* 底部控制 */
-  #controls { display: flex; justify-content: flex-end; gap: 10px; padding: 10px 16px;
+  #controls { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 10px 16px;
     background: #0c1018; }
   .ctrlBtn { font-size: 14px; padding: 8px 16px; border-radius: 6px; cursor: pointer;
     border: 1px solid #2a3448; background: #141b29; color: #cfd8e6; font-family: inherit; }
@@ -100,12 +116,29 @@
     background: rgba(8, 12, 20, 0.85); border: 1px solid #2a3448; border-radius: 8px;
     padding: 10px 12px; font: 12px/1.5 Consolas, monospace; white-space: pre; color: #8fd0ff; }
 
-  /* 手机竖屏：按钮在视频下方也能点 */
   @media (max-width: 700px) {
-    #startOverlay h1 { font-size: 28px; }
-    #choicePrompt { font-size: 18px; }
-    .optionBtn { font-size: 17px; padding: 14px; }
+    #topbar { padding: 8px 10px; }
+    #appTitle { font-size: 14px; }
+    #nodeTitle { font-size: 12px; }
+    .overlay { justify-content: flex-start; padding: 12px; }
+    #loginForm { margin: auto; }
+    #loginForm h1 { font-size: 25px; }
+    #loginForm .loginIntro { font-size: 13px; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
+    .field input { padding: 10px 12px; font-size: 16px; }
+    #startOverlay h1 { font-size: 28px; margin-top: auto; }
+    #startOverlay .bigBtn { margin-bottom: auto; }
+    #startOverlay p { margin-bottom: 16px; }
+    #choicePrompt { font-size: 17px; margin-bottom: 14px; }
+    #recapTitle { font-size: 32px; letter-spacing: 3px; }
+    #choiceTitle { margin-bottom: 8px; }
+    #choiceOptions { gap: 9px; }
+    .optionBtn { font-size: 16px; padding: 12px; }
     .scoreFlash { font-size: 30px; }
+    .hud { top: 8px; right: 8px; padding: 5px 10px; }
+    .hud b { font-size: 19px; }
+    #controls { gap: 6px; padding: 8px; }
+    .ctrlBtn { font-size: 13px; padding: 8px 10px; }
   }
 </style>
 </head>
@@ -124,12 +157,31 @@
       <div id="recapLabel" class="hidden"></div>
     </div>
 
-    <div id="scoreHud" class="hud good">合规分<b id="scoreNum">60</b></div>
+    <div id="scoreHud" class="hud good hidden">合规分<b id="scoreNum">60</b></div>
     <div id="scoreFlash" class="scoreFlash"></div>
     <pre id="debugPanel" class="hidden"></pre>
 
-    <div id="startOverlay" class="overlay">
+    <div id="loginOverlay" class="overlay">
+      <form id="loginForm" novalidate>
+        <h1>冲刺的代价</h1>
+        <p class="loginIntro">警示教育互动短剧<br>请先登记人员信息，再进入互动剧情</p>
+        <div class="field">
+          <label for="departmentInput">部门名称</label>
+          <input id="departmentInput" name="department" type="text" maxlength="50" autocomplete="organization" placeholder="请输入所在部门全称" required>
+        </div>
+        <div class="field">
+          <label for="nameInput">姓名</label>
+          <input id="nameInput" name="name" type="text" maxlength="30" autocomplete="name" placeholder="请输入姓名" required>
+        </div>
+        <div id="loginError" role="alert"></div>
+        <button type="submit" class="bigBtn">登记并进入</button>
+        <p class="privacyNote">部门及姓名仅用于学习记录与统计。本页面不验证人员身份，请勿填写其他个人信息。</p>
+      </form>
+    </div>
+
+    <div id="startOverlay" class="overlay hidden">
       <h1>冲刺的代价</h1>
+      <p id="participantGreeting"></p>
       <p>警示教育互动短剧 · 你的每个选择，都会改变她的结局<br>建议佩戴耳机观看</p>
       <button id="startBtn" class="bigBtn">开始观看</button>
     </div>
@@ -142,11 +194,12 @@
 
     <div id="missingOverlay" class="overlay hidden">
       <p id="missingText"></p>
-      <button id="missingSkip" class="bigBtn">跳过本段</button>
+      <button id="missingSkip" class="bigBtn hidden">跳过本段</button>
     </div>
 
     <div id="endOverlay" class="overlay hidden">
       <h2 id="endTitle"></h2>
+      <div id="endParticipant"></div>
       <div id="endScore"></div>
       <ul id="endPath"></ul>
       <button id="endRestartBtn" class="bigBtn">重新开始</button>
@@ -156,12 +209,17 @@
   </div>
 
   <div id="controls">
+    <button id="playPauseBtn" class="ctrlBtn">播放 / 暂停</button>
     <button id="muteBtn" class="ctrlBtn">🔊 声音开</button>
+    <button id="fullscreenBtn" class="ctrlBtn">全屏</button>
     <button id="restartBtn" class="ctrlBtn">重新开始</button>
+    <button id="changeUserBtn" class="ctrlBtn">切换人员</button>
   </div>
 </div>
 
-<script src="engine.js?v=20261105"></script>
-<script src="player.js?v=20261105"></script>
+<script src="config.js?v=20261105-release6"></script>
+<script src="participant.js?v=20261105-release6"></script>
+<script src="engine.js?v=20261105-release6"></script>
+<script src="player.js?v=20261105-release6"></script>
 </body>
 </html>

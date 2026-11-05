@@ -11,7 +11,7 @@
 - 台词：逐句配音走 tts_client.speak_cached（和 lint_lines.py 共用缓存，预检过的台词不再计费），
   第一句从 LEAD_IN 开口、换人停 GAP；内心独白用 inner 样式，旁白用 narration，其余用 dialogue
 - 音画同出镜头（native_audio）：不叠配音，直接用 H3 自带音轨；字幕按音轨里检测到的说话区间对齐
-- 场景字幕：镜头的 subtitle → place 样式，显示 0–3 秒
+- 场景字幕：镜头的 subtitle → place 样式，显示 0–3 秒；caption → 顶部剧情信息卡，build_nodes 已按路径过滤条件
 - 音效：按 audio 字段里的关键词对应 output/audio/sfx/*.wav；背景乐统一在整段铺 bgm
 - 手工补充（排名表、屏幕四角坐标、音量微调）写在 shots/post_overrides_ep{N}.json：
   顶层 tables / bgm 直接采用；shots.<镜头id> 里 subtitles、audio 追加，其余键覆盖
@@ -294,9 +294,9 @@ def post_extras(shot, clip):
         clip["grade"] = False
         title, _, small = (shot.get("subtitle") or "").partition("\n")
         if title:
-            clip["subtitles"].append({"start": 0.8, "end": dur, "text": title, "style": "title"})
+            clip["subtitles"].append({"start": 0.8, "end": shot.get("title_end", dur), "text": title, "style": "title"})
         if small:
-            clip["subtitles"].append({"start": 2.5, "end": dur, "text": small, "style": "card"})
+            clip["subtitles"].append({"start": 2.5, "end": shot.get("card_end", dur), "text": small, "style": "card"})
     return billed
 
 
@@ -343,6 +343,13 @@ def build_clip(shot, trim=0.0, placeholder=False):
         clip["trim"] = trim
     if shot.get("subtitle") and shot.get("type") != "post":
         clip["subtitles"].append({"start": 0.0, "end": PLACE_SEC, "text": shot["subtitle"], "style": "place"})
+    caption = shot.get("caption") or []
+    if isinstance(caption, str):
+        caption = [caption]
+    caption_text = "\n".join(item["text"] if isinstance(item, dict) else item for item in caption)
+    if caption_text:
+        clip["subtitles"].append({"start": 3.2, "end": shot.get("duration", 5),
+                                  "text": caption_text, "style": "caption"})
 
     t, billed = LEAD_IN, 0
     lines = pick_lines(shot.get("lines") or [], placeholder)

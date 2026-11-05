@@ -27,26 +27,26 @@
    "subtitles": [
     {
      "start": 0.8,
-     "end": 8,
+     "end": 2.6,
      "text": "刘阿姨｜合作渠道供应商",
      "style": "title"
     },
     {
      "start": 2.5,
-     "end": 8,
+     "end": 4.5,
      "text": "年中重点渠道伙伴家庭走访",
      "style": "card"
     },
     {
      "start": 0.3,
-     "end": 6.36,
-     "text": "年中重点渠道伙伴家庭走访时，刘阿姨送茶致谢。",
+     "end": 4.34,
+     "text": "年中重点渠道伙伴家庭走访。",
      "style": "narration"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/2a8347db5b52f64d.mp3",
+     "file": "audio/lint/0ffdddc8c541c353.mp3",
      "start": 0.3
     }
    ],

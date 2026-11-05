@@ -1,0 +1,68 @@
+{
+ "out": "final/ep2_e2_05__drink1.mp4",
+ "default_look": "neutral",
+ "variant": {
+  "drink": 1,
+  "ending": null
+ },
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.5,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   }
+  }
+ ],
+ "tables": {},
+ "clips": [
+  {
+   "video": "ep2_05-1.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.37,
+     "end": 2.43,
+     "text": "小张，要不叫个代驾？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep2_05-1.mp4",
+     "start": 0,
+     "gain_db": -2.3
+    }
+   ]
+  },
+  {
+   "video": "ep2_05-2.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 3.91,
+     "text": "就一杯……应该没事吧？",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep2_05-2.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
+     "file": "audio/lint/7a579c586562dc73.mp3",
+     "start": 0.3
+    }
+   ]
+  }
+ ]
+}

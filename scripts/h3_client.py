@@ -231,7 +231,7 @@ def query_task(task_id: str) -> dict:
     node = data
     items = data.get("items")
     if isinstance(items, list) and items:
-        node = next((i for i in items if str(i.get("task_id") or i.get("id")) == str(task_id)), items[0])
+        node = next((i for i in items if str(i.get("task_id") or i.get("id")) == str(task_id)), None)
 
     status = str(_find(node, "status") or "").lower() or None
 

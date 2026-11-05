@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_06S.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -29,7 +32,7 @@
      "style": "place"
     },
     {
-     "start": 0.12,
+     "start": 0.18,
      "end": 6.0,
      "text": "请问张晓婷在家吗？我们是派出所的。",
      "style": "dialogue"
@@ -39,7 +42,7 @@
     {
      "file": "ep2_06S-2.mp4",
      "start": 0,
-     "gain_db": -2.0
+     "gain_db": -3.9
     }
    ]
   },

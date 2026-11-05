@@ -33,6 +33,12 @@
      "style": "place"
     },
     {
+     "start": 3.2,
+     "end": 7,
+     "text": "聊天记录：她发送了68户资料",
+     "style": "caption"
+    },
+    {
      "start": 0.39,
      "end": 2.57,
      "text": "资料是她主动发给我的！",

@@ -53,7 +53,7 @@ def variant_states(node_info, endings):
     if node_info.get("variants") == ["ending"]:
         return [(f"__{i}", {"ending": ending}) for i, ending in enumerate(endings, 1)]
     axes = node_info.get("variants") or []
-    values = {"tea": [0, 1], "report": [0, 1], "drive": [0, 1], "line": ["D", "Q", "S"]}
+    values = {"tea": [0, 1], "report": [0, 1], "drink": [1, 2], "drive": [0, 1], "line": ["D", "Q", "S"]}
     states = [{}]
     for axis in axes:
         states = [{**state, axis: value} for state in states for value in values[axis]]
