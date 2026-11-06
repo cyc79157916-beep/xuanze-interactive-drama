@@ -57,6 +57,8 @@ eq(Engine.evalNext(r_e3, { ...base, line: "D", confess: "B" }), "e3_hide", "r_e3
 eq(Engine.evalNext(r_e3, { ...base, line: "D", confess: "C" }), "e3_8", "r_e3 规则8（默认）：推诿 → 结局⑧");
 eq(Engine.evalNext(r_e3, { ...base, drink: 2, drive: 1 }), "e3_9", "任务书用例：drink=2 且 drive=1 → e3_9");
 
+eq(story.endings["⑧"], "错上加错", "结局⑧使用非刑罚加重式标题");
+
 /* ---- 结局 → 法条卡视频编号 ---- */
 eq(Engine.endingNum("①"), 1, "结局① → __1");
 eq(Engine.endingNum("⑨"), 9, "结局⑨ → __9");

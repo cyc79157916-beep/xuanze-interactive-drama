@@ -22,6 +22,8 @@ throws({ department: "", name: "张三" }, "请填写部门名称", "部门必�
 throws({ department: "党建工作部", name: "" }, "请填写姓名", "姓名必填");
 throws({ department: "部".repeat(51), name: "张三" }, "部门名称不能超过 50 个字符", "部门长度限制");
 throws({ department: "党建工作部", name: "张".repeat(31) }, "姓名不能超过 30 个字符", "姓名长度限制");
+eq(Participant.isRegistered(null), false, "未登记人员不得进入播放");
+eq(Participant.isRegistered({ department: "党建工作部", name: "张三" }), true, "已登记人员可以进入播放");
 
 console.log(`\n${passed} 通过，${failed} 失败`);
 process.exit(failed ? 1 : 0);

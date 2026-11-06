@@ -65,24 +65,28 @@
    "subtitles": [
     {
      "start": 1.89,
-     "end": 3.87,
+     "end": 4.75,
      "text": "45毫克，饮酒驾驶。",
      "style": "dialogue"
     },
     {
      "start": 4.89,
-     "end": 8.0,
-     "text": "超过80就是醉驾，要追究刑事责任。",
+     "end": 9,
+     "text": "达到80就是醉驾，要追究刑事责任。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "ep2_05b-1.mp4",
-     "start": 0,
-     "gain_db": -2.5
+     "file": "audio/lint/9abf91dea6e04273.mp3",
+     "start": 1.89
+    },
+    {
+     "file": "audio/lint/c2f1e3806ba76d56.mp3",
+     "start": 4.89
     }
-   ]
+   ],
+   "hold": 1
   },
   {
    "video": "ep2_05b-2.mp4",

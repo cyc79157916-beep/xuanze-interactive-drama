@@ -352,6 +352,7 @@ def build_clip(shot, trim=0.0, placeholder=False):
                                   "text": caption_text, "style": "caption"})
 
     t, billed = LEAD_IN, 0
+    dub_starts = shot.get("dub_starts") or []
     lines = pick_lines(shot.get("lines") or [], placeholder)
     if shot.get("hold"):
         clip["hold"] = shot["hold"]
@@ -371,6 +372,8 @@ def build_clip(shot, trim=0.0, placeholder=False):
             raise SystemExit(f"{shot['id']} 同时有 H3 对白和后期配音（内心/旁白），时间不好排，请拆镜")
         native_clip(shot, clip, trim, spoken)
     for k, (line, when) in enumerate(lines):
+        if k < len(dub_starts):
+            t = float(dub_starts[k])
         path, sec, paid = tts_client.speak_cached(line["text"], line["who"], line.get("emotion"))
         billed += len(line["text"]) if paid else 0
         style = "narration" if line["who"] == "旁白" else "inner" if line.get("kind") == "内心" else "dialogue"

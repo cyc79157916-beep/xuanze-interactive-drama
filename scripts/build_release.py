@@ -15,7 +15,7 @@ OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
 ZIP = RELEASE_ROOT / "冲刺的代价-Workbuddy公网发布包.zip"
-VERSION = "20261105-release7"
+VERSION = "20261106-release10"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -58,7 +58,7 @@ DEPLOYMENT = """# 《冲刺的代价》Workbuddy 部署与数据接口说明
 
 ```js
 window.APP_CONFIG = {
-  releaseVersion: "20261105-release7",
+  releaseVersion: "20261106-release10",
   dataEndpoint: "https://你的域名/api/training/events"
 };
 ```
@@ -79,7 +79,7 @@ window.APP_CONFIG = {
 ```json
 {
   "schema_version": 1,
-  "release_version": "20261105-release7",
+  "release_version": "20261106-release10",
   "event": "choice_made",
   "occurred_at": "2026-11-05T12:00:00.000Z",
   "session_id": "浏览器生成的随机会话ID",

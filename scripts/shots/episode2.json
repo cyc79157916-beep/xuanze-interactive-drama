@@ -850,10 +850,12 @@
     "node": "e2_05b",
     "segment": 5,
     "time": "0:12",
-    "duration": 8,
+    "duration": 9,
+    "hold": 1,
     "type": "h3",
     "look": "night",
-    "native_audio": true,
+    "native_audio": false,
+    "dub_starts": [1.89, 4.89],
     "characters": [
       "交警"
     ],
@@ -876,7 +878,7 @@
       {
         "who": "交警",
         "kind": "",
-        "text": "超过80就是醉驾，要追究刑事责任。",
+        "text": "达到80就是醉驾，要追究刑事责任。",
         "emotion": "calm",
         "tone": "严肃、一字一句，带着提醒"
       }

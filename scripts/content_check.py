@@ -33,6 +33,9 @@ REQUIRED_TEXT = {
     "e2_02a": ["68户"],
     "e2_03D": ["片区客户资料.xlsx 已发送"],
     "e2_03Qc": ["300条"],
+    "e2_05b": ["达到80就是醉驾，要追究刑事责任。"],
+    "e3_7": ["500余条交易信息"],
+    "e3_8": ["500余条交易信息", "欺骗组织，依规从重给予纪律处分", "结局⑧　错上加错"],
 }
 
 
@@ -141,6 +144,14 @@ def main():
             if required not in joined:
                 problems.append(f"{spec_path.name} 缺少关键内容：{required}")
 
+        for forbidden in ["超过80就是醉驾", "罪加一等", "欺骗组织、拒不认罪", "替王姐违规办事", "自付餐费", "××党建工作部", "××纪委"]:
+            if forbidden in joined:
+                problems.append(f"{spec_path.name} 仍含已废止内容：{forbidden}")
+        if node_id == "e3_end" and any(text in joined for text in ["××", "制作：", "监制："]):
+            problems.append(f"{spec_path.name} 仍有占位或未启用的制作监制署名")
+        if node_id == "e3_law" and state["ending"] == "⑧" and "欺骗组织，纪律必究；侵犯信息，依法担责。" not in joined:
+            problems.append(f"{spec_path.name} 结局⑧法条旁白未区分纪律与法律责任")
+
         if node_id == "e2_05":
             expected = "就一杯……应该没事吧？" if state["drink"] == 1 else "就喝了几杯……应该没事吧？"
             other = "就喝了几杯……应该没事吧？" if state["drink"] == 1 else "就一杯……应该没事吧？"
@@ -193,7 +204,7 @@ def main():
                 problems.append(f"应有差异的变体时间线相同：{files}")
 
     print(f"共 {path_count} 条路径、{len(used)} 条正式路径视频")
-    print("已检查：条件台词唯一性、6 处第二集屏幕内容、8 条第三集路径字幕、字幕时间、占位引用及变体差异")
+    print("已检查：条件台词唯一性、第二集关键内容、第三集路径字幕、字幕时间、占位引用、废止内容及变体差异")
     if problems:
         print("发现问题：")
         for problem in sorted(set(problems)):

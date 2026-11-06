@@ -14,5 +14,9 @@
     return { department, name };
   }
 
-  return { normalize };
+  function isRegistered(input) {
+    return Boolean(input && input.department && input.name);
+  }
+
+  return { normalize, isRegistered };
 });

@@ -7,8 +7,8 @@
 - **Workbuddy 公网发布包**：`output/release/冲刺的代价-Workbuddy公网发布包.zip`
 - **发布目录**：`output/release/chongci-web/`
 - **部署与数据接口说明**：`output/release/chongci-web/部署与数据接口说明.md`
-- **清白线送审版**：`output/review/冲刺的代价-清白线送审版.mp4`（6:15）
-- **醉驾线送审版**：`output/review/冲刺的代价-醉驾线送审版.mp4`（6:47）
+- **清白线送审版**：`output/review/冲刺的代价-清白线送审版.mp4`（6:12）
+- **醉驾线送审版**：`output/review/冲刺的代价-醉驾线送审版.mp4`（6:45）
 - **送审说明**：`output/review/送审材料说明.md`
 - **全量内容审核与修复记录**：`全量内容审核-20261105.md`
 - **制作状态记录**：`scripts/shots/项目状态总览.md`
@@ -60,7 +60,7 @@ python scripts/story_check.py
 python scripts/content_check.py
 ```
 
-当前共 53 项单元测试通过：剧情与资源 48 项、人员登记 5 项。`content_check.py` 另对全部 64 条路径执行内容语义检查，包括条件台词、关键屏幕文字、路径字幕、字幕时间、变体差异及旧片检测。发布前还应验证真实手机、公网 HTTPS、视频 Range 请求和 Workbuddy 数据接口写入。
+当前共 56 项单元测试通过：剧情与资源 49 项、人员登记 7 项。`content_check.py` 另对全部 64 条路径执行内容语义检查，包括条件台词、关键屏幕文字、路径字幕、字幕时间、变体差异及旧片检测。发布前还应验证真实手机、公网 HTTPS、视频 Range 请求和 Workbuddy 数据接口写入。
 
 ## 制作入口
 

@@ -7,7 +7,7 @@
   const DEBUG = params.get("debug") === "1";
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261105-release7", dataEndpoint: "" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261106-release10", dataEndpoint: "" };
 
   let story = null;
   let state = null;
@@ -82,6 +82,7 @@
 
   function showLogin() {
     $("video").pause();
+    $("restartBtn").disabled = true;
     hide($("startOverlay"));
     hide($("choiceOverlay"));
     hide($("endOverlay"));
@@ -93,6 +94,7 @@
   }
 
   function showStart() {
+    $("restartBtn").disabled = false;
     hide($("loginOverlay"));
     hide($("endOverlay"));
     hide($("choiceOverlay"));
@@ -160,6 +162,10 @@
   }
 
   function go(id, depth) {
+    if (!Participant.isRegistered(participant)) {
+      showLogin();
+      return;
+    }
     depth = depth || 0;
     if (depth > 20) return showFatal("剧情图出现循环跳转，已中止");
     if (id == null) return showEnding();
