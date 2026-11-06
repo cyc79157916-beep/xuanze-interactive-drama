@@ -30,7 +30,7 @@
     {
      "start": 0.0,
      "end": 3.0,
-     "text": "三天后",
+     "text": "谈话室",
      "style": "place"
     },
     {
@@ -59,15 +59,15 @@
    "look": "cool",
    "subtitles": [
     {
-     "start": 1.64,
-     "end": 4.64,
-     "text": "你主动交代，我们及时控制了小王，",
+     "start": 1.39,
+     "end": 4.74,
+     "text": "你主动交代，线索已移送公安机关，",
      "style": "dialogue"
     },
     {
-     "start": 5.58,
-     "end": 7.19,
-     "text": "客户信息没有扩散。",
+     "start": 5.74,
+     "end": 7.9,
+     "text": "客户信息没有继续扩散。",
      "style": "dialogue"
     }
    ],
@@ -75,7 +75,7 @@
     {
      "file": "ep3_4-2.mp4",
      "start": 0,
-     "gain_db": 3.1
+     "gain_db": 3.6
     }
    ]
   },
@@ -86,37 +86,44 @@
     {
      "start": 0.6,
      "end": 7,
-     "text": "党内严重警告处分",
+     "text": "经组织研究决定：党内严重警告处分",
      "style": "list",
-     "dy": -132
+     "dy": -165
     },
     {
      "start": 1.3,
      "end": 7,
      "text": "年度考核一票否决",
      "style": "list",
-     "dy": -66
+     "dy": -99
     },
     {
      "start": 2.0,
      "end": 7,
      "text": "扣除季度绩效，退还虚假业务提成",
      "style": "list",
-     "dy": 0
+     "dy": -33
     },
     {
      "start": 2.7,
      "end": 7,
-     "text": "退还所收礼品",
+     "text": "提供客户资料涉嫌违法，线索已移送司法机关",
      "style": "list",
-     "dy": 66
+     "dy": 33
     },
     {
      "start": 3.4,
      "end": 7,
+     "text": "退还所收礼品",
+     "style": "list",
+     "dy": 99
+    },
+    {
+     "start": 4.1,
+     "end": 7,
      "text": "饮酒驾驶：已由公安机关暂扣驾驶证、罚款",
      "style": "list",
-     "dy": 132
+     "dy": 165
     }
    ],
    "audio": [
@@ -143,6 +150,11 @@
     {
      "file": "audio/sfx/ping.wav",
      "start": 3.4,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 4.1,
      "gain_db": -12
     }
    ],
@@ -160,8 +172,8 @@
     },
     {
      "start": 0.3,
-     "end": 4.96,
-     "text": "一次是刷单，一次是那杯酒。",
+     "end": 5.06,
+     "text": "一次是刷单和客户资料，一次是那杯酒。",
      "style": "inner"
     }
    ],
@@ -172,7 +184,7 @@
      "gain_db": 0
     },
     {
-     "file": "audio/lint/961d6c4c948420c9.mp3",
+     "file": "audio/lint/dba76ff8a37092e5.mp3",
      "start": 0.3
     }
    ]

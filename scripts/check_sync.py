@@ -50,7 +50,10 @@ def video_seconds(clip):
     fps = cap.get(cv2.CAP_PROP_FPS)
     seconds = cap.get(cv2.CAP_PROP_FRAME_COUNT) / fps
     cap.release()
-    return seconds - clip.get("trim", 0) + clip.get("hold", 0)
+    seconds = seconds - clip.get("trim", 0) + clip.get("hold", 0)
+    if clip.get("cut"):
+        seconds = min(seconds, clip["cut"]) + clip.get("hold", 0)
+    return seconds
 
 
 def locate(mix_env, line_env, expect, search):

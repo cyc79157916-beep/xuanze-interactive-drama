@@ -1,4 +1,4 @@
 window.APP_CONFIG = {
-  releaseVersion: "20261106-release10",
+  releaseVersion: "20261106-release12",
   dataEndpoint: ""
 };

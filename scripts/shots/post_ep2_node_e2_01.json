@@ -34,19 +34,19 @@
     {
      "start": 2.5,
      "end": 4.5,
-     "text": "年中重点渠道伙伴家庭走访",
+     "text": "重点渠道伙伴家庭走访",
      "style": "card"
     },
     {
      "start": 0.3,
-     "end": 4.34,
-     "text": "年中重点渠道伙伴家庭走访。",
+     "end": 3.77,
+     "text": "重点渠道伙伴家庭走访。",
      "style": "narration"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/0ffdddc8c541c353.mp3",
+     "file": "audio/lint/256e4979b66860e9.mp3",
      "start": 0.3
     }
    ],

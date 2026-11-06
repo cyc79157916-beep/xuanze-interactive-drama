@@ -31,12 +31,6 @@
      "end": 1.73,
      "text": "我没什么要说的。",
      "style": "dialogue"
-    },
-    {
-     "start": 4.77,
-     "end": 6.0,
-     "text": "那就移交司法机关。",
-     "style": "dialogue"
     }
    ],
    "audio": [
@@ -45,7 +39,29 @@
      "start": 0,
      "gain_db": -2.5
     }
-   ]
+   ],
+   "cut": 4.6
+  },
+  {
+   "video": "ep3_7-move.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.6,
+     "end": 4,
+     "text": "涉嫌违法线索，依规移送司法机关",
+     "style": "list",
+     "dy": 0
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 0.6,
+     "gain_db": -12
+    }
+   ],
+   "grade": false
   },
   {
    "video": "ep3_7-2.mp4",
@@ -102,8 +118,8 @@
     },
     {
      "start": 5.19,
-     "end": 11.25,
-     "text": "判处有期徒刑六个月，缓刑一年，并处罚金一万元。",
+     "end": 10.35,
+     "text": "判处有期徒刑八个月，并处罚金二万元。",
      "style": "dialogue"
     }
    ],
@@ -118,7 +134,7 @@
      "start": 0.3
     },
     {
-     "file": "audio/lint/4c29e2fe396ecc8e.mp3",
+     "file": "audio/lint/2d94dc8c6883758c.mp3",
      "start": 5.19
     }
    ]
@@ -132,28 +148,21 @@
      "end": 7,
      "text": "开除党籍",
      "style": "list",
-     "dy": -99
+     "dy": -66
     },
     {
      "start": 1.3,
      "end": 7,
      "text": "解除劳动合同",
      "style": "list",
-     "dy": -33
+     "dy": 0
     },
     {
      "start": 2.0,
      "end": 7,
-     "text": "有期徒刑6个月，缓刑1年",
+     "text": "有期徒刑8个月，罚金2万元",
      "style": "list",
-     "dy": 33
-    },
-    {
-     "start": 2.7,
-     "end": 7,
-     "text": "罚金1万元",
-     "style": "list",
-     "dy": 99
+     "dy": 66
     }
    ],
    "audio": [
@@ -170,11 +179,6 @@
     {
      "file": "audio/sfx/ping.wav",
      "start": 2.0,
-     "gain_db": -12
-    },
-    {
-     "file": "audio/sfx/ping.wav",
-     "start": 2.7,
      "gain_db": -12
     }
    ],

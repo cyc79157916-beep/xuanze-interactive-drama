@@ -58,8 +58,8 @@
    "subtitles": [
     {
      "start": 0.3,
-     "end": 3.73,
-     "text": "钱少了一点，可我睡得着觉。",
+     "end": 4.56,
+     "text": "这季度的五千绩效没了，可我睡得着觉。",
      "style": "inner"
     }
    ],
@@ -70,7 +70,7 @@
      "gain_db": 0
     },
     {
-     "file": "audio/lint/ee15e86a4d5e7743.mp3",
+     "file": "audio/lint/bba665b0d145b98e.mp3",
      "start": 0.3
     }
    ]

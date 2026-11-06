@@ -199,6 +199,8 @@ def native_clip(shot, clip, trim=0.0, lines=None):
     dur = shot.get("duration", 5) - trim
     spans = [(a - trim, b - trim) for a, b in spans]
     for k, (line, (a, b)) in enumerate(zip(lines, spans)):
+        if line.get("hide"):
+            continue
         nxt = spans[k + 1][0] if k + 1 < len(spans) else dur
         clip["subtitles"].append({"start": round(max(a - 0.05, 0), 2), "end": round(min(b + HOLD, nxt), 2),
                                   "text": line["text"], "style": "dialogue"})
@@ -417,7 +419,10 @@ def clip_seconds(video, trim=0.0):
         cap.release()
     finally:
         os.chdir(cwd)
-    return n / fps - trim
+    seconds = n / fps - trim
+    if clip.get("cut"):
+        seconds = min(seconds, clip["cut"])
+    return seconds
 
 
 def bgm_by_segment(clips, segs, table):

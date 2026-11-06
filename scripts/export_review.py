@@ -28,7 +28,7 @@ ROUTES = [
         "ending": "结局① 清白的坚守",
         "score": 100,
         "items": [
-            ("title", "《冲刺的代价》\n清白线送审版\n含互动选择提示卡"),
+            ("title", "《冲刺的代价》\n清白线送审版\nAI合成 · 人物情节均为虚构\n含互动选择提示卡"),
             ("video", "ep1_full.mp4"),
             ("video", "ep2_e2_00.mp4"),
             ("video", "ep2_e2_01.mp4"),
@@ -58,7 +58,7 @@ ROUTES = [
         "ending": "结局⑨ 醉驾入刑",
         "score": 0,
         "items": [
-            ("title", "《冲刺的代价》\n醉驾线送审版\n含互动选择提示卡"),
+            ("title", "《冲刺的代价》\n醉驾线送审版\nAI合成 · 人物情节均为虚构\n含互动选择提示卡"),
             ("video", "ep1_full.mp4"),
             ("video", "ep2_e2_00.mp4"),
             ("video", "ep2_e2_01.mp4"),
@@ -70,7 +70,7 @@ ROUTES = [
             ("video", "ep2_e2_03.mp4"),
             ("video", "ep2_e2_03D.mp4"),
             ("video", "ep2_e2_04.mp4"),
-            ("choice", "选择④\n你的选择：喝开了，来者不拒\n合规分 −20"),
+            ("choice", "选择④\n你的选择：盛情难却，一杯接一杯\n合规分 −20"),
             ("video", "ep2_e2_04c.mp4"),
             ("video", "ep2_e2_05__drink2.mp4"),
             ("choice", "选择⑤\n你的选择：自己开车回家\n合规分 −30"),
@@ -131,6 +131,7 @@ def export_route(route):
         stem = f"{route['slug']}_card_{card_index:02d}"
         png = TMP / f"{stem}.png"
         mp4 = TMP / f"{stem}.mp4"
+        value = "\n".join(line for line in value.splitlines() if not line.startswith("合规分"))
         make_card(png, value)
         run(["-loop", "1", "-i", str(png), "-f", "lavfi", "-i",
              "anullsrc=channel_layout=stereo:sample_rate=48000", "-t", str(CARD_SECONDS),
@@ -158,11 +159,11 @@ def main():
     lines = [
         "# 《冲刺的代价》送审材料说明", "",
         "本次提供两条代表性路线的线性送审视频。视频由当前正式互动节点串联，在每个互动位置插入 3 秒选择提示卡，未新增或改写剧情。", "",
-        "| 视频 | 路线 | 结局 | 最终合规分 | 含提示卡时长 |",
-        "|---|---|---|---:|---:|",
+        "| 视频 | 路线 | 结局 | 含提示卡时长 |",
+        "|---|---|---|---:|",
     ]
     for route, dest, seconds in results:
-        lines.append(f"| `{dest.name}` | {route['title']} | {route['ending']} | {route['score']} | {int(seconds // 60)}:{int(seconds % 60):02d} |")
+        lines.append(f"| `{dest.name}` | {route['title']} | {route['ending']} | {int(seconds // 60)}:{int(seconds % 60):02d} |")
     lines += ["", "互动 Web 正式版共 64 条观看路径、9 种结局；本送审包不逐条展开全部路径。", ""]
     (REVIEW / "送审材料说明.md").write_text("\n".join(lines), encoding="utf-8")
     (REVIEW / "review_manifest.json").write_text(json.dumps([

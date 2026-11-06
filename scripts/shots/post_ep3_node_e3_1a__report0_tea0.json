@@ -38,12 +38,6 @@
      "end": 3.11,
      "text": "小王找了好几个网格经理冲数据。",
      "style": "dialogue"
-    },
-    {
-     "start": 4.56,
-     "end": 7.59,
-     "text": "李娜名下，有17户是假的。",
-     "style": "dialogue"
     }
    ],
    "audio": [
@@ -52,7 +46,41 @@
      "start": 0,
      "gain_db": 0.3
     }
-   ]
+   ],
+   "cut": 4.2
+  },
+  {
+   "video": "ep3_1a-card.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.6,
+     "end": 7,
+     "text": "公司通报：李娜名下17户虚假业务，已被立案审查",
+     "style": "list",
+     "dy": -33
+    },
+    {
+     "start": 1.3,
+     "end": 7,
+     "text": "代理商小王已被公安机关刑事拘留",
+     "style": "list",
+     "dy": 33
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 0.6,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 1.3,
+     "gain_db": -12
+    }
+   ],
+   "grade": false
   }
  ]
 }

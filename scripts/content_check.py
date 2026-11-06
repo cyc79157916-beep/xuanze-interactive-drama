@@ -29,12 +29,20 @@ for path in SHOTS_DIR.glob("post_ep*.json"):
         SPECS[spec["out"]] = (path, spec)
 
 REQUIRED_TEXT = {
+    "e1": ["行！那你帮我办吧！"],
     "e2_02": ["考虑得怎么样了", "5个配合户", "把客户资料发我"],
     "e2_02a": ["68户"],
-    "e2_03D": ["片区客户资料.xlsx 已发送"],
-    "e2_03Qc": ["300条"],
+    "e2_01": ["重点渠道伙伴家庭走访"],
+    "e2_03D": ["片区客户资料.xlsx 已发送", "他怎么会知道？难道是小王……"],
+    "e2_03Qc": ["300条", "房贷差一点……就这一次……"],
     "e2_05b": ["达到80就是醉驾，要追究刑事责任。"],
-    "e3_7": ["500余条交易信息"],
+    "e3_end": ["本片为警示教育虚构作品，人物、情节均为虚构", "画面和声音由人工智能合成"],
+    "e3_1a": ["公司通报：李娜名下17户虚假业务，已被立案审查", "代理商小王已被公安机关刑事拘留"],
+    "e3_2": ["经组织研究决定：党内警告处分"],
+    "e3_4": ["提供客户资料涉嫌违法，线索已移送司法机关"],
+    "e3_5": ["提供客户资料涉嫌违法，线索已移送司法机关", "一次是刷单和客户资料，一次是那杯酒。"],
+    "e3_6": ["提供客户资料涉嫌违法，线索已移送司法机关", "资料尚未继续扩散"],
+    "e3_7": ["500余条交易信息", "涉嫌违法线索，依规移送司法机关", "有期徒刑8个月，罚金2万元"],
     "e3_8": ["500余条交易信息", "欺骗组织，依规从重给予纪律处分", "结局⑧　错上加错"],
 }
 
@@ -81,6 +89,13 @@ def conditional_captions(shot, state):
 
 def main():
     problems = []
+    law_variants = next(shot["by_ending"] for shot in SHOTS["ep3_law-1"])
+    for ending, info in STORY["ending_info"].items():
+        card_law = law_variants[ending]["law"]
+        if info["law"] != card_law:
+            problems.append(f"结局{ending}网页法条与法条卡不一致")
+        if "本单位相关制度" in card_law:
+            problems.append(f"结局{ending}仍使用未明确的单位制度名称")
     used = {}
     path_count = 0
 
@@ -135,6 +150,8 @@ def main():
             finally:
                 os.chdir(cwd)
             seconds = seconds - clip.get("trim", 0) + clip.get("hold", 0)
+            if clip.get("cut"):
+                seconds = min(seconds, clip["cut"]) + clip.get("hold", 0)
             for sub in clip.get("subtitles", []):
                 if sub["end"] <= sub["start"]:
                     problems.append(f"字幕时间无效：{spec_path.name} {sub['text']} {sub['start']}–{sub['end']}")
@@ -144,7 +161,13 @@ def main():
             if required not in joined:
                 problems.append(f"{spec_path.name} 缺少关键内容：{required}")
 
-        for forbidden in ["超过80就是醉驾", "罪加一等", "欺骗组织、拒不认罪", "替王姐违规办事", "自付餐费", "××党建工作部", "××纪委"]:
+        if node_id == "e3_9":
+            if state["line"] == "S" and "数罪并罚：有期徒刑8个月，罚金2.5万元" not in joined:
+                problems.append(f"{spec_path.name} 卖信息线并罚刑期错误")
+            if state["line"] == "D" and "提供客户资料线索已移送" not in joined:
+                problems.append(f"{spec_path.name} 刷单线缺少移送说明")
+
+        for forbidden in ["超过80就是醉驾", "年中重点渠道伙伴家庭走访", "小王把资料转给了买家", "罪加一等", "欺骗组织、拒不认罪", "替王姐违规办事", "自付餐费", "××党建工作部", "××纪委", "行！你帮我办，改天姐请你吃饭！", "第二天，她把那盒茶叶退还给了刘阿姨", "我们及时控制了小王", "客户信息没有扩散。", "小王已被控制", "那就移交司法机关", "有期徒刑六个月，缓刑一年", "数罪并罚：有期徒刑1年"]:
             if forbidden in joined:
                 problems.append(f"{spec_path.name} 仍含已废止内容：{forbidden}")
         if node_id == "e3_end" and any(text in joined for text in ["××", "制作：", "监制："]):

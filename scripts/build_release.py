@@ -15,13 +15,14 @@ OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
 ZIP = RELEASE_ROOT / "冲刺的代价-Workbuddy公网发布包.zip"
-VERSION = "20261106-release10"
+VERSION = "20261106-release12"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
 <title>冲刺的代价 · 互动短剧</title>
 <script>location.replace("./web/index.html" + location.search + location.hash);</script>
 </head>
@@ -38,7 +39,7 @@ DEPLOYMENT = """# 《冲刺的代价》Workbuddy 部署与数据接口说明
 - 68 条正式视频：第一集 1 条、第二集 28 条、第三集 39 条路径变体。
 - 64 条观看路径、9 种结局。
 - 人员登记字段：部门名称、姓名。
-- 正式模式关闭跳段按钮、S 键跳段和指定节点入口；`?debug=1` 仅供验收使用。
+- 发布包不提供调试跳段、S 键跳段或指定节点入口。
 
 ## 上传到 Workbuddy
 
@@ -58,7 +59,7 @@ DEPLOYMENT = """# 《冲刺的代价》Workbuddy 部署与数据接口说明
 
 ```js
 window.APP_CONFIG = {
-  releaseVersion: "20261106-release10",
+  releaseVersion: "20261106-release12",
   dataEndpoint: "https://你的域名/api/training/events"
 };
 ```
@@ -67,10 +68,13 @@ window.APP_CONFIG = {
 
 ### 上报事件
 
-- `participant_registered`：人员登记成功。
-- `session_started`：开始观看或重新开始。
-- `choice_made`：作出一次互动选择。
-- `ending_reached`：到达结局页。
+- `participant_registered`：人员登记成功，含部门和姓名。
+- `session_started`：开始观看或重新开始，含部门和姓名。
+- `choice_made`：作出一次互动选择，使用独立匿名会话，不含姓名。
+- `ending_reached`：到达结局页，使用独立匿名会话，不含姓名。
+- `session_completed`：学习完成，含部门和姓名，不含选择或结局。
+
+选择和结局只用于匿名汇总，不与实名事件共用会话 ID。启用云端上报前，必须由负责人明确保存期限、数据负责人和访问权限，并同步更新页面告知。
 
 接口未配置或请求失败时，不阻断观看；当前版本不做失败补传。因此正式启用统计前，需要用云端接口做一次写入确认。
 
@@ -79,15 +83,11 @@ window.APP_CONFIG = {
 ```json
 {
   "schema_version": 1,
-  "release_version": "20261106-release10",
+  "release_version": "20261106-release12",
   "event": "choice_made",
   "occurred_at": "2026-11-05T12:00:00.000Z",
   "session_id": "浏览器生成的随机会话ID",
   "story_title": "冲刺的代价·网格经理版（互动版）",
-  "participant": {
-    "department": "党建工作部",
-    "name": "张三"
-  },
   "data": {
     "choice_no": "①",
     "label": "婉拒",
@@ -97,7 +97,7 @@ window.APP_CONFIG = {
 }
 ```
 
-`ending_reached` 的 `data` 包含 `ending`、`score` 和 `choices`；其余事件无额外业务字段时，`data` 为 `{}`。云端应以 `session_id + event + occurred_at` 辅助识别重复请求。
+`ending_reached` 的 `data` 包含 `ending`、`score` 和 `choices`，不包含 `participant`；`session_completed` 的 `data` 仅为 `{ "completed": true }`。云端应以 `session_id + event + occurred_at` 辅助识别重复请求。
 
 ## 验收与更新
 
@@ -122,7 +122,14 @@ def copy(source, relative):
 
 
 def main():
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "content_check.py")], cwd=ROOT, check=True)
+    checks = [
+        [sys.executable, str(ROOT / "scripts" / "content_check.py")],
+        [sys.executable, str(ROOT / "scripts" / "story_check.py")],
+        ["node", "web/test.js"],
+        ["node", "web/test_participant.js"],
+    ]
+    for command in checks:
+        subprocess.run(command, cwd=ROOT, check=True)
     videos = [OUT / "final" / "ep1_full.mp4"]
     obsolete = {"ep2_e2_05.mp4", "ep2_e2_06D.mp4", "ep2_e2_06Q.mp4"}
     videos += sorted(p for p in (OUT / "final").glob("ep2_*.mp4") if p.name not in obsolete)
@@ -145,7 +152,12 @@ def main():
     for source in recaps:
         copy(source, f"output/_refs/{source.name}")
     (DEST / "index.html").write_text(ROOT_INDEX, encoding="utf-8")
-    (DEST / "部署与数据接口说明.md").write_text(DEPLOYMENT, encoding="utf-8")
+    player = DEST / "web" / "player.js"
+    source = player.read_text(encoding="utf-8")
+    debug_line = 'const DEBUG = params.get("debug") === "1";'
+    assert debug_line in source
+    player.write_text(source.replace(debug_line, "const DEBUG = false;"), encoding="utf-8")
+    (RELEASE_ROOT / "部署与数据接口说明.md").write_text(DEPLOYMENT, encoding="utf-8")
 
     files = sorted(p for p in DEST.rglob("*") if p.is_file())
     manifest = {
@@ -156,8 +168,7 @@ def main():
         "files": [{"path": p.relative_to(DEST).as_posix(), "bytes": p.stat().st_size,
                    "sha256": sha256(p)} for p in files],
     }
-    (DEST / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    files.append(DEST / "manifest.json")
+    (RELEASE_ROOT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     ZIP.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(ZIP, "w") as archive:

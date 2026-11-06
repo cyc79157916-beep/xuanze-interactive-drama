@@ -34,21 +34,9 @@
      "style": "place"
     },
     {
-     "start": 3.2,
-     "end": 8,
-     "text": "第二天，她把那盒茶叶退还给了刘阿姨",
-     "style": "caption"
-    },
-    {
      "start": 0.43,
      "end": 3.11,
      "text": "小王找了好几个网格经理冲数据。",
-     "style": "dialogue"
-    },
-    {
-     "start": 4.56,
-     "end": 7.59,
-     "text": "李娜名下，有17户是假的。",
      "style": "dialogue"
     }
    ],
@@ -58,7 +46,53 @@
      "start": 0,
      "gain_db": 0.3
     }
-   ]
+   ],
+   "cut": 4.2
+  },
+  {
+   "video": "ep3_1a-card.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.6,
+     "end": 7,
+     "text": "公司通报：李娜名下17户虚假业务，已被立案审查",
+     "style": "list",
+     "dy": -66
+    },
+    {
+     "start": 1.3,
+     "end": 7,
+     "text": "代理商小王已被公安机关刑事拘留",
+     "style": "list",
+     "dy": 0
+    },
+    {
+     "start": 2.0,
+     "end": 7,
+     "text": "茶叶已在谈话当天退还，并接受谈话提醒",
+     "style": "list",
+     "dy": 66
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 0.6,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 1.3,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 2.0,
+     "gain_db": -12
+    }
+   ],
+   "grade": false
   }
  ]
 }

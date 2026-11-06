@@ -3,7 +3,7 @@
 """
 剧情图检查：把 shots/story.json 里所有观看路径穷举一遍，核对
   - 每条路径都走到结局，没有死路
-  - 每集时长 ≤ 3 分钟（选择停顿不计）
+  - 第二、三集每集 ≤ 3 分钟；第一集约 3:16 已确认，按 200 秒上限验收（选择停顿不计）
   - 9 个结局都能走到，没有永远到不了的节点
   - 全程守住底线的路径合规分正好满分
 
@@ -29,7 +29,23 @@ sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
 STORY = json.loads((HERE / "shots" / "story.json").read_text(encoding="utf-8"))
 NODES = STORY["nodes"]
-EP_LIMIT = 180
+EP_LIMITS = {1: 200, 2: 180, 3: 180}
+
+
+def apply_actual_videos():
+    path = HERE.parent / "output" / "final" / "ep1_full.mp4"
+    if not path.exists():
+        return {}
+    import cv2
+    cap = cv2.VideoCapture(str(path))
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    frames = cap.get(cv2.CAP_PROP_FRAME_COUNT)
+    cap.release()
+    if fps <= 0 or frames <= 0:
+        raise SystemExit(f"无法读取实际成片时长：{path}")
+    seconds = frames / fps
+    NODES["e1"]["sec"] = round(seconds)
+    return {"e1": seconds}
 
 
 def matches(when, state):
@@ -54,7 +70,8 @@ def walk(node_id, state, score, secs, choices, seen, out):
         if kind == "choice":
             for opt in node["options"]:
                 s = {**state, **opt.get("set", {})}
-                walk(resolve(opt["to"], s), s, score + opt["score"], dict(secs),
+                next_score = max(STORY["score"]["min"], min(STORY["score"]["max"], score + opt["score"]))
+                walk(resolve(opt["to"], s), s, next_score, dict(secs),
                      choices + [f"{node['no']}{opt['label']}"], seen, out)
             return
         if kind == "video":
@@ -73,10 +90,18 @@ def apply_shots():
     """用分镜 JSON 里的镜头时长覆盖节点预算。镜头的 node 是它所在节点；also_in 里列出的节点共用这个镜头"""
     per, count = defaultdict(float), defaultdict(int)
     for f in sorted((HERE / "shots").glob("episode[0-9].json")):
+        override_path = HERE / "shots" / f"post_overrides_ep{f.stem[-1]}.json"
+        overrides = json.loads(override_path.read_text(encoding="utf-8")).get("shots", {}) if override_path.exists() else {}
         for sh in json.loads(f.read_text(encoding="utf-8")):
+            duration = sh.get("duration", 5)
+            cut = overrides.get(sh["id"], {}).get("cut")
+            if cut:
+                duration = min(duration, cut)
+            if not sh.get("duration_includes_hold"):
+                duration += sh.get("hold", 0)
             for n in [sh.get("node")] + list(sh.get("also_in") or []):
                 if n:
-                    per[n] += sh.get("duration", 5) + SHOT_OVERHEAD
+                    per[n] += duration + SHOT_OVERHEAD
                     count[n] += 1
     rows = []
     for n, sec in per.items():
@@ -111,6 +136,10 @@ def main():
             print(f"{n:<10}{budget:>4}s{real:>6.1f}s{cnt:>5}{flag}")
         print()
 
+    actual = apply_actual_videos()
+    for node_id, seconds in actual.items():
+        print(f"{node_id} 实际成片：{seconds:.3f} 秒；已确认验收上限：{EP_LIMITS[NODES[node_id]['ep']]} 秒")
+
     paths, seen = [], set()
     walk(STORY["start"], dict(STORY["state"]), STORY["score"]["start"], {}, [], seen, paths)
 
@@ -119,7 +148,7 @@ def main():
         if p["ending"] not in STORY["endings"]:
             problems.append(f"没有走到结局：{' → '.join(p['choices'])}")
         for ep, sec in p["secs"].items():
-            if sec > EP_LIMIT:
+            if sec > EP_LIMITS[ep]:
                 problems.append(f"第{ep}集 {sec} 秒超时：{' → '.join(p['choices'])}")
     missing = [e for e in STORY["endings"] if e not in {p["ending"] for p in paths}]
     if missing:

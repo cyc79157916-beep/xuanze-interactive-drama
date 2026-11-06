@@ -3,7 +3,7 @@
 .claude/settings.local.json
 .claude/scheduled_tasks.json
 
-# 生成产物：视频、音频、抽帧、成片（体积大，可由脚本重新生成；历史任务记录见 scripts/state）
+# 生成产物：视频、音频、抽帧、成片（体积大，且 AI 原始镜头不可复现，必须另行归档备份；历史任务记录见 scripts/state）
 output/
 
 # 运行期状态与缓存（含任务ID、音色缓存、台词预检缓存、接口原始响应）

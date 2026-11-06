@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
 <title>冲刺的代价 · 互动短剧</title>
 <style>
   /* 深色影院风格 */
@@ -13,10 +14,12 @@
     display: flex; flex-direction: column; }
 
   /* 顶部标题栏 */
-  #topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  #topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
     padding: 10px 16px; background: #0c1018; border-bottom: 1px solid #1d2432; }
   #appTitle { font-size: 17px; font-weight: 600; color: #cfd8e6; }
   #nodeTitle { font-size: 14px; color: #7f8ba0; text-align: right; }
+  #aiLabel { font-size: 12px; color: #e8b54a; white-space: nowrap; }
+  .aiNotice { max-width: 680px; color: #cfd8e6 !important; }
 
   /* 视频区 */
   #stage { position: relative; background: #000; }
@@ -68,25 +71,11 @@
   .optionBtn .key { display: inline-block; min-width: 30px; margin-right: 12px;
     color: #e8b54a; font-weight: 700; }
 
-  /* 合规分 HUD */
-  .hud { position: absolute; top: 14px; right: 16px; z-index: 20;
-    padding: 8px 16px; border-radius: 10px; background: rgba(8, 12, 20, 0.78);
-    font-size: 15px; border: 1px solid #2a3448; }
-  .hud b { font-size: 24px; margin-left: 6px; }
-  .hud.good b { color: #4ade80; }
-  .hud.warn b { color: #facc15; }
-  .hud.bad  b { color: #f87171; }
-  .hud.pulse { animation: pulse .6s; }
-  @keyframes pulse { 50% { transform: scale(1.12); } }
-
-  /* 分数变化反馈 */
-  .scoreFlash { position: absolute; top: 40%; left: 0; right: 0; z-index: 30;
-    text-align: center; font-size: 44px; font-weight: 700; opacity: 0; pointer-events: none; }
-  .scoreFlash.up { color: #4ade80; }
-  .scoreFlash.down { color: #f87171; }
-  .scoreFlash.play { animation: flash 1.3s ease-out; }
-  @keyframes flash { 0% { opacity: 0; transform: translateY(16px); }
-    20% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; } 100% { opacity: 0; } }
+  #loadingIndicator { position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 15; padding: 6px 14px; border-radius: 8px; background: rgba(8, 12, 20, 0.82); }
+  .orientationTip { display: none; color: #e8b54a; margin-bottom: 12px; }
+  #stage:fullscreen { display: flex; align-items: center; justify-content: center; background: #000; }
+  #stage:fullscreen #video { width: 100%; height: 100%; object-fit: contain; }
 
   /* 加载异常 */
   #missingOverlay p { font-size: 20px; color: #b8c2d4; margin-bottom: 20px; line-height: 1.7; }
@@ -102,9 +91,15 @@
     border-radius: 8px; font-size: 14px; line-height: 1.7; color: #aab4c6; }
   #endPath b { color: #e8b54a; }
   #endPath .good { color: #4ade80; } #endPath .bad { color: #f87171; }
+  #endLaw, #allEndings { max-width: 720px; margin-bottom: 18px; color: #cfd8e6;
+    font-size: 14px; line-height: 1.8; text-align: left; white-space: pre-line; }
+  #allEndings { margin-bottom: 22px; }
+  #allEndings summary { cursor: pointer; color: #e8b54a; text-align: center; }
+  #allEndingsList { max-height: 30vh; overflow-y: auto; margin-top: 12px; padding-left: 22px; }
+  #allEndingsList li { margin-bottom: 8px; }
 
   /* 底部控制 */
-  #controls { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 10px 16px;
+  #controls { position: relative; z-index: 60; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 10px 16px;
     background: #0c1018; }
   .ctrlBtn { font-size: 14px; padding: 8px 16px; border-radius: 6px; cursor: pointer;
     border: 1px solid #2a3448; background: #141b29; color: #cfd8e6; font-family: inherit; }
@@ -134,11 +129,13 @@
     #choiceTitle { margin-bottom: 8px; }
     #choiceOptions { gap: 9px; }
     .optionBtn { font-size: 16px; padding: 12px; }
-    .scoreFlash { font-size: 30px; }
-    .hud { top: 8px; right: 8px; padding: 5px 10px; }
-    .hud b { font-size: 19px; }
     #controls { gap: 6px; padding: 8px; }
     .ctrlBtn { font-size: 13px; padding: 8px 10px; }
+  }
+
+  @media (orientation: portrait) and (max-width: 700px), (max-height: 500px) {
+    .overlay { position: fixed; inset: 0; z-index: 50; }
+    .orientationTip { display: block; }
   }
 </style>
 </head>
@@ -146,19 +143,19 @@
 <div id="app">
   <div id="topbar">
     <span id="appTitle">互动短剧</span>
+    <span id="aiLabel">AI合成 · 人物情节虚构</span>
     <span id="nodeTitle"></span>
   </div>
 
   <div id="stage">
-    <video id="video" playsinline></video>
+    <video id="video" playsinline webkit-playsinline x5-playsinline preload="metadata"></video>
+    <div id="loadingIndicator" class="hidden">加载中…</div>
     <div id="recapOverlay" class="hidden">
       <div id="recapTitle">第三集《代价》</div>
       <img id="recapImage" class="hidden" alt="本局选择回顾">
       <div id="recapLabel" class="hidden"></div>
     </div>
 
-    <div id="scoreHud" class="hud good hidden">合规分<b id="scoreNum">60</b></div>
-    <div id="scoreFlash" class="scoreFlash"></div>
     <pre id="debugPanel" class="hidden"></pre>
 
     <div id="loginOverlay" class="overlay">
@@ -175,25 +172,28 @@
         </div>
         <div id="loginError" role="alert"></div>
         <button type="submit" class="bigBtn">登记并进入</button>
-        <p class="privacyNote">部门及姓名仅用于学习记录与统计。本页面不验证人员身份，请勿填写其他个人信息。</p>
+        <p class="privacyNote">部门和姓名用于统计学习完成情况。您的选择和结局只做匿名汇总，不与姓名关联，不用于个人评价。当前未配置云端接口，数据仅保存在本浏览器会话。本页面不验证人员身份，请勿填写其他个人信息。</p>
       </form>
     </div>
 
     <div id="startOverlay" class="overlay hidden">
       <h1>冲刺的代价</h1>
       <p id="participantGreeting"></p>
-      <p>警示教育互动短剧 · 你的每个选择，都会改变她的结局<br>建议佩戴耳机观看</p>
+      <p>警示教育互动短剧 · 你的每个选择，都会改变她的结局<br>建议横屏并佩戴耳机观看</p>
+      <p class="aiNotice">本片为警示教育虚构作品，人物、情节均为虚构。画面和声音由人工智能合成。</p>
       <button id="startBtn" class="bigBtn">开始观看</button>
     </div>
 
     <div id="choiceOverlay" class="overlay hidden">
       <div id="choiceTitle"></div>
       <div id="choicePrompt"></div>
+      <div class="orientationTip">横屏观看更清楚</div>
       <div id="choiceOptions"></div>
     </div>
 
     <div id="missingOverlay" class="overlay hidden">
       <p id="missingText"></p>
+      <button id="retryBtn" class="bigBtn">重试</button>
       <button id="missingSkip" class="bigBtn hidden">跳过本段</button>
     </div>
 
@@ -201,7 +201,9 @@
       <h2 id="endTitle"></h2>
       <div id="endParticipant"></div>
       <div id="endScore"></div>
+      <div id="endLaw"></div>
       <ul id="endPath"></ul>
+      <details id="allEndings"><summary>查看全部 9 个结局</summary><ul id="allEndingsList"></ul></details>
       <button id="endRestartBtn" class="bigBtn">重新开始</button>
     </div>
 
@@ -217,9 +219,9 @@
   </div>
 </div>
 
-<script src="config.js?v=20261106-release10"></script>
-<script src="participant.js?v=20261106-release10"></script>
-<script src="engine.js?v=20261106-release10"></script>
-<script src="player.js?v=20261106-release10"></script>
+<script src="config.js?v=20261106-release12"></script>
+<script src="participant.js?v=20261106-release12"></script>
+<script src="engine.js?v=20261106-release12"></script>
+<script src="player.js?v=20261106-release12"></script>
 </body>
 </html>

@@ -7,7 +7,8 @@
   const DEBUG = params.get("debug") === "1";
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261106-release10", dataEndpoint: "" };
+  const PROGRESS_KEY = "chongci.playback.progress";
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261106-release12", dataEndpoint: "" };
 
   let story = null;
   let state = null;
@@ -18,20 +19,24 @@
   let lastPlaySecs = null;
   let participant = null;
   let sessionId = null;
+  let anonymousSessionId = null;
   let recapItems = [];
+  let savedProgress = null;
 
   async function init() {
+    $("loginForm").addEventListener("submit", login);
     story = await (await fetch("../scripts/shots/story.json", { cache: "no-store" })).json();
     $("appTitle").textContent = story.title;
     reset();
     restoreSession();
-    $("loginForm").addEventListener("submit", login);
     $("startBtn").addEventListener("click", startStory);
     $("restartBtn").addEventListener("click", restart);
     $("endRestartBtn").addEventListener("click", restart);
     $("changeUserBtn").addEventListener("click", changeUser);
     $("playPauseBtn").addEventListener("click", togglePlay);
     $("fullscreenBtn").addEventListener("click", fullscreen);
+    $("retryBtn").addEventListener("click", retryVideo);
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) hide($("fullscreenBtn"));
     $("muteBtn").addEventListener("click", () => {
       const v = $("video");
       v.muted = !v.muted;
@@ -45,6 +50,8 @@
     v.ontimeupdate = () => { updateRecap(); updateDebug(); };
     v.onplay = updatePlayButton;
     v.onpause = updatePlayButton;
+    v.onwaiting = () => show($("loadingIndicator"));
+    v.onplaying = () => hide($("loadingIndicator"));
   }
 
   function newSessionId() {
@@ -52,11 +59,24 @@
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
   }
 
+  function saveProgress() {
+    if (!participant || !currentId) return;
+    savedProgress = { state, score, path, currentId };
+    sessionStorage.setItem(PROGRESS_KEY, JSON.stringify(savedProgress));
+  }
+
   function restoreSession() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
       participant = Participant.normalize(saved.participant);
       sessionId = saved.sessionId || newSessionId();
+      try {
+        const progress = JSON.parse(sessionStorage.getItem(PROGRESS_KEY));
+        if (progress && story.nodes[progress.currentId]) savedProgress = progress;
+      } catch (_) {
+        sessionStorage.removeItem(PROGRESS_KEY);
+      }
+      $("startBtn").textContent = savedProgress ? "继续观看" : "开始观看";
       showStart();
     } catch (_) {
       showLogin();
@@ -70,7 +90,10 @@
         department: $("departmentInput").value,
         name: $("nameInput").value
       });
+      sessionStorage.removeItem(PROGRESS_KEY);
+      savedProgress = null;
       sessionId = newSessionId();
+      anonymousSessionId = newSessionId();
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId }));
       $("loginError").textContent = "";
       track("participant_registered");
@@ -88,18 +111,17 @@
     hide($("endOverlay"));
     hide($("missingOverlay"));
     hide($("recapOverlay"));
-    hide($("scoreHud"));
+    hide($("loadingIndicator"));
     hide($("skipBtn"));
     show($("loginOverlay"));
   }
 
   function showStart() {
-    $("restartBtn").disabled = false;
+    $("restartBtn").disabled = true;
     hide($("loginOverlay"));
     hide($("endOverlay"));
     hide($("choiceOverlay"));
     hide($("missingOverlay"));
-    hide($("scoreHud"));
     $("participantGreeting").textContent = `${participant.department} · ${participant.name}`;
     show($("startOverlay"));
     updateDebug();
@@ -107,9 +129,11 @@
 
   function changeUser() {
     sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(PROGRESS_KEY);
+    savedProgress = null;
     participant = null;
     sessionId = null;
-    reset();
+    if (story) reset();
     $("loginForm").reset();
     $("loginError").textContent = "";
     showLogin();
@@ -117,23 +141,37 @@
   }
 
   function startStory() {
+    if (!story) return;
     hide($("startOverlay"));
+    $("restartBtn").disabled = false;
+    if (savedProgress) {
+      const resume = savedProgress;
+      savedProgress = null;
+      state = Object.assign({}, resume.state);
+      score = resume.score;
+      path = resume.path || [];
+      go(resume.currentId);
+      return;
+    }
+    reset();
     track("session_started");
     go((DEBUG && params.get("node")) || story.start);
   }
 
   function track(event, data) {
     if (!CFG.dataEndpoint || !participant) return;
+    const anonymous = event === "choice_made" || event === "ending_reached";
+    if (anonymous && !anonymousSessionId) anonymousSessionId = newSessionId();
     const payload = {
       schema_version: 1,
       release_version: CFG.releaseVersion,
       event,
       occurred_at: new Date().toISOString(),
-      session_id: sessionId,
+      session_id: anonymous ? anonymousSessionId : sessionId,
       story_title: story.title,
-      participant,
       data: data || {}
     };
+    if (!anonymous) payload.participant = participant;
     fetch(CFG.dataEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -148,14 +186,18 @@
     path = [];
     currentId = null;
     lastPlaySecs = null;
-    updateHud(false);
     updateDebug();
   }
 
   function restart() {
-    hide($("endOverlay"));
+    if (!story) return showLogin();
+    ["startOverlay", "choiceOverlay", "missingOverlay", "recapOverlay", "endOverlay", "loadingIndicator"]
+      .forEach(id => hide($(id)));
+    sessionStorage.removeItem(PROGRESS_KEY);
+    savedProgress = null;
     reset();
     sessionId = newSessionId();
+    anonymousSessionId = newSessionId();
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId }));
     track("session_started");
     go(story.start);
@@ -176,7 +218,6 @@
     if (node.type === "router") return go(Engine.evalNext(node.next, state), depth + 1);
     if (node.type === "choice") return showChoice(id, node);
     playVideo(id, node);
-    updateHud(false);
     updateDebug();
   }
 
@@ -193,6 +234,7 @@
     hide($("choiceOverlay"));
     hide($("missingOverlay"));
     hide($("recapOverlay"));
+    saveProgress();
     if (DEBUG) show($("skipBtn"));
     else hide($("skipBtn"));
     const v = $("video");
@@ -253,7 +295,7 @@
     hide($("recapTitle"));
     if ($("recapImage").dataset.index !== String(i)) {
       $("recapImage").dataset.index = String(i);
-      $("recapImage").src = `../output/_refs/recap_${item.image}.jpg`;
+      $("recapImage").src = `../output/_refs/recap_${item.image}.jpg?v=${CFG.releaseVersion}`;
       $("recapLabel").textContent = `你选了——${item.label}`;
     }
     show($("recapImage"));
@@ -263,11 +305,19 @@
   function showMissing(id, node) {
     hide($("skipBtn"));
     $("missingText").textContent = DEBUG
-      ? `「${node.title || id}」视频加载失败，可跳过本段进行调试`
-      : `「${node.title || id}」视频加载失败，请刷新页面或联系管理员`;
+      ? `「${node.title || id}」视频加载失败，可重试或跳过本段进行调试`
+      : "视频加载失败，请检查网络后点击重试";
     if (DEBUG) show($("missingSkip"));
     else hide($("missingSkip"));
+    show($("retryBtn"));
     show($("missingOverlay"));
+  }
+
+  function retryVideo() {
+    const v = $("video");
+    hide($("missingOverlay"));
+    v.load();
+    v.play().catch(() => {});
   }
 
   function showChoice(id, node) {
@@ -286,6 +336,7 @@
       box.appendChild(btn);
     });
     show($("choiceOverlay"));
+    saveProgress();
     updateDebug();
   }
 
@@ -294,13 +345,11 @@
     const delta = res.score - score;
     score = res.score;
     state = res.state;
-    path.push({ no: node.no, prompt: node.prompt, label: opt.label, delta });
+    path.push({ no: node.no, prompt: node.prompt, label: opt.label, delta, crossed: (opt.score || 0) < 0 });
     track("choice_made", { choice_no: node.no, label: opt.label, score_delta: delta, score });
     hide($("choiceOverlay"));
-    updateHud(true);
-    flashScore(delta);
     updateDebug();
-    setTimeout(() => go(res.next), 1300);
+    go(res.next);
   }
 
   function onKey(e) {
@@ -319,43 +368,48 @@
     if (node && node.type === "choice" && node.options[i]) pick(node, node.options[i]);
   }
 
-  function updateHud(animate) {
-    $("scoreNum").textContent = score;
-    const hud = $("scoreHud");
-    hud.className = "hud hidden " + (score >= 60 ? "good" : score >= 30 ? "warn" : "bad");
-    if (animate) {
-      hud.classList.remove("pulse");
-      void hud.offsetWidth;
-      hud.classList.add("pulse");
-    }
-  }
-
-  function flashScore() {}
-
   function showEnding() {
     $("video").pause();
     hide($("skipBtn"));
+    sessionStorage.removeItem(PROGRESS_KEY);
+    savedProgress = null;
     const ec = state.ending;
     $("endTitle").textContent = ec ? `结局${ec} ${story.endings[ec] || ""}` : "剧终";
     $("endParticipant").textContent = participant ? `${participant.department} · ${participant.name}` : "";
-    $("endScore").textContent = `最终合规分：${score}`;
-    $("endScore").className = score >= 60 ? "good" : score >= 30 ? "warn" : "bad";
+    const crossed = path.filter(p => p.crossed);
+    $("endScore").textContent = crossed.length ? `本局越线 ${crossed.length} 处` : "本局没有越线记录";
+    $("endScore").className = crossed.length ? "bad" : "good";
     const ul = $("endPath");
     ul.innerHTML = "";
-    if (!path.length) ul.innerHTML = "<li>本局没有做出选择</li>";
-    for (const p of path) {
+    if (!crossed.length) {
       const li = document.createElement("li");
-      const sign = p.delta > 0 ? `+${p.delta}` : p.delta < 0 ? `−${Math.abs(p.delta)}` : "±0";
-      li.innerHTML = `<b>选择${p.no}</b>　${p.prompt}<br>→ ${p.label}　<span class="${p.delta >= 0 ? "good" : "bad"}">${sign}</span>`;
+      li.textContent = "本局没有越线记录";
       ul.appendChild(li);
     }
+    for (const p of crossed) {
+      const li = document.createElement("li");
+      li.textContent = `选择${p.no}　${p.prompt} → ${p.label}`;
+      ul.appendChild(li);
+    }
+    const info = story.ending_info && story.ending_info[ec];
+    $("endLaw").textContent = info ? `处理结果：${info.result}\n相关依据：\n${info.law}` : "";
+    const all = $("allEndingsList");
+    all.innerHTML = "";
+    for (const [ending, title] of Object.entries(story.endings)) {
+      const item = story.ending_info[ending];
+      const li = document.createElement("li");
+      li.textContent = `结局${ending} ${title}：${item.result}`;
+      all.appendChild(li);
+    }
     track("ending_reached", { ending: ec, score, choices: path });
+    track("session_completed", { completed: true });
     show($("endOverlay"));
   }
 
   function showFatal(msg) {
     $("missingText").textContent = msg;
     hide($("missingSkip"));
+    hide($("retryBtn"));
     show($("missingOverlay"));
   }
 

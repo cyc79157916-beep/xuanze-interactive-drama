@@ -565,15 +565,14 @@
     {
      "start": 0.33,
      "end": 3.65,
-     "text": "行！你帮我办，改天姐请你吃饭！",
+     "text": "行！那你帮我办吧！",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "ep1_3-04.mp4",
-     "start": 0,
-     "gain_db": -4.0
+     "file": "audio/lint/d56c1e97f2fb4fe1.mp3",
+     "start": 0.33
     }
    ]
   },

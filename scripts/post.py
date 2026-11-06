@@ -298,6 +298,8 @@ def process_clip(clip, tables, silent_path, default_look="neutral"):
         if clip.get("flip"):                   # 水平翻转：修轴线跳边（如 4-06 小王站到了画面左边）
             frame = cv2.flip(frame, 1)
         t = n / fps
+        if clip.get("cut") and t >= clip["cut"]:
+            break
         for s, tex in screens:
             if s.get("start", 0) <= t <= s.get("end", 1e9):
                 fade = s.get("fade_in", 0)       # 屏幕亮起：在 fade_in 秒内从 0 渐变到全亮
@@ -366,7 +368,7 @@ def concat(parts, wavs, dst):
     Path("_concat_v.txt").write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
     Path("_concat_a.txt").write_text("".join(f"file '{w}'\n" for w in wavs), encoding="utf-8")
     run_ffmpeg(["-f", "concat", "-safe", "0", "-i", "_concat_v.txt", "-f", "concat", "-safe", "0", "-i", "_concat_a.txt",
-                "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", dst])
+                "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", dst])
 
 
 def finalize(src, dst, bgm=None, dur=None):
@@ -375,7 +377,7 @@ def finalize(src, dst, bgm=None, dur=None):
     被压低后的背景乐单独导出到 _post_tmp/bgm_ducked.wav，便于核对压低是否生效。"""
     if not bgm:
         run_ffmpeg(["-i", src, "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
-                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", dst])
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", dst])
         return
     args, parts, labels = ["-i", src], [], []
     for k, b in enumerate(bgm, start=1):
@@ -399,7 +401,7 @@ def finalize(src, dst, bgm=None, dur=None):
     parts.append("[bgd]asplit=2[bgd1][bgd2]")
     parts.append("[vo][bgd1]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
     args += ["-filter_complex", ";".join(parts),
-             "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", dst,
+             "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", dst,
              "-map", "[bgd2]", "-c:a", "pcm_s16le", "_post_tmp/bgm_ducked.wav"]
     run_ffmpeg(args)
 

@@ -34,21 +34,9 @@
      "style": "place"
     },
     {
-     "start": 3.2,
-     "end": 8,
-     "text": "她报告的那个号码，帮了大忙",
-     "style": "caption"
-    },
-    {
      "start": 0.93,
      "end": 2.34,
      "text": "一杯也是酒驾。",
-     "style": "dialogue"
-    },
-    {
-     "start": 5.37,
-     "end": 7.33,
-     "text": "给予你党内警告处分。",
      "style": "dialogue"
     }
    ],
@@ -58,7 +46,8 @@
      "start": 0,
      "gain_db": -1.6
     }
-   ]
+   ],
+   "cut": 5.0
   },
   {
    "video": "ep3_2-card.mp4",
@@ -67,23 +56,30 @@
     {
      "start": 0.6,
      "end": 7,
-     "text": "党内警告处分",
+     "text": "经组织研究决定：党内警告处分",
      "style": "list",
-     "dy": -66
+     "dy": -99
     },
     {
      "start": 1.3,
      "end": 7,
      "text": "年度考核一票否决",
      "style": "list",
-     "dy": 0
+     "dy": -33
     },
     {
      "start": 2.0,
      "end": 7,
      "text": "暂扣驾驶证6个月，罚款",
      "style": "list",
-     "dy": 66
+     "dy": 33
+    },
+    {
+     "start": 2.7,
+     "end": 7,
+     "text": "她报告的那个号码，帮了大忙",
+     "style": "list",
+     "dy": 99
     }
    ],
    "audio": [
@@ -100,6 +96,11 @@
     {
      "file": "audio/sfx/ping.wav",
      "start": 2.0,
+     "gain_db": -12
+    },
+    {
+     "file": "audio/sfx/ping.wav",
+     "start": 2.7,
      "gain_db": -12
     }
    ],
