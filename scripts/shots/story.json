@@ -11,7 +11,7 @@
     "e1":      {"ep": 1, "sec": 180, "title": "第一集《指标》（线性，36 镜）", "next": "e2_00"},
 
     "e2_00":   {"ep": 2, "sec": 5,  "title": "回顾", "next": "e2_01"},
-    "e2_01":   {"ep": 2, "sec": 22, "title": "刘阿姨的茶叶", "next": "c1"},
+    "e2_01":   {"ep": 2, "sec": 18, "title": "刘阿姨的茶叶", "next": "c1"},
     "c1":      {"type": "choice", "ep": 2, "no": "①", "prompt": "你替她选：",
                 "options": [
                   {"label": "收下", "score": -10, "set": {"tea": 1}, "to": "e2_01a"},

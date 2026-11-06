@@ -7,7 +7,7 @@
   const DEBUG = params.get("debug") === "1";
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261105-release6", dataEndpoint: "" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261105-release7", dataEndpoint: "" };
 
   let story = null;
   let state = null;

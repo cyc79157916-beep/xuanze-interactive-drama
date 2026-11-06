@@ -27,8 +27,8 @@
    "subtitles": [
     {
      "start": 0.3,
-     "end": 4.74,
-     "text": "客户信息……这肯定不行，这是底线。",
+     "end": 5,
+     "text": "小王把资料转给了买家？这……早就越过底线了。",
      "style": "inner"
     },
     {
@@ -45,7 +45,7 @@
      "gain_db": 0
     },
     {
-     "file": "audio/lint/3430b035eb03f178.mp3",
+     "file": "audio/lint/0edca34fa6d8b810.mp3",
      "start": 0.3
     }
    ]

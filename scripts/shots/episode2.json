@@ -31,7 +31,7 @@
     "node": "e2_01",
     "segment": 1,
     "time": "0:00",
-    "duration": 8,
+    "duration": 4.5,
     "title_end": 2.6,
     "card_end": 4.5,
     "type": "post",
@@ -365,7 +365,7 @@
       {
         "who": "张晓婷",
         "kind": "内心",
-        "text": "客户信息……这肯定不行，这是底线。",
+        "text": "小王把资料转给了买家？这……早就越过底线了。",
         "emotion": "fearful"
       }
     ],
