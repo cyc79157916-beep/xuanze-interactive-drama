@@ -15,7 +15,7 @@ OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
 ZIP = RELEASE_ROOT / "冲刺的代价-Workbuddy公网发布包.zip"
-VERSION = "20261106-release12"
+VERSION = "20261108-qa1"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -53,18 +53,9 @@ DEPLOYMENT = """# 《冲刺的代价》Workbuddy 部署与数据接口说明
 
 ## 人员信息与数据统计
 
-页面不会在浏览器中直接连接数据库，也不包含数据库账号或密钥。部门、姓名默认只保存在当前浏览器会话的 `sessionStorage`；刷新页面仍保留，关闭浏览器会话后清除。“切换人员”会主动清除。
+页面通过官方 WorkBuddy Cloud SDK 写入本应用云数据库，不包含数据库账号或管理密钥。`web/config.js` 仅保存云服务工具返回的 publicConfig。实名事件写入 `training_identity_events`，匿名选择、结局和播放错误写入 `training_anonymous_events`；两张表对浏览器仅开放新增，不开放查询、修改或删除。
 
-如需写入 Workbuddy 数据库，请由云端提供接收 JSON 的 HTTPS POST 接口，然后在 `web/config.js` 配置：
-
-```js
-window.APP_CONFIG = {
-  releaseVersion: "20261106-release12",
-  dataEndpoint: "https://你的域名/api/training/events"
-};
-```
-
-推荐使用同域接口。跨域接口需要正确配置 CORS。云端接口负责校验、写入数据库和防护；不要把数据库连接串或管理密钥写入 `config.js`。
+所有事件先保存到本机 `localStorage`，上传成功后才逐条删除。网络恢复或下次打开时会尝试补传，结局页显示完成记录是否已上报；全局“清除本机记录”会同时清除人员信息和播放进度。人员会话使用 `sessionStorage`，不含姓名的播放进度使用 `localStorage`。“切换人员”不会删除待上传事件，也不会删除已入库的云端事件。
 
 ### 上报事件
 
@@ -72,21 +63,23 @@ window.APP_CONFIG = {
 - `session_started`：开始观看或重新开始，含部门和姓名。
 - `choice_made`：作出一次互动选择，使用独立匿名会话，不含姓名。
 - `ending_reached`：到达结局页，使用独立匿名会话，不含姓名。
-- `session_completed`：学习完成，含部门和姓名，不含选择或结局。
+- `video_error`：视频加载失败，使用独立匿名会话，只含节点和错误码。
+- `session_completed`：学习完成，含部门、姓名、累计播放秒数和节点序列，不含选择或结局。
 
-选择和结局只用于匿名汇总，不与实名事件共用会话 ID。启用云端上报前，必须由负责人明确保存期限、数据负责人和访问权限，并同步更新页面告知。
+选择和结局只用于匿名汇总，不与实名事件共用会话 ID，匿名事件时间仅保留日期。启用云端上报前，必须由负责人明确保存期限、数据负责人和访问权限，并同步更新页面告知。
 
-接口未配置或请求失败时，不阻断观看；当前版本不做失败补传。因此正式启用统计前，需要用云端接口做一次写入确认。
+云端请求超时为 15 秒，失败不阻断观看。两张云端表都必须有 `event_id` 字段，并对 `event_id` 建唯一索引去重；不要再用 `session_id + event + occurred_at` 作为匿名事件唯一键。正式开放前需用真实页面确认多次选择、完成记录和匿名结局均已入库。
 
 ### JSON 示例
 
 ```json
 {
   "schema_version": 1,
-  "release_version": "20261106-release12",
+  "release_version": "20261108-qa1",
   "event": "choice_made",
-  "occurred_at": "2026-11-05T12:00:00.000Z",
-  "session_id": "浏览器生成的随机会话ID",
+  "event_id": "浏览器生成的事件唯一ID",
+  "occurred_at": "2026-11-08",
+  "session_id": "浏览器生成的随机匿名会话ID",
   "story_title": "冲刺的代价·网格经理版（互动版）",
   "data": {
     "choice_no": "①",
@@ -97,7 +90,7 @@ window.APP_CONFIG = {
 }
 ```
 
-`ending_reached` 的 `data` 包含 `ending`、`score` 和 `choices`，不包含 `participant`；`session_completed` 的 `data` 仅为 `{ "completed": true }`。云端应以 `session_id + event + occurred_at` 辅助识别重复请求。
+`ending_reached` 的 `data` 包含 `ending`、`score` 和 `choices`，不包含 `participant`；`session_completed` 的 `data` 包含 `completed`、`watched_seconds` 和 `nodes`。
 
 ## 验收与更新
 
@@ -127,6 +120,8 @@ def main():
         [sys.executable, str(ROOT / "scripts" / "story_check.py")],
         ["node", "web/test.js"],
         ["node", "web/test_participant.js"],
+        ["node", "web/test_event_store.js"],
+        ["node", "web/test_cloud_client.js"],
     ]
     for command in checks:
         subprocess.run(command, cwd=ROOT, check=True)
@@ -144,13 +139,15 @@ def main():
     if DEST.exists():
         shutil.rmtree(DEST)
     DEST.mkdir(parents=True)
-    for name in ("index.html", "engine.js", "player.js", "participant.js", "config.js"):
+    for name in ("index.html", "engine.js", "player.js", "participant.js", "config.js", "event-store.js", "cloud-client.js"):
         copy(ROOT / "web" / name, f"web/{name}")
     copy(ROOT / "scripts" / "shots" / "story.json", "scripts/shots/story.json")
+    copy(ROOT / "web" / "vendor" / "workbuddy-cloud-sdk.global.js", "web/vendor/workbuddy-cloud-sdk.global.js")
     for source in videos:
         copy(source, f"output/final/{source.name}")
     for source in recaps:
         copy(source, f"output/_refs/{source.name}")
+    copy(OUT / "_refs" / "ep1_3-01_1.0.jpg", "output/_refs/ep1_3-01_1.0.jpg")
     (DEST / "index.html").write_text(ROOT_INDEX, encoding="utf-8")
     player = DEST / "web" / "player.js"
     source = player.read_text(encoding="utf-8")

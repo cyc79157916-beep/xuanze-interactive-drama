@@ -60,6 +60,10 @@ eq(Engine.evalNext(r_e3, { ...base, drink: 2, drive: 1 }), "e3_9", "任务书用
 eq(story.endings["⑧"], "错上加错", "结局⑧使用非刑罚加重式标题");
 eq(Object.keys(story.ending_info).length, 9, "九种结局均有处理结果和法条说明");
 eq(Object.entries(story.endings).every(([e]) => story.ending_info[e].result && story.ending_info[e].law), true, "九种结局的 result/law 均非空");
+eq(story.ending_info["⑨"].result.includes("卖信息"), false, "结局⑨清白线不显示卖信息处理");
+eq(story.ending_info["⑨"].result_by_line.S.includes("有期徒刑8个月"), true, "结局⑨卖信息线显示对应处理");
+eq(story.ending_info["⑨"].result_by_line.S.includes("提供客户资料线索移送"), false, "结局⑨卖信息线不混入刷单线处理");
+eq(story.ending_info["⑨"].result_by_line.D.includes("提供客户资料线索移送"), true, "结局⑨刷单线显示对应处理");
 
 /* ---- 结局 → 法条卡视频编号 ---- */
 eq(Engine.endingNum("①"), 1, "结局① → __1");

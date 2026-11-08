@@ -8,7 +8,8 @@
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
   const PROGRESS_KEY = "chongci.playback.progress";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261106-release12", dataEndpoint: "" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261108-qa1" };
+  const ANONYMOUS_EVENTS = new Set(["choice_made", "ending_reached", "video_error"]);
 
   let story = null;
   let state = null;
@@ -22,36 +23,79 @@
   let anonymousSessionId = null;
   let recapItems = [];
   let savedProgress = null;
+  let cloudQueue = Promise.resolve();
+  let watchedSeconds = 0;
+  let visitedNodes = [];
+  let lastVideoTime = 0;
+  let lastProgressWrite = 0;
+  let playbackWatchdog = null;
+  let retryAction = retryVideo;
+  let completionState = "idle";
 
   async function init() {
+    $("startBtn").disabled = true;
     $("loginForm").addEventListener("submit", login);
-    story = await (await fetch("../scripts/shots/story.json", { cache: "no-store" })).json();
-    $("appTitle").textContent = story.title;
-    reset();
-    restoreSession();
     $("startBtn").addEventListener("click", startStory);
     $("restartBtn").addEventListener("click", restart);
     $("endRestartBtn").addEventListener("click", restart);
     $("changeUserBtn").addEventListener("click", changeUser);
+    $("startChangeUserBtn").addEventListener("click", changeUser);
+    $("exportEventsBtn").addEventListener("click", exportLocalEvents);
+    $("clearEventsBtn").addEventListener("click", clearLocalEvents);
+    $("retryUploadBtn").addEventListener("click", queueFlush);
     $("playPauseBtn").addEventListener("click", togglePlay);
+    $("bigPlayBtn").addEventListener("click", () => $("video").play().catch(() => {}));
     $("fullscreenBtn").addEventListener("click", fullscreen);
-    $("retryBtn").addEventListener("click", retryVideo);
+    $("retryBtn").addEventListener("click", () => retryAction());
     if (/iPhone|iPad|iPod/.test(navigator.userAgent)) hide($("fullscreenBtn"));
     $("muteBtn").addEventListener("click", () => {
       const v = $("video");
       v.muted = !v.muted;
-      $("muteBtn").textContent = v.muted ? "🔇 已静音" : "🔊 声音开";
+      $("muteBtn").textContent = v.muted ? "已静音" : "声音开";
     });
     $("skipBtn").addEventListener("click", finishNode);
     $("missingSkip").addEventListener("click", finishNode);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("online", queueFlush);
+    window.addEventListener("pagehide", () => saveProgress());
+
     const v = $("video");
     v.addEventListener("click", togglePlay);
-    v.ontimeupdate = () => { updateRecap(); updateDebug(); };
-    v.onplay = updatePlayButton;
-    v.onpause = updatePlayButton;
-    v.onwaiting = () => show($("loadingIndicator"));
-    v.onplaying = () => hide($("loadingIndicator"));
+    v.ontimeupdate = () => {
+      updateWatchedSeconds();
+      if (Date.now() - lastProgressWrite > 5000) saveProgress();
+      updateRecap();
+      updateDebug();
+    };
+    v.onplay = () => {
+      lastVideoTime = v.currentTime || 0;
+      hide($("bigPlayBtn"));
+      updatePlayButton();
+    };
+    v.onpause = () => {
+      updatePlayButton();
+      saveProgress();
+    };
+    v.onwaiting = handleStall;
+    v.onstalled = handleStall;
+    v.onplaying = () => {
+      hide($("loadingIndicator"));
+      hide($("bigPlayBtn"));
+      clearPlaybackWatchdog();
+    };
+    v.oncanplay = () => {
+      hide($("loadingIndicator"));
+      clearPlaybackWatchdog();
+    };
+
+    const response = await fetch("../scripts/shots/story.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    story = await response.json();
+    $("startBtn").disabled = false;
+    $("appTitle").textContent = story.title;
+    reset();
+    restoreSession();
+    if (TrainingCloud.enabled) queueFlush();
   }
 
   function newSessionId() {
@@ -59,10 +103,27 @@
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
   }
 
-  function saveProgress() {
-    if (!participant || !currentId) return;
-    savedProgress = { state, score, path, currentId };
-    sessionStorage.setItem(PROGRESS_KEY, JSON.stringify(savedProgress));
+  function saveProgress(at) {
+    if (!participant || !currentId || !$("endOverlay").classList.contains("hidden")) return;
+    const v = $("video");
+    const currentTime = Number.isFinite(at) ? at : (Number.isFinite(v.currentTime) ? v.currentTime : 0);
+    savedProgress = {
+      state,
+      score,
+      path,
+      currentId,
+      currentTime: Math.max(0, currentTime),
+      anonymousSessionId,
+      watchedSeconds,
+      visitedNodes
+    };
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(savedProgress));
+      sessionStorage.removeItem(PROGRESS_KEY);
+      lastProgressWrite = Date.now();
+    } catch (_) {
+      showStorageStatus("播放进度暂时无法保存：浏览器可能已禁用本机存储。");
+    }
   }
 
   function restoreSession() {
@@ -70,12 +131,14 @@
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
       participant = Participant.normalize(saved.participant);
       sessionId = saved.sessionId || newSessionId();
-      try {
-        const progress = JSON.parse(sessionStorage.getItem(PROGRESS_KEY));
-        if (progress && story.nodes[progress.currentId]) savedProgress = progress;
-      } catch (_) {
-        sessionStorage.removeItem(PROGRESS_KEY);
+      const rawProgress = localStorage.getItem(PROGRESS_KEY) || sessionStorage.getItem(PROGRESS_KEY);
+      const progress = JSON.parse(rawProgress || "null");
+      if (progress && story.nodes[progress.currentId]) {
+        savedProgress = progress;
+        anonymousSessionId = progress.anonymousSessionId || null;
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
       }
+      sessionStorage.removeItem(PROGRESS_KEY);
       $("startBtn").textContent = savedProgress ? "继续观看" : "开始观看";
       showStart();
     } catch (_) {
@@ -90,12 +153,14 @@
         department: $("departmentInput").value,
         name: $("nameInput").value
       });
+      localStorage.removeItem(PROGRESS_KEY);
       sessionStorage.removeItem(PROGRESS_KEY);
       savedProgress = null;
       sessionId = newSessionId();
       anonymousSessionId = newSessionId();
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId }));
       $("loginError").textContent = "";
+      $("startBtn").textContent = "开始观看";
       track("participant_registered");
       showStart();
     } catch (e) {
@@ -104,6 +169,7 @@
   }
 
   function showLogin() {
+    clearPlaybackWatchdog();
     $("video").pause();
     $("restartBtn").disabled = true;
     hide($("startOverlay"));
@@ -112,27 +178,40 @@
     hide($("missingOverlay"));
     hide($("recapOverlay"));
     hide($("loadingIndicator"));
+    hide($("bigPlayBtn"));
     hide($("skipBtn"));
     show($("loginOverlay"));
   }
 
   function showStart() {
+    clearPlaybackWatchdog();
     $("restartBtn").disabled = true;
     hide($("loginOverlay"));
     hide($("endOverlay"));
     hide($("choiceOverlay"));
     hide($("missingOverlay"));
+    hide($("loadingIndicator"));
+    hide($("bigPlayBtn"));
     $("participantGreeting").textContent = `${participant.department} · ${participant.name}`;
     show($("startOverlay"));
+    $("startBtn").focus();
     updateDebug();
   }
 
   function changeUser() {
+    if ((currentId || savedProgress) && !window.confirm("当前播放进度将丢失，确定切换人员吗？")) return;
+    resetParticipant();
+  }
+
+  function resetParticipant() {
+    localStorage.removeItem(PROGRESS_KEY);
     sessionStorage.removeItem(STORAGE_KEY);
     sessionStorage.removeItem(PROGRESS_KEY);
     savedProgress = null;
     participant = null;
     sessionId = null;
+    anonymousSessionId = null;
+    completionState = "idle";
     if (story) reset();
     $("loginForm").reset();
     $("loginError").textContent = "";
@@ -150,7 +229,10 @@
       state = Object.assign({}, resume.state);
       score = resume.score;
       path = resume.path || [];
-      go(resume.currentId);
+      anonymousSessionId = resume.anonymousSessionId || anonymousSessionId || newSessionId();
+      watchedSeconds = Number(resume.watchedSeconds) || 0;
+      visitedNodes = Array.isArray(resume.visitedNodes) ? resume.visitedNodes : [];
+      go(resume.currentId, 0, Number(resume.currentTime) || 0);
       return;
     }
     reset();
@@ -159,40 +241,192 @@
   }
 
   function track(event, data) {
-    if (!CFG.dataEndpoint || !participant) return;
-    const anonymous = event === "choice_made" || event === "ending_reached";
+    if (!participant) return;
+    const anonymous = ANONYMOUS_EVENTS.has(event);
     if (anonymous && !anonymousSessionId) anonymousSessionId = newSessionId();
+    const now = new Date().toISOString();
     const payload = {
       schema_version: 1,
       release_version: CFG.releaseVersion,
       event,
-      occurred_at: new Date().toISOString(),
+      event_id: newSessionId(),
+      occurred_at: anonymous ? now.slice(0, 10) : now,
       session_id: anonymous ? anonymousSessionId : sessionId,
-      story_title: story.title,
+      story_title: story ? story.title : "冲刺的代价·网格经理版（互动版）",
       data: data || {}
     };
     if (!anonymous) payload.participant = participant;
-    fetch(CFG.dataEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      keepalive: true
-    }).catch(() => {});
+    const stored = saveLocalEvent(payload);
+    if (event === "session_completed") completionState = stored ? "pending" : "saving";
+    updateCompletionStatus();
+    updateExportAction();
+    if (TrainingCloud.enabled) {
+      cloudQueue = cloudQueue.then(() => stored ? flushLocalEvents() : saveEvent(payload));
+    } else {
+      const counts = EventStore.counts(window.localStorage);
+      showStorageStatus(`云端连接未建立，${counts.identity + counts.anonymous} 条事件已暂存本机。`);
+    }
+  }
+
+  async function saveEvent(payload) {
+    try {
+      await TrainingCloud.append(payload);
+      if (payload.event === "session_completed") completionState = "uploaded";
+      updateCompletionStatus();
+    } catch (error) {
+      if (payload.event === "session_completed") completionState = "pending";
+      const reason = error && error.code === "42501" ? "云端权限校验未通过"
+        : error && error.code === "42P01" ? "云端数据表未配置" : "云端暂时不可用";
+      showStorageStatus(`${reason}，完成记录仍保留在本机，请联网后重试。`);
+      updateCompletionStatus();
+    }
+  }
+
+  function queueFlush() {
+    if (!TrainingCloud.enabled) {
+      updateCompletionStatus();
+      return;
+    }
+    cloudQueue = cloudQueue.then(flushLocalEvents);
+  }
+
+  async function flushLocalEvents() {
+    try {
+      const pending = EventStore.counts(window.localStorage);
+      const total = pending.identity + pending.anonymous;
+      if (!total) {
+        updateCompletionStatus();
+        updateExportAction();
+        return;
+      }
+      showStorageStatus(`正在上传本机保存的 ${total} 条学习事件…`);
+      const result = await EventStore.flush(window.localStorage, payload => TrainingCloud.append(payload));
+      if (result.ok) showStorageStatus(`本机保存的 ${result.flushed} 条学习事件已上传云端。`);
+      else showStorageStatus(`已上传 ${result.flushed} 条，其余 ${result.remaining} 条仍保留本机，可联网后重试。`);
+    } catch (_) {
+      showStorageStatus("本机学习事件上传失败，记录仍保留本机，可联网后重试。");
+    }
+    updateCompletionStatus();
+    updateExportAction();
+  }
+
+  function saveLocalEvent(payload) {
+    try {
+      const result = EventStore.append(window.localStorage, payload);
+      if (!result.ok) throw new Error(result.error);
+      return true;
+    } catch (_) {
+      showStorageStatus("本机学习记录保存失败：浏览器可能已禁用存储或存储空间不足。");
+      return false;
+    }
+  }
+
+  function currentPendingEvents() {
+    const data = EventStore.exportAll(window.localStorage);
+    data.identity_events = data.identity_events.filter(event => event.session_id === sessionId);
+    data.anonymous_events = data.anonymous_events.filter(event => event.session_id === anonymousSessionId);
+    return data;
+  }
+
+  function updateExportAction() {
+    try {
+      const data = currentPendingEvents();
+      const total = data.identity_events.length + data.anonymous_events.length;
+      if (total) show($("exportEventsBtn"));
+      else hide($("exportEventsBtn"));
+    } catch (_) {
+      hide($("exportEventsBtn"));
+    }
+  }
+
+  function exportLocalEvents() {
+    try {
+      const data = currentPendingEvents();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `冲刺的代价-本机学习记录-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showStorageStatus(`已导出当前人员待上传记录：实名事件 ${data.identity_events.length} 条，匿名事件 ${data.anonymous_events.length} 条。`);
+    } catch (_) {
+      showStorageStatus("导出失败：无法读取本机学习记录。");
+    }
+  }
+
+  function clearLocalEvents() {
+    const counts = EventStore.counts(window.localStorage);
+    const total = counts.identity + counts.anonymous;
+    const pending = total ? `本机还有 ${total} 条未上传事件，清除后无法补传。` : "";
+    if (!window.confirm(`${pending}确定清除本机全部学习事件、当前人员信息和播放进度吗？此操作不可撤销。`)) return;
+    try {
+      EventStore.clear(window.localStorage);
+      resetParticipant();
+      showStorageStatus("本机学习事件、人员信息和播放进度已全部清除。");
+    } catch (_) {
+      showStorageStatus("清除失败：无法访问本机存储。");
+    }
+  }
+
+  function hasPendingCompletion() {
+    try {
+      return EventStore.read(window.localStorage, "identity")
+        .some(event => event.event === "session_completed" && event.session_id === sessionId);
+    } catch (_) {
+      return completionState === "pending";
+    }
+  }
+
+  function updateCompletionStatus() {
+    if (completionState === "idle") return;
+    const box = $("completionStatus");
+    const text = $("completionText");
+    box.classList.remove("good", "bad");
+    if (completionState === "saving") {
+      text.textContent = "完成记录正在上报…";
+      hide($("retryUploadBtn"));
+      return;
+    }
+    if (hasPendingCompletion()) {
+      text.textContent = "完成记录尚未上报，已保存本机。";
+      box.classList.add("bad");
+      show($("retryUploadBtn"));
+      return;
+    }
+    if (completionState === "pending" || completionState === "uploaded") {
+      text.textContent = "完成记录已上报。";
+      box.classList.add("good");
+      hide($("retryUploadBtn"));
+    }
+  }
+
+  function showStorageStatus(message) {
+    $("storageStatus").textContent = message;
+    show($("storageStatus"));
   }
 
   function reset() {
+    clearPlaybackWatchdog();
     state = Object.assign({}, story.state);
     score = story.score.start;
     path = [];
     currentId = null;
     lastPlaySecs = null;
+    watchedSeconds = 0;
+    visitedNodes = [];
+    completionState = "idle";
     updateDebug();
   }
 
   function restart() {
     if (!story) return showLogin();
-    ["startOverlay", "choiceOverlay", "missingOverlay", "recapOverlay", "endOverlay", "loadingIndicator"]
+    if (currentId && !window.confirm("当前播放进度将丢失，确定重新开始吗？")) return;
+    ["startOverlay", "choiceOverlay", "missingOverlay", "recapOverlay", "endOverlay", "loadingIndicator", "bigPlayBtn"]
       .forEach(id => hide($(id)));
+    localStorage.removeItem(PROGRESS_KEY);
     sessionStorage.removeItem(PROGRESS_KEY);
     savedProgress = null;
     reset();
@@ -203,7 +437,7 @@
     go(story.start);
   }
 
-  function go(id, depth) {
+  function go(id, depth, resumeTime) {
     if (!Participant.isRegistered(participant)) {
       showLogin();
       return;
@@ -215,36 +449,88 @@
     if (!node) return showFatal(`剧情图里找不到节点：${id}`);
     currentId = id;
     if (node.ending) state.ending = node.ending;
-    if (node.type === "router") return go(Engine.evalNext(node.next, state), depth + 1);
+    if (node.type === "router") return go(Engine.evalNext(node.next, state), depth + 1, resumeTime);
     if (node.type === "choice") return showChoice(id, node);
-    playVideo(id, node);
+    playVideo(id, node, resumeTime);
     updateDebug();
   }
 
   function finishNode() {
     const node = story.nodes[currentId];
+    clearPlaybackWatchdog();
     hide($("missingOverlay"));
     hide($("recapOverlay"));
+    hide($("loadingIndicator"));
+    hide($("bigPlayBtn"));
     if (!node || node.type) return;
     go(Engine.evalNext(node.next, state));
   }
 
-  function playVideo(id, node) {
+  function handleStall() {
+    if (!currentId || $("missingOverlay").classList.contains("hidden") === false) return;
+    show($("loadingIndicator"));
+    armPlaybackWatchdog();
+  }
+
+  function armPlaybackWatchdog() {
+    clearPlaybackWatchdog();
+    const id = currentId;
+    playbackWatchdog = setTimeout(() => {
+      const node = story.nodes[id];
+      if (currentId === id && node && !node.type) showMissing(id, node, "timeout");
+    }, 20000);
+  }
+
+  function clearPlaybackWatchdog() {
+    if (playbackWatchdog) clearTimeout(playbackWatchdog);
+    playbackWatchdog = null;
+  }
+
+  function updateWatchedSeconds() {
+    const v = $("video");
+    const now = v.currentTime || 0;
+    const delta = now - lastVideoTime;
+    if (!v.paused && !v.seeking && delta > 0 && delta < 2) watchedSeconds += delta;
+    lastVideoTime = now;
+  }
+
+  function playVideo(id, node, resumeTime) {
     $("nodeTitle").textContent = DEBUG ? (node.title || id) : "";
     hide($("choiceOverlay"));
     hide($("missingOverlay"));
     hide($("recapOverlay"));
-    saveProgress();
+    hide($("bigPlayBtn"));
+    retryAction = retryVideo;
+    $("retryBtn").textContent = "重试";
+    if (visitedNodes[visitedNodes.length - 1] !== id) visitedNodes.push(id);
+    saveProgress(Number(resumeTime) || 0);
     if (DEBUG) show($("skipBtn"));
     else hide($("skipBtn"));
     const v = $("video");
     v.onerror = () => showMissing(id, node);
-    v.onended = () => { lastPlaySecs = (performance.now() - playT0) / 1000; finishNode(); };
+    v.onended = () => {
+      clearPlaybackWatchdog();
+      lastPlaySecs = (performance.now() - playT0) / 1000;
+      finishNode();
+    };
     v.src = `${Engine.videoFor(id, node, state)}?v=${CFG.releaseVersion}`;
+    lastVideoTime = 0;
+    const target = Number(resumeTime) || 0;
+    if (target > 0) {
+      v.addEventListener("loadedmetadata", () => {
+        const upperBound = Number.isFinite(v.duration) ? Math.max(0, v.duration - 0.1) : target;
+        v.currentTime = Math.min(target, upperBound);
+        lastVideoTime = v.currentTime;
+      }, { once: true });
+    }
     if (id === "e3_00") startRecap();
     playT0 = performance.now();
+    armPlaybackWatchdog();
     v.play().catch(() => {
-      $("nodeTitle").textContent = DEBUG ? `${node.title || id} · 请点击底部“播放 / 暂停”继续` : "请点击底部“播放 / 暂停”继续";
+      clearPlaybackWatchdog();
+      hide($("loadingIndicator"));
+      show($("bigPlayBtn"));
+      $("nodeTitle").textContent = DEBUG ? (node.title || id) : "";
       updatePlayButton();
     });
   }
@@ -255,7 +541,7 @@
       || !$("loginOverlay").classList.contains("hidden")
       || !$("startOverlay").classList.contains("hidden")
       || !$("endOverlay").classList.contains("hidden")) return;
-    if (v.paused) v.play().catch(() => {});
+    if (v.paused) v.play().catch(() => show($("bigPlayBtn")));
     else v.pause();
   }
 
@@ -264,12 +550,12 @@
   }
 
   function fullscreen() {
-    const stage = $("stage");
+    const app = $("app");
     const v = $("video");
     if (document.fullscreenElement) {
       document.exitFullscreen();
-    } else if (stage.requestFullscreen) {
-      stage.requestFullscreen().catch(() => {});
+    } else if (app.requestFullscreen) {
+      app.requestFullscreen().catch(() => {});
     } else if (v.webkitEnterFullscreen) {
       v.webkitEnterFullscreen();
     }
@@ -302,45 +588,69 @@
     show($("recapLabel"));
   }
 
-  function showMissing(id, node) {
+  function showMissing(id, node, reason) {
+    const isNew = $("missingOverlay").classList.contains("hidden");
+    clearPlaybackWatchdog();
     hide($("skipBtn"));
+    hide($("loadingIndicator"));
+    hide($("bigPlayBtn"));
     $("missingText").textContent = DEBUG
       ? `「${node.title || id}」视频加载失败，可重试或跳过本段进行调试`
       : "视频加载失败，请检查网络后点击重试";
     if (DEBUG) show($("missingSkip"));
     else hide($("missingSkip"));
+    retryAction = retryVideo;
+    $("retryBtn").textContent = "重试";
     show($("retryBtn"));
     show($("missingOverlay"));
+    if (isNew) {
+      const v = $("video");
+      track("video_error", {
+        node_id: id,
+        error_code: reason || (v.error && v.error.code) || "unknown"
+      });
+    }
   }
 
   function retryVideo() {
+    if (!story || !story.nodes[currentId]) return;
     const v = $("video");
-    hide($("missingOverlay"));
-    v.load();
-    v.play().catch(() => {});
+    playVideo(currentId, story.nodes[currentId], v.currentTime || 0);
   }
 
   function showChoice(id, node) {
+    clearPlaybackWatchdog();
     $("video").pause();
     hide($("skipBtn"));
+    hide($("loadingIndicator"));
+    hide($("bigPlayBtn"));
+    hide($("missingOverlay"));
     $("choiceTitle").textContent = `第${EP_CN[node.ep] || node.ep}集 · 选择${node.no}`;
     $("choicePrompt").textContent = node.prompt;
+    if (visitedNodes[visitedNodes.length - 1] !== id) visitedNodes.push(id);
     const box = $("choiceOptions");
     box.innerHTML = "";
     node.options.forEach((opt, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "optionBtn";
-      btn.innerHTML = `<span class="key">${i + 1}</span>${opt.label}`;
+      const key = document.createElement("span");
+      key.className = "key";
+      key.textContent = String(i + 1);
+      btn.appendChild(key);
+      btn.appendChild(document.createTextNode(opt.label));
       btn.addEventListener("click", () => pick(node, opt));
       box.appendChild(btn);
     });
     show($("choiceOverlay"));
-    saveProgress();
+    saveProgress(0);
+    const first = box.querySelector("button");
+    if (first) first.focus();
     updateDebug();
   }
 
   function pick(node, opt) {
+    if ($("choiceOverlay").classList.contains("hidden")) return;
     const res = Engine.applyOption(score, state, opt, story.score);
     const delta = res.score - score;
     score = res.score;
@@ -353,6 +663,7 @@
   }
 
   function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const playing = currentId && story.nodes[currentId] && !story.nodes[currentId].type
       && $("choiceOverlay").classList.contains("hidden")
       && $("startOverlay").classList.contains("hidden")
@@ -369,10 +680,15 @@
   }
 
   function showEnding() {
-    $("video").pause();
-    hide($("skipBtn"));
+    clearPlaybackWatchdog();
+    localStorage.removeItem(PROGRESS_KEY);
     sessionStorage.removeItem(PROGRESS_KEY);
     savedProgress = null;
+    currentId = null;
+    $("video").pause();
+    hide($("skipBtn"));
+    hide($("loadingIndicator"));
+    hide($("bigPlayBtn"));
     const ec = state.ending;
     $("endTitle").textContent = ec ? `结局${ec} ${story.endings[ec] || ""}` : "剧终";
     $("endParticipant").textContent = participant ? `${participant.department} · ${participant.name}` : "";
@@ -381,18 +697,15 @@
     $("endScore").className = crossed.length ? "bad" : "good";
     const ul = $("endPath");
     ul.innerHTML = "";
-    if (!crossed.length) {
-      const li = document.createElement("li");
-      li.textContent = "本局没有越线记录";
-      ul.appendChild(li);
-    }
     for (const p of crossed) {
       const li = document.createElement("li");
       li.textContent = `选择${p.no}　${p.prompt} → ${p.label}`;
       ul.appendChild(li);
     }
     const info = story.ending_info && story.ending_info[ec];
-    $("endLaw").textContent = info ? `处理结果：${info.result}\n相关依据：\n${info.law}` : "";
+    const result = info && info.result_by_line && info.result_by_line[state.line]
+      || info && info.result || "";
+    $("endLaw").textContent = info ? `处理结果：${result}\n相关依据：\n${info.law}` : "";
     const all = $("allEndingsList");
     all.innerHTML = "";
     for (const [ending, title] of Object.entries(story.endings)) {
@@ -401,12 +714,21 @@
       li.textContent = `结局${ending} ${title}：${item.result}`;
       all.appendChild(li);
     }
+    track("session_completed", {
+      completed: true,
+      watched_seconds: Math.round(watchedSeconds),
+      nodes: visitedNodes.slice()
+    });
     track("ending_reached", { ending: ec, score, choices: path });
-    track("session_completed", { completed: true });
+    updateExportAction();
     show($("endOverlay"));
+    $("endTitle").focus();
   }
 
   function showFatal(msg) {
+    clearPlaybackWatchdog();
+    hide($("loadingIndicator"));
+    hide($("bigPlayBtn"));
     $("missingText").textContent = msg;
     hide($("missingSkip"));
     hide($("retryBtn"));
@@ -427,5 +749,10 @@
   function show(el) { el.classList.remove("hidden"); }
   function hide(el) { el.classList.add("hidden"); }
 
-  init().catch(e => showFatal(`页面初始化失败：${e.message}，请刷新重试或联系管理员`));
+  init().catch(() => {
+    retryAction = () => location.reload();
+    showFatal("剧情加载失败，请检查网络后刷新页面；仍无法打开请联系管理员。");
+    $("retryBtn").textContent = "刷新页面";
+    show($("retryBtn"));
+  });
 })();

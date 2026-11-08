@@ -28,7 +28,7 @@
 | 第一集时长 | 实际约 3:16（196 秒），已经多轮终审确认可接受，验收上限 200 秒 |
 | 发布形式 | 纯静态响应式 Web，无前端构建步骤 |
 | 人员入口 | 部门名称、姓名登记；不是账号密码认证 |
-| 数据统计 | 预留五类 JSON 事件；实名仅用于完成状态，选择与结局独立匿名；默认不上报 |
+| 数据统计 | 六类事件写入 WorkBuddy 云服务；实名仅用于完成状态，选择、结局与播放错误独立匿名；失败时本机暂存并自动补传 |
 | 暂缓功能 | 原生小程序、分享海报、学习心得、手机专用码率（按最新意见暂缓） |
 
 ## 本地验收
@@ -67,11 +67,13 @@ python scripts/build_release.py
 ```bash
 node web/test.js
 node web/test_participant.js
+node web/test_event_store.js
+node web/test_cloud_client.js
 python scripts/story_check.py
 python scripts/content_check.py
 ```
 
-当前共 58 项单元测试通过：剧情与资源 51 项、人员登记 7 项。`content_check.py` 另对全部 64 条路径执行内容语义检查，包括条件台词、关键屏幕文字、路径字幕、字幕时间、变体差异及旧片检测。发布前还应验证真实手机、公网 HTTPS、视频 Range 请求和 Workbuddy 数据接口写入。
+当前共 104 项单元测试通过：剧情与资源 55 项、人员登记 8 项、本机事件队列 26 项、云服务客户端 15 项。`content_check.py` 另对全部 64 条路径执行内容语义检查。`20261108-qa1` 已通过桌面与手机视口的浏览器流程验证；正式开放前仍需为云端事件表配置 `event_id` 唯一索引，并验收真实云端写入、真机播放和视频 Range 请求。
 
 ## 制作入口
 

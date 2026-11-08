@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070A12">
 <title>冲刺的代价 · 互动短剧</title>
 <style>
@@ -29,8 +29,11 @@
   button, input { font: inherit; }
   button { -webkit-tap-highlight-color: transparent; }
   button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--red2); outline-offset: 3px; }
-  #app { max-width: 1280px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; background: var(--bg1); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  #app { max-width: 1280px; height: 100dvh; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; background: var(--bg1); }
+  #app:fullscreen { width: 100vw; max-width: none; height: 100dvh; }
   .hidden { display: none !important; }
+  .storageStatus { flex: 0 0 auto; padding: 10px 18px; border-bottom: 1px solid var(--line); background: #3B171B; color: #FFD7D7; font-size: 13px; line-height: 1.6; text-align: center; }
 
   #topbar { height: 54px; flex: 0 0 54px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
     padding: 0 20px; background: rgba(11, 16, 28, .94); border-bottom: 1px solid var(--line); position: relative; z-index: 50; }
@@ -39,7 +42,7 @@
     clip-path: polygon(50% 0, 100% 18%, 88% 72%, 50% 100%, 12% 72%, 0 18%); }
   #nodeTitle { color: var(--muted); font-size: 12px; text-align: right; }
 
-  #stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; isolation: isolate; }
+  #stage { position: relative; flex: 1 1 auto; min-height: 0; aspect-ratio: 16 / 9; overflow: hidden; background: #000; isolation: isolate; }
   #video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
   #stage:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; }
   #recapOverlay { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #000; pointer-events: none; }
@@ -50,8 +53,10 @@
     background: rgba(5, 7, 12, .78); font-size: 22px; text-align: center; }
 
   .overlay { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; overflow: auto; padding: 24px;
+    justify-content: flex-start; align-items: center; overflow: auto; padding: 24px;
     background: rgba(5, 7, 12, .88); color: var(--text); }
+  #startOverlay > :first-child, #missingOverlay > :first-child { margin-top: auto; }
+  #startOverlay > :last-child, #missingOverlay > :last-child { margin-bottom: auto; }
   .eyebrow { color: var(--gold); font-size: 12px; font-weight: 650; letter-spacing: 3px; text-transform: uppercase; }
 
   #loginOverlay, #startOverlay { padding: 0; background: var(--bg); }
@@ -59,7 +64,7 @@
     background-image: linear-gradient(90deg, rgba(5, 7, 12, .96) 0%, rgba(5, 7, 12, .76) 43%, rgba(5, 7, 12, .36) 100%),
       url("../output/_refs/ep1_3-01_1.0.jpg"); background-size: cover; background-position: center; }
   #loginOverlay { display: grid; grid-template-columns: minmax(420px, 500px) 1fr; align-items: stretch; text-align: left; }
-  #loginForm { position: relative; z-index: 1; width: 100%; height: 100%; padding: clamp(30px, 4vw, 58px);
+  #loginForm { position: relative; z-index: 1; width: 100%; height: 100%; padding: clamp(30px, 4vw, 58px); overflow-y: auto;
     display: flex; flex-direction: column; justify-content: center; background: rgba(7, 10, 18, .9);
     border-right: 1px solid var(--line); backdrop-filter: blur(12px); }
   #loginForm h1 { margin: 12px 0 10px; font-size: 44px; line-height: 1.2; letter-spacing: 4px; }
@@ -130,9 +135,15 @@
   #loadingIndicator { position: absolute; left: 50%; top: 50%; z-index: 24; padding: 12px 18px;
     border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted);
     font-size: 13px; transform: translate(-50%, -50%); }
+  #bigPlayBtn { position: absolute; left: 50%; top: 50%; z-index: 23; min-width: 132px; transform: translate(-50%, -50%); }
   #missingOverlay { text-align: center; }
   #missingOverlay p { max-width: 560px; margin-bottom: 22px; color: var(--muted); font-size: 17px; line-height: 1.7; }
   .missingActions { display: flex; justify-content: center; gap: 12px; }
+  #completionStatus { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel2); color: var(--muted); font-size: 13px; line-height: 1.6; }
+  #completionStatus.good { color: var(--green); }
+  #completionStatus.bad { color: #FFD7D7; }
+  #retryUploadBtn { margin-left: 8px; padding: 4px 8px; }
 
   #endOverlay { display: block; padding: 28px; background: rgba(5, 7, 12, .96); text-align: left; }
   .endLayout { width: min(1060px, 100%); min-height: 100%; margin: auto; display: grid;
@@ -179,7 +190,7 @@
     #topbar { padding: 0 12px; }
     #appTitle { font-size: 14px; }
     #nodeTitle { font-size: 11px; }
-    #stage { height: calc(100dvh - 118px); min-height: 420px; aspect-ratio: auto; }
+    #stage { aspect-ratio: auto; }
     #loginOverlay { display: flex; justify-content: flex-end; align-items: center; padding: 16px; }
     #loginOverlay::before { background-image: linear-gradient(rgba(5, 7, 12, .68), rgba(5, 7, 12, .9)),
       url("../output/_refs/ep1_3-01_1.0.jpg"); }
@@ -194,6 +205,7 @@
     .privacyNote { margin-top: 12px; }
     .startCard { padding: 32px 26px; }
     #startOverlay h1 { font-size: 34px; letter-spacing: 3px; }
+    #startChangeUserBtn { display: block; margin: 12px auto 0; }
     #choiceOverlay { min-height: 0; max-height: 56%; padding: 12px 16px 16px; justify-content: flex-start;
       border-top: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
     #choiceOverlay::before { content: ""; flex: 0 0 4px; align-self: center; width: 42px; height: 4px;
@@ -218,14 +230,13 @@
   }
 
   @media (max-width: 1023px) and (orientation: landscape) {
-    #stage { height: calc(100dvh - 108px); min-height: 260px; }
     #controls { min-height: 54px; padding: 3px 8px; }
     .ctrlBtn { min-height: 48px; }
     #loginOverlay { padding: 10px; }
     #loginForm { width: min(460px, 62%); margin: auto 0 auto auto; padding: 16px 22px; }
     #loginForm h1 { font-size: 25px; }
     #loginForm .loginIntro { margin-bottom: 10px; }
-    .privacyNote { display: none; }
+    .privacyNote { font-size: 11px; }
     .startCard { max-width: 500px; padding: 20px 30px; }
     .startCard::before { margin-bottom: 10px; }
     #startOverlay h1 { margin: 8px 0; font-size: 30px; }
@@ -267,9 +278,10 @@
     <span id="appTitle">互动短剧</span>
     <span id="nodeTitle"></span>
   </div>
+  <div id="storageStatus" class="storageStatus hidden" role="status"></div>
 
   <div id="stage">
-    <video id="video" playsinline></video>
+    <video id="video" playsinline webkit-playsinline preload="auto"></video>
     <div id="recapOverlay" class="hidden">
       <div id="recapTitle">第三集《代价》</div>
       <img id="recapImage" class="hidden" alt="本局选择回顾">
@@ -278,13 +290,14 @@
 
     <div id="scoreHud" class="hud good hidden">合规分<b id="scoreNum">60</b></div>
     <div id="scoreFlash" class="scoreFlash"></div>
-    <div id="loadingIndicator" class="hidden">视频加载中…</div>
+    <div id="loadingIndicator" class="hidden" role="status">视频加载中…</div>
+    <button id="bigPlayBtn" class="bigBtn hidden">▶ 点击播放</button>
     <pre id="debugPanel" class="hidden"></pre>
 
-    <div id="loginOverlay" class="overlay">
+    <div id="loginOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
       <form id="loginForm" novalidate>
         <div class="eyebrow">警示教育互动短剧</div>
-        <h1>冲刺的代价</h1>
+        <h1 id="loginTitle">冲刺的代价</h1>
         <p class="loginIntro">请先登记人员信息，再进入互动剧情</p>
         <div class="field">
           <label for="departmentInput">部门名称</label>
@@ -292,32 +305,33 @@
         </div>
         <div class="field">
           <label for="nameInput">姓名</label>
-          <input id="nameInput" name="name" type="text" maxlength="30" autocomplete="name" placeholder="请输入姓名" required>
+          <input id="nameInput" name="name" type="text" minlength="2" maxlength="30" autocomplete="name" placeholder="请输入姓名" required>
         </div>
         <div id="loginError" role="alert"></div>
         <button type="submit" class="bigBtn">登记并进入</button>
-        <p class="privacyNote">部门及姓名仅用于学习记录与统计。本页面不验证人员身份，请勿填写其他个人信息。</p>
+        <p class="privacyNote">实名完成状态与匿名选择、结局分别保存至本应用云服务；云端异常时暂存本机，并在本浏览器网络恢复或下次打开时尝试补传。本页面不验证人员身份。公用设备看完请点“切换人员”，再清除本机记录。</p>
       </form>
     </div>
 
-    <div id="startOverlay" class="overlay hidden">
+    <div id="startOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="startTitle">
       <div class="startCard">
         <div class="eyebrow">警示教育互动短剧</div>
-        <h1>冲刺的代价</h1>
+        <h1 id="startTitle">冲刺的代价</h1>
         <p id="participantGreeting"></p>
-        <p class="startIntro">你的每个选择，都会改变她的结局<br>建议佩戴耳机观看</p>
+        <p class="startIntro">你的每个选择，都会改变她的结局<br>建议横屏并佩戴耳机观看<br>全程约 150–180 MB，建议在 Wi-Fi 下观看</p>
         <button id="startBtn" class="bigBtn">开始观看</button>
+        <button id="startChangeUserBtn" class="ctrlBtn">切换人员</button>
       </div>
     </div>
 
-    <div id="choiceOverlay" class="overlay hidden">
+    <div id="choiceOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choicePrompt">
       <div class="orientationHint">旋转手机获得更佳体验</div>
       <div id="choiceTitle"></div>
       <div id="choicePrompt"></div>
       <div id="choiceOptions"></div>
     </div>
 
-    <div id="missingOverlay" class="overlay hidden">
+    <div id="missingOverlay" class="overlay hidden" role="alert">
       <p id="missingText"></p>
       <div class="missingActions">
         <button id="retryBtn" class="bigBtn hidden">重试</button>
@@ -325,17 +339,21 @@
       </div>
     </div>
 
-    <div id="endOverlay" class="overlay hidden">
+    <div id="endOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
       <div class="endLayout">
         <section class="endResult">
           <div class="eyebrow">本局结果</div>
-          <h2 id="endTitle"></h2>
+          <h2 id="endTitle" tabindex="-1"></h2>
           <div id="endParticipant"></div>
           <div id="endScore"></div>
           <div id="endLaw"></div>
+          <div id="completionStatus" role="status">
+            <span id="completionText">正在确认完成记录…</span><button id="retryUploadBtn" class="ctrlBtn hidden">重试上报</button>
+          </div>
           <div class="endActions">
             <button id="endRestartBtn" class="bigBtn">重新体验</button>
             <button id="changeUserBtn" class="ctrlBtn">切换人员</button>
+            <button id="exportEventsBtn" class="ctrlBtn hidden">导出本机记录</button>
           </div>
         </section>
         <section class="endRecap">
@@ -357,12 +375,16 @@
     <button id="muteBtn" class="ctrlBtn">声音开</button>
     <button id="fullscreenBtn" class="ctrlBtn">全屏</button>
     <button id="restartBtn" class="ctrlBtn">重新开始</button>
+    <button id="clearEventsBtn" class="ctrlBtn">清除本机记录</button>
   </div>
 </div>
 
-<script src="config.js?v=20261105-release7"></script>
-<script src="participant.js?v=20261105-release7"></script>
-<script src="engine.js?v=20261105-release7"></script>
-<script src="player.js?v=20261105-release7"></script>
+<script src="config.js?v=20261108-qa1"></script>
+<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261108-qa1"></script>
+<script src="cloud-client.js?v=20261108-qa1"></script>
+<script src="event-store.js?v=20261108-qa1"></script>
+<script src="participant.js?v=20261108-qa1"></script>
+<script src="engine.js?v=20261108-qa1"></script>
+<script src="player.js?v=20261108-qa1"></script>
 </body>
 </html>
