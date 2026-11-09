@@ -15,7 +15,7 @@ OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
 ZIP = RELEASE_ROOT / "冲刺的代价-Workbuddy公网发布包.zip"
-VERSION = "20261108-qa1"
+VERSION = "20261108-qa3"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -53,44 +53,36 @@ DEPLOYMENT = """# 《冲刺的代价》Workbuddy 部署与数据接口说明
 
 ## 人员信息与数据统计
 
-页面通过官方 WorkBuddy Cloud SDK 写入本应用云数据库，不包含数据库账号或管理密钥。`web/config.js` 仅保存云服务工具返回的 publicConfig。实名事件写入 `training_identity_events`，匿名选择、结局和播放错误写入 `training_anonymous_events`；两张表对浏览器仅开放新增，不开放查询、修改或删除。
+页面通过官方 WorkBuddy Cloud SDK 写入本应用云数据库，不包含数据库账号或管理密钥。`web/config.js` 仅保存云服务工具返回的 publicConfig。实名登记事件写入 `training_identity_events`，匿名播放错误写入 `training_anonymous_events`；两张表对浏览器仅开放新增，不开放查询、修改或删除。本版本不用于员工考核，不验证人员身份。
 
-所有事件先保存到本机 `localStorage`，上传成功后才逐条删除。网络恢复或下次打开时会尝试补传，结局页显示完成记录是否已上报；全局“清除本机记录”会同时清除人员信息和播放进度。人员会话使用 `sessionStorage`，不含姓名的播放进度使用 `localStorage`。“切换人员”不会删除待上传事件，也不会删除已入库的云端事件。
+个人选择和结局不上传。所有允许上报的事件先保存到本机 `localStorage`，发送成功后才逐条删除；旧队列会在补传前清除选择、结局和实名剧情路径。网络恢复或下次打开时按指数退避重试，结局页显示完成登记状态和核对编号。人员会话使用 `sessionStorage`；播放进度及人员匹配信息仅保存在本机 `localStorage`。结局页的导出和清除仅处理当前人员的完成登记，不影响其他人员待发送事件，也不会删除已入库的云端事件。
 
 ### 上报事件
 
 - `participant_registered`：人员登记成功，含部门和姓名。
 - `session_started`：开始观看或重新开始，含部门和姓名。
-- `choice_made`：作出一次互动选择，使用独立匿名会话，不含姓名。
-- `ending_reached`：到达结局页，使用独立匿名会话，不含姓名。
-- `video_error`：视频加载失败，使用独立匿名会话，只含节点和错误码。
-- `session_completed`：学习完成，含部门、姓名、累计播放秒数和节点序列，不含选择或结局。
+- `video_error`：视频加载失败，使用独立匿名会话，只含节点和错误码，时间仅保留日期。
+- `session_completed`：片尾开始时登记完成，含部门和姓名，`data` 仅为 `{ "completed": true }`。
 
-选择和结局只用于匿名汇总，不与实名事件共用会话 ID，匿名事件时间仅保留日期。启用云端上报前，必须由负责人明确保存期限、数据负责人和访问权限，并同步更新页面告知。
+部门和姓名仅用于学习完成登记，不作为考核或个人评价依据。启用云端上报前，必须由负责人明确保存期限、数据负责人和访问权限，并同步更新页面告知。正式开放前还需清理历史实名路径、个人选择、结局及测试数据。
 
-云端请求超时为 15 秒，失败不阻断观看。两张云端表都必须有 `event_id` 字段，并对 `event_id` 建唯一索引去重；不要再用 `session_id + event + occurred_at` 作为匿名事件唯一键。正式开放前需用真实页面确认多次选择、完成记录和匿名结局均已入库。
+云端请求超时为 15 秒，失败不阻断观看。两张云端表都必须有 `event_id` 字段，并对 `event_id` 建唯一索引去重。正式开放前需用真实页面确认完成登记和匿名错误已入库，且个人选择、结局和剧情节点没有入库。
 
 ### JSON 示例
 
 ```json
 {
   "schema_version": 1,
-  "release_version": "20261108-qa1",
-  "event": "choice_made",
+  "release_version": "20261108-qa3",
+  "event": "session_completed",
   "event_id": "浏览器生成的事件唯一ID",
-  "occurred_at": "2026-11-08",
-  "session_id": "浏览器生成的随机匿名会话ID",
+  "occurred_at": "2026-11-08T12:00:00.000Z",
+  "session_id": "浏览器生成的随机会话ID",
   "story_title": "冲刺的代价·网格经理版（互动版）",
-  "data": {
-    "choice_no": "①",
-    "label": "婉拒",
-    "score_delta": 5,
-    "score": 65
-  }
+  "data": { "completed": true },
+  "participant": { "department": "党建工作部", "name": "张三" }
 }
 ```
-
-`ending_reached` 的 `data` 包含 `ending`、`score` 和 `choices`，不包含 `participant`；`session_completed` 的 `data` 包含 `completed`、`watched_seconds` 和 `nodes`。
 
 ## 验收与更新
 

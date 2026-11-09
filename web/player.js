@@ -8,8 +8,8 @@
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
   const PROGRESS_KEY = "chongci.playback.progress";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261108-qa1" };
-  const ANONYMOUS_EVENTS = new Set(["choice_made", "ending_reached", "video_error"]);
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261108-qa3" };
+  const ANONYMOUS_EVENTS = new Set(["video_error"]);
 
   let story = null;
   let state = null;
@@ -23,16 +23,19 @@
   let anonymousSessionId = null;
   let recapItems = [];
   let savedProgress = null;
-  let cloudQueue = Promise.resolve();
-  let watchedSeconds = 0;
-  let visitedNodes = [];
-  let lastVideoTime = 0;
   let lastProgressWrite = 0;
   let playbackWatchdog = null;
   let retryAction = retryVideo;
   let completionState = "idle";
+  let completionSent = false;
+  let completionEventId = null;
+  let flushInFlight = false;
+  let flushRequested = false;
+  let flushTimer = null;
+  let retryAttempt = 0;
 
   async function init() {
+    EventStore.sanitize(window.localStorage);
     $("startBtn").disabled = true;
     $("loginForm").addEventListener("submit", login);
     $("startBtn").addEventListener("click", startStory);
@@ -42,7 +45,7 @@
     $("startChangeUserBtn").addEventListener("click", changeUser);
     $("exportEventsBtn").addEventListener("click", exportLocalEvents);
     $("clearEventsBtn").addEventListener("click", clearLocalEvents);
-    $("retryUploadBtn").addEventListener("click", queueFlush);
+    $("retryUploadBtn").addEventListener("click", () => queueFlush(true));
     $("playPauseBtn").addEventListener("click", togglePlay);
     $("bigPlayBtn").addEventListener("click", () => $("video").play().catch(() => {}));
     $("fullscreenBtn").addEventListener("click", fullscreen);
@@ -56,19 +59,24 @@
     $("skipBtn").addEventListener("click", finishNode);
     $("missingSkip").addEventListener("click", finishNode);
     document.addEventListener("keydown", onKey);
-    window.addEventListener("online", queueFlush);
-    window.addEventListener("pagehide", () => saveProgress());
+    window.addEventListener("online", () => queueFlush(true));
+    window.addEventListener("pagehide", () => {
+      saveProgress();
+      queueFlush(true);
+    });
 
     const v = $("video");
     v.addEventListener("click", togglePlay);
     v.ontimeupdate = () => {
-      updateWatchedSeconds();
+      if (!v.paused && v.readyState >= 3) {
+        clearPlaybackWatchdog();
+        hide($("loadingIndicator"));
+      }
       if (Date.now() - lastProgressWrite > 5000) saveProgress();
       updateRecap();
       updateDebug();
     };
     v.onplay = () => {
-      lastVideoTime = v.currentTime || 0;
       hide($("bigPlayBtn"));
       updatePlayButton();
     };
@@ -77,7 +85,6 @@
       saveProgress();
     };
     v.onwaiting = handleStall;
-    v.onstalled = handleStall;
     v.onplaying = () => {
       hide($("loadingIndicator"));
       hide($("bigPlayBtn"));
@@ -95,7 +102,7 @@
     $("appTitle").textContent = story.title;
     reset();
     restoreSession();
-    if (TrainingCloud.enabled) queueFlush();
+    queueFlush();
   }
 
   function newSessionId() {
@@ -103,19 +110,23 @@
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
   }
 
+  function ownerOf(person) {
+    return `${person.department}|${person.name}`;
+  }
+
   function saveProgress(at) {
     if (!participant || !currentId || !$("endOverlay").classList.contains("hidden")) return;
     const v = $("video");
     const currentTime = Number.isFinite(at) ? at : (Number.isFinite(v.currentTime) ? v.currentTime : 0);
     savedProgress = {
+      owner: ownerOf(participant),
       state,
       score,
       path,
       currentId,
       currentTime: Math.max(0, currentTime),
       anonymousSessionId,
-      watchedSeconds,
-      visitedNodes
+      completionSent
     };
     try {
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(savedProgress));
@@ -133,13 +144,17 @@
       sessionId = saved.sessionId || newSessionId();
       const rawProgress = localStorage.getItem(PROGRESS_KEY) || sessionStorage.getItem(PROGRESS_KEY);
       const progress = JSON.parse(rawProgress || "null");
-      if (progress && story.nodes[progress.currentId]) {
+      if (progress && (!progress.owner || progress.owner === ownerOf(participant)) && story.nodes[progress.currentId]) {
+        progress.owner = ownerOf(participant);
         savedProgress = progress;
         anonymousSessionId = progress.anonymousSessionId || null;
+        completionSent = Boolean(progress.completionSent);
         localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+      } else if (progress) {
+        localStorage.removeItem(PROGRESS_KEY);
       }
       sessionStorage.removeItem(PROGRESS_KEY);
-      $("startBtn").textContent = savedProgress ? "继续观看" : "开始观看";
+      $("startBtn").textContent = savedProgress ? "继续观看（从本段开头）" : "开始观看";
       showStart();
     } catch (_) {
       showLogin();
@@ -153,14 +168,20 @@
         department: $("departmentInput").value,
         name: $("nameInput").value
       });
-      localStorage.removeItem(PROGRESS_KEY);
+      const kept = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null");
       sessionStorage.removeItem(PROGRESS_KEY);
-      savedProgress = null;
+      if (kept && kept.owner === ownerOf(participant) && story && story.nodes[kept.currentId]) {
+        savedProgress = kept;
+      } else {
+        localStorage.removeItem(PROGRESS_KEY);
+        savedProgress = null;
+      }
       sessionId = newSessionId();
-      anonymousSessionId = newSessionId();
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId }));
+      anonymousSessionId = savedProgress && savedProgress.anonymousSessionId || newSessionId();
+      completionSent = Boolean(savedProgress && savedProgress.completionSent);
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: false }));
       $("loginError").textContent = "";
-      $("startBtn").textContent = "开始观看";
+      $("startBtn").textContent = savedProgress ? "继续观看（从本段开头）" : "开始观看";
       track("participant_registered");
       showStart();
     } catch (e) {
@@ -212,6 +233,8 @@
     sessionId = null;
     anonymousSessionId = null;
     completionState = "idle";
+    completionSent = false;
+    completionEventId = null;
     if (story) reset();
     $("loginForm").reset();
     $("loginError").textContent = "";
@@ -223,6 +246,7 @@
     if (!story) return;
     hide($("startOverlay"));
     $("restartBtn").disabled = false;
+    const savedSession = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}");
     if (savedProgress) {
       const resume = savedProgress;
       savedProgress = null;
@@ -230,18 +254,23 @@
       score = resume.score;
       path = resume.path || [];
       anonymousSessionId = resume.anonymousSessionId || anonymousSessionId || newSessionId();
-      watchedSeconds = Number(resume.watchedSeconds) || 0;
-      visitedNodes = Array.isArray(resume.visitedNodes) ? resume.visitedNodes : [];
+      completionSent = Boolean(resume.completionSent);
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true }));
       go(resume.currentId, 0, Number(resume.currentTime) || 0);
       return;
     }
     reset();
+    if (savedSession.started) {
+      sessionId = newSessionId();
+      anonymousSessionId = newSessionId();
+    }
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true }));
     track("session_started");
     go((DEBUG && params.get("node")) || story.start);
   }
 
   function track(event, data) {
-    if (!participant) return;
+    if (!participant) return null;
     const anonymous = ANONYMOUS_EVENTS.has(event);
     if (anonymous && !anonymousSessionId) anonymousSessionId = newSessionId();
     const now = new Date().toISOString();
@@ -253,41 +282,68 @@
       occurred_at: anonymous ? now.slice(0, 10) : now,
       session_id: anonymous ? anonymousSessionId : sessionId,
       story_title: story ? story.title : "冲刺的代价·网格经理版（互动版）",
-      data: data || {}
+      data: event === "session_completed" ? { completed: true } : data || {}
     };
     if (!anonymous) payload.participant = participant;
     const stored = saveLocalEvent(payload);
-    if (event === "session_completed") completionState = stored ? "pending" : "saving";
+    if (event === "session_completed") {
+      completionState = stored ? "pending" : "saving";
+      completionEventId = payload.event_id;
+    }
     updateCompletionStatus();
     updateExportAction();
     if (TrainingCloud.enabled) {
-      cloudQueue = cloudQueue.then(() => stored ? flushLocalEvents() : saveEvent(payload));
+      if (stored) queueFlush();
+      else cloudAppendDirect(payload);
     } else {
       const counts = EventStore.counts(window.localStorage);
       showStorageStatus(`云端连接未建立，${counts.identity + counts.anonymous} 条事件已暂存本机。`);
     }
+    return payload.event_id;
   }
 
-  async function saveEvent(payload) {
+  async function cloudAppendDirect(payload) {
     try {
       await TrainingCloud.append(payload);
       if (payload.event === "session_completed") completionState = "uploaded";
       updateCompletionStatus();
     } catch (error) {
       if (payload.event === "session_completed") completionState = "pending";
-      const reason = error && error.code === "42501" ? "云端权限校验未通过"
-        : error && error.code === "42P01" ? "云端数据表未配置" : "云端暂时不可用";
+      const code = error && error.code ? String(error.code).replace(/^DATABASE_/, "") : "";
+      const reason = code === "42501" ? "云端权限校验未通过"
+        : code === "42P01" ? "云端数据表未配置" : "云端暂时不可用";
       showStorageStatus(`${reason}，完成记录仍保留在本机，请联网后重试。`);
       updateCompletionStatus();
     }
   }
 
-  function queueFlush() {
+  function queueFlush(immediate) {
+    flushRequested = true;
     if (!TrainingCloud.enabled) {
       updateCompletionStatus();
       return;
     }
-    cloudQueue = cloudQueue.then(flushLocalEvents);
+    if (flushInFlight) return;
+    if (flushTimer) {
+      if (!immediate) return;
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    const delay = immediate || retryAttempt === 0 ? 0 : Math.min(60000, 1000 * 2 ** (retryAttempt - 1));
+    flushTimer = setTimeout(runFlush, delay);
+  }
+
+  async function runFlush() {
+    if (flushInFlight) return;
+    flushTimer = null;
+    flushInFlight = true;
+    flushRequested = false;
+    const result = await flushLocalEvents();
+    flushInFlight = false;
+    if (result && !result.ok) retryAttempt++;
+    else retryAttempt = 0;
+    if (flushRequested) queueFlush(true);
+    else if (result && !result.ok) queueFlush();
   }
 
   async function flushLocalEvents() {
@@ -297,17 +353,20 @@
       if (!total) {
         updateCompletionStatus();
         updateExportAction();
-        return;
+        return { ok: true, remaining: 0 };
       }
-      showStorageStatus(`正在上传本机保存的 ${total} 条学习事件…`);
       const result = await EventStore.flush(window.localStorage, payload => TrainingCloud.append(payload));
-      if (result.ok) showStorageStatus(`本机保存的 ${result.flushed} 条学习事件已上传云端。`);
-      else showStorageStatus(`已上传 ${result.flushed} 条，其余 ${result.remaining} 条仍保留本机，可联网后重试。`);
+      if (result.ok) hide($("storageStatus"));
+      else showStorageStatus(`部分事件尚未发送，已保留本机；网络恢复后将自动重试。`);
+      updateCompletionStatus();
+      updateExportAction();
+      return result;
     } catch (_) {
-      showStorageStatus("本机学习事件上传失败，记录仍保留本机，可联网后重试。");
+      showStorageStatus("本机学习事件读取或发送失败，请检查本机存储和网络后重试。");
+      updateCompletionStatus();
+      updateExportAction();
+      return { ok: false, remaining: null };
     }
-    updateCompletionStatus();
-    updateExportAction();
   }
 
   function saveLocalEvent(payload) {
@@ -316,23 +375,25 @@
       if (!result.ok) throw new Error(result.error);
       return true;
     } catch (_) {
-      showStorageStatus("本机学习记录保存失败：浏览器可能已禁用存储或存储空间不足。");
+      showStorageStatus("本机学习记录保存失败：浏览器可能已禁用存储、存储空间不足或记录格式异常。");
       return false;
     }
   }
 
-  function currentPendingEvents() {
-    const data = EventStore.exportAll(window.localStorage);
-    data.identity_events = data.identity_events.filter(event => event.session_id === sessionId);
-    data.anonymous_events = data.anonymous_events.filter(event => event.session_id === anonymousSessionId);
-    return data;
+  function isCurrentParticipantEvent(event) {
+    return participant && event.participant
+      && event.participant.department === participant.department
+      && event.participant.name === participant.name;
+  }
+
+  function currentCompletionEvents() {
+    return EventStore.read(window.localStorage, "identity")
+      .filter(event => event.event === "session_completed" && isCurrentParticipantEvent(event));
   }
 
   function updateExportAction() {
     try {
-      const data = currentPendingEvents();
-      const total = data.identity_events.length + data.anonymous_events.length;
-      if (total) show($("exportEventsBtn"));
+      if (currentCompletionEvents().length) show($("exportEventsBtn"));
       else hide($("exportEventsBtn"));
     } catch (_) {
       hide($("exportEventsBtn"));
@@ -341,43 +402,45 @@
 
   function exportLocalEvents() {
     try {
-      const data = currentPendingEvents();
+      const events = currentCompletionEvents();
+      const data = {
+        schema_version: 1,
+        storage: "browser-local",
+        identity_events: events
+      };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `冲刺的代价-本机学习记录-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `冲刺的代价-完成登记-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showStorageStatus(`已导出当前人员待上传记录：实名事件 ${data.identity_events.length} 条，匿名事件 ${data.anonymous_events.length} 条。`);
+      showStorageStatus(`已导出当前人员待发送的 ${events.length} 条完成登记。`);
     } catch (_) {
       showStorageStatus("导出失败：无法读取本机学习记录。");
     }
   }
 
   function clearLocalEvents() {
-    const counts = EventStore.counts(window.localStorage);
-    const total = counts.identity + counts.anonymous;
-    const pending = total ? `本机还有 ${total} 条未上传事件，清除后无法补传。` : "";
-    if (!window.confirm(`${pending}确定清除本机全部学习事件、当前人员信息和播放进度吗？此操作不可撤销。`)) return;
+    if (!participant) return;
     try {
-      EventStore.clear(window.localStorage);
+      const identity = EventStore.read(window.localStorage, "identity");
+      const mine = identity.filter(isCurrentParticipantEvent);
+      if (!window.confirm(`当前人员有 ${mine.length} 条本机事件，未发送的记录清除后无法补传。确定清除其人员信息、学习事件和播放进度吗？`)) return;
+      const rest = identity.filter(event => !isCurrentParticipantEvent(event));
+      localStorage.setItem(EventStore.KEYS.identity, JSON.stringify(rest));
       resetParticipant();
-      showStorageStatus("本机学习事件、人员信息和播放进度已全部清除。");
+      showStorageStatus("当前人员的本机学习事件、人员信息和播放进度已清除，其他人员记录未改动。");
     } catch (_) {
       showStorageStatus("清除失败：无法访问本机存储。");
     }
   }
 
   function hasPendingCompletion() {
-    try {
-      return EventStore.read(window.localStorage, "identity")
-        .some(event => event.event === "session_completed" && event.session_id === sessionId);
-    } catch (_) {
-      return completionState === "pending";
-    }
+    return EventStore.read(window.localStorage, "identity")
+      .some(event => event.event === "session_completed" && event.session_id === sessionId);
   }
 
   function updateCompletionStatus() {
@@ -386,21 +449,34 @@
     const text = $("completionText");
     box.classList.remove("good", "bad");
     if (completionState === "saving") {
-      text.textContent = "完成记录正在上报…";
+      text.textContent = "完成登记正在发送…";
       hide($("retryUploadBtn"));
       return;
     }
-    if (hasPendingCompletion()) {
-      text.textContent = "完成记录尚未上报，已保存本机。";
+    try {
+      if (hasPendingCompletion()) {
+        text.textContent = "完成登记尚未发送成功，已保存本机。请保持页面打开并重试。";
+        box.classList.add("bad");
+        show($("retryUploadBtn"));
+        return;
+      }
+      if (completionState === "pending" || completionState === "uploaded") {
+        text.textContent = `完成登记已发送。编号：${completionEventId || "待核对"}`;
+        box.classList.add("good");
+        hide($("retryUploadBtn"));
+      }
+    } catch (_) {
+      text.textContent = "本机记录格式异常，无法确认完成登记状态。";
       box.classList.add("bad");
       show($("retryUploadBtn"));
-      return;
     }
-    if (completionState === "pending" || completionState === "uploaded") {
-      text.textContent = "完成记录已上报。";
-      box.classList.add("good");
-      hide($("retryUploadBtn"));
-    }
+  }
+
+  function sendCompletion() {
+    if (completionSent) return;
+    completionSent = true;
+    track("session_completed", { completed: true });
+    saveProgress();
   }
 
   function showStorageStatus(message) {
@@ -415,9 +491,9 @@
     path = [];
     currentId = null;
     lastPlaySecs = null;
-    watchedSeconds = 0;
-    visitedNodes = [];
     completionState = "idle";
+    completionSent = false;
+    completionEventId = null;
     updateDebug();
   }
 
@@ -432,7 +508,7 @@
     reset();
     sessionId = newSessionId();
     anonymousSessionId = newSessionId();
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true }));
     track("session_started");
     go(story.start);
   }
@@ -477,21 +553,16 @@
     const id = currentId;
     playbackWatchdog = setTimeout(() => {
       const node = story.nodes[id];
-      if (currentId === id && node && !node.type) showMissing(id, node, "timeout");
+      const v = $("video");
+      if (currentId === id && node && !node.type && !v.paused && v.readyState < 3) {
+        showMissing(id, node, "timeout");
+      }
     }, 20000);
   }
 
   function clearPlaybackWatchdog() {
     if (playbackWatchdog) clearTimeout(playbackWatchdog);
     playbackWatchdog = null;
-  }
-
-  function updateWatchedSeconds() {
-    const v = $("video");
-    const now = v.currentTime || 0;
-    const delta = now - lastVideoTime;
-    if (!v.paused && !v.seeking && delta > 0 && delta < 2) watchedSeconds += delta;
-    lastVideoTime = now;
   }
 
   function playVideo(id, node, resumeTime) {
@@ -502,8 +573,8 @@
     hide($("bigPlayBtn"));
     retryAction = retryVideo;
     $("retryBtn").textContent = "重试";
-    if (visitedNodes[visitedNodes.length - 1] !== id) visitedNodes.push(id);
     saveProgress(Number(resumeTime) || 0);
+    if (id === "e3_end") sendCompletion();
     if (DEBUG) show($("skipBtn"));
     else hide($("skipBtn"));
     const v = $("video");
@@ -514,13 +585,11 @@
       finishNode();
     };
     v.src = `${Engine.videoFor(id, node, state)}?v=${CFG.releaseVersion}`;
-    lastVideoTime = 0;
     const target = Number(resumeTime) || 0;
     if (target > 0) {
       v.addEventListener("loadedmetadata", () => {
         const upperBound = Number.isFinite(v.duration) ? Math.max(0, v.duration - 0.1) : target;
         v.currentTime = Math.min(target, upperBound);
-        lastVideoTime = v.currentTime;
       }, { once: true });
     }
     if (id === "e3_00") startRecap();
@@ -563,7 +632,8 @@
 
   function startRecap() {
     const ids = { "①": "c1", "②": "c2", "③": "c3", "④": "c4", "⑤": "c5", "⑥": "c6" };
-    recapItems = path.slice(-4).filter(p => ids[p.no]).map(p => ({ image: ids[p.no], label: p.label }));
+    const recapPath = path.length > 4 ? [path[0], ...path.slice(-3)] : path;
+    recapItems = recapPath.filter(p => ids[p.no]).map(p => ({ image: ids[p.no], label: p.label }));
     $("recapImage").removeAttribute("src");
     delete $("recapImage").dataset.index;
     show($("recapTitle"));
@@ -627,7 +697,6 @@
     hide($("missingOverlay"));
     $("choiceTitle").textContent = `第${EP_CN[node.ep] || node.ep}集 · 选择${node.no}`;
     $("choicePrompt").textContent = node.prompt;
-    if (visitedNodes[visitedNodes.length - 1] !== id) visitedNodes.push(id);
     const box = $("choiceOptions");
     box.innerHTML = "";
     node.options.forEach((opt, i) => {
@@ -656,7 +725,6 @@
     score = res.score;
     state = res.state;
     path.push({ no: node.no, prompt: node.prompt, label: opt.label, delta, crossed: (opt.score || 0) < 0 });
-    track("choice_made", { choice_no: node.no, label: opt.label, score_delta: delta, score });
     hide($("choiceOverlay"));
     updateDebug();
     go(res.next);
@@ -680,6 +748,7 @@
   }
 
   function showEnding() {
+    sendCompletion();
     clearPlaybackWatchdog();
     localStorage.removeItem(PROGRESS_KEY);
     sessionStorage.removeItem(PROGRESS_KEY);
@@ -705,21 +774,16 @@
     const info = story.ending_info && story.ending_info[ec];
     const result = info && info.result_by_line && info.result_by_line[state.line]
       || info && info.result || "";
-    $("endLaw").textContent = info ? `处理结果：${result}\n相关依据：\n${info.law}` : "";
+    const law = info && info.law_by_line && info.law_by_line[state.line] || info && info.law || "";
+    $("endLaw").textContent = info ? `处理结果：${result}\n相关依据：\n${law}` : "";
     const all = $("allEndingsList");
     all.innerHTML = "";
     for (const [ending, title] of Object.entries(story.endings)) {
       const item = story.ending_info[ending];
       const li = document.createElement("li");
-      li.textContent = `结局${ending} ${title}：${item.result}`;
+      li.textContent = `结局${ending} ${title}：${item.summary || item.result}`;
       all.appendChild(li);
     }
-    track("session_completed", {
-      completed: true,
-      watched_seconds: Math.round(watchedSeconds),
-      nodes: visitedNodes.slice()
-    });
-    track("ending_reached", { ending: ec, score, choices: path });
     updateExportAction();
     show($("endOverlay"));
     $("endTitle").focus();
@@ -729,6 +793,7 @@
     clearPlaybackWatchdog();
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
+    hide($("loginOverlay"));
     $("missingText").textContent = msg;
     hide($("missingSkip"));
     hide($("retryBtn"));
@@ -749,10 +814,23 @@
   function show(el) { el.classList.remove("hidden"); }
   function hide(el) { el.classList.add("hidden"); }
 
-  init().catch(() => {
-    retryAction = () => location.reload();
-    showFatal("剧情加载失败，请检查网络后刷新页面；仍无法打开请联系管理员。");
-    $("retryBtn").textContent = "刷新页面";
+  init().catch(error => {
+    if (error && error.code === "STORAGE_CORRUPTED") {
+      retryAction = () => {
+        if (!window.confirm("本机学习记录格式异常。确定删除损坏的本机记录并重新打开吗？")) return;
+        EventStore.clear(window.localStorage);
+        localStorage.removeItem(PROGRESS_KEY);
+        sessionStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      };
+      showFatal("本机学习记录格式异常，无法继续。可清除损坏记录后重新登记。");
+      $("retryBtn").addEventListener("click", () => retryAction());
+      $("retryBtn").textContent = "清除损坏记录";
+    } else {
+      retryAction = () => location.reload();
+      showFatal("剧情加载失败，请检查网络后刷新页面；仍无法打开请联系管理员。");
+      $("retryBtn").textContent = "刷新页面";
+    }
     show($("retryBtn"));
   });
 })();

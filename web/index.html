@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://www.workbuddy.cn https://chongci-interactive.app.workbuddy.host; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#070A12">
 <title>冲刺的代价 · 互动短剧</title>
 <style>
@@ -114,24 +116,6 @@
   .orientationHint { display: none; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
   .orientationHint::before { content: ""; width: 15px; height: 10px; border: 1px solid var(--gold); border-radius: 2px; }
 
-  .hud { position: absolute; top: 14px; right: 16px; z-index: 20; min-height: 44px; display: flex; align-items: center;
-    padding: 7px 16px; border: 1px solid var(--line); border-radius: 999px; background: rgba(11, 16, 28, .84);
-    color: var(--muted); font-size: 13px; backdrop-filter: blur(10px); }
-  .hud b { margin-left: 7px; color: var(--text); font-size: 23px; }
-  .hud.good b { color: var(--green); }
-  .hud.warn b { color: #F0C46C; }
-  .hud.bad b { color: var(--red2); }
-  .hud.pulse { animation: pulse .6s; }
-  @keyframes pulse { 50% { transform: scale(1.1); } }
-
-  .scoreFlash { position: absolute; top: 34%; left: 0; right: 0; z-index: 25; text-align: center;
-    font-size: 44px; font-weight: 700; opacity: 0; pointer-events: none; text-shadow: 0 3px 16px #000; }
-  .scoreFlash.up { color: var(--green); }
-  .scoreFlash.down { color: var(--red2); }
-  .scoreFlash.play { animation: flash 1.3s ease-out; }
-  @keyframes flash { 0% { opacity: 0; transform: translateY(16px); } 20% { opacity: 1; transform: translateY(0); }
-    80% { opacity: 1; } 100% { opacity: 0; } }
-
   #loadingIndicator { position: absolute; left: 50%; top: 50%; z-index: 24; padding: 12px 18px;
     border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted);
     font-size: 13px; transform: translate(-50%, -50%); }
@@ -216,7 +200,6 @@
     .optionBtn { flex: 0 0 auto; width: 100%; min-height: 60px; padding: 11px 14px; font-size: 16px; }
     .optionBtn .key { flex-basis: 30px; width: 30px; height: 30px; }
     .orientationHint { display: flex; min-height: 24px; margin-bottom: 5px; }
-    .hud { top: 10px; right: 10px; }
     #endOverlay { padding: 16px; }
     .endLayout { display: flex; flex-direction: column; align-items: stretch; min-height: auto; }
     .endResult, .endRecap { padding: 22px; }
@@ -226,7 +209,6 @@
     .ctrlBtn { min-height: 48px; padding: 9px 12px; }
     #recapTitle { font-size: 32px; letter-spacing: 3px; }
     #recapLabel { font-size: 17px; }
-    .scoreFlash { font-size: 30px; }
   }
 
   @media (max-width: 1023px) and (orientation: landscape) {
@@ -267,6 +249,31 @@
     .ctrlBtn { padding: 8px 9px; font-size: 12px; }
   }
 
+  #endLaw { max-height: none; overflow: visible; color: var(--text); font-size: 14px; }
+  #allEndingsList { color: var(--muted); font-size: 14px; }
+  .aiBadge { position: absolute; left: 8px; top: 8px; z-index: 6; padding: 3px 7px; border-radius: 4px;
+    background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px; pointer-events: none; }
+
+  @media (max-width: 1023px) and (orientation: portrait) {
+    #choiceOverlay { max-height: 100%; }
+  }
+
+  @media (max-height: 430px) and (orientation: landscape) {
+    #choiceOverlay { padding: 8px 12px; }
+    #choiceTitle { margin-bottom: 2px; }
+    #choicePrompt { margin-bottom: 6px; font-size: 15px; }
+    #choiceOptions { gap: 6px; }
+    .optionBtn { min-height: 48px; padding: 6px 10px; }
+    .startCard { padding: 10px 24px; }
+    .startCard .eyebrow, .startCard::before { display: none; }
+    #startOverlay h1 { margin: 0 0 4px; font-size: 22px; }
+    #startOverlay p { font-size: 12px; line-height: 1.45; }
+    #startOverlay #participantGreeting { margin-bottom: 2px; font-size: 13px; }
+    .startIntro { margin-bottom: 6px; }
+    #startBtn { min-height: 44px; padding: 6px 28px; }
+    #startChangeUserBtn { display: inline-block; margin: 0 0 0 8px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
@@ -281,15 +288,14 @@
   <div id="storageStatus" class="storageStatus hidden" role="status"></div>
 
   <div id="stage">
-    <video id="video" playsinline webkit-playsinline preload="auto"></video>
+    <video id="video" playsinline webkit-playsinline x5-playsinline preload="auto"></video>
     <div id="recapOverlay" class="hidden">
       <div id="recapTitle">第三集《代价》</div>
       <img id="recapImage" class="hidden" alt="本局选择回顾">
       <div id="recapLabel" class="hidden"></div>
     </div>
 
-    <div id="scoreHud" class="hud good hidden">合规分<b id="scoreNum">60</b></div>
-    <div id="scoreFlash" class="scoreFlash"></div>
+    <div class="aiBadge">AI合成 · 人物情节虚构</div>
     <div id="loadingIndicator" class="hidden" role="status">视频加载中…</div>
     <button id="bigPlayBtn" class="bigBtn hidden">▶ 点击播放</button>
     <pre id="debugPanel" class="hidden"></pre>
@@ -309,7 +315,7 @@
         </div>
         <div id="loginError" role="alert"></div>
         <button type="submit" class="bigBtn">登记并进入</button>
-        <p class="privacyNote">实名完成状态与匿名选择、结局分别保存至本应用云服务；云端异常时暂存本机，并在本浏览器网络恢复或下次打开时尝试补传。本页面不验证人员身份。公用设备看完请点“切换人员”，再清除本机记录。</p>
+        <p class="privacyNote">部门和姓名仅用于学习完成登记，不作为考核或个人评价依据，本页面不验证人员身份。您的选择和结局不上传；播放错误仅作匿名统计。云端异常时记录暂存本机并自动重试，保存期限及负责人以组织方告知为准。公用设备看完请点“切换人员”。</p>
       </form>
     </div>
 
@@ -318,7 +324,7 @@
         <div class="eyebrow">警示教育互动短剧</div>
         <h1 id="startTitle">冲刺的代价</h1>
         <p id="participantGreeting"></p>
-        <p class="startIntro">你的每个选择，都会改变她的结局<br>建议横屏并佩戴耳机观看<br>全程约 150–180 MB，建议在 Wi-Fi 下观看</p>
+        <p class="startIntro">你的每个选择，都会改变她的结局<br>本片人物情节虚构，画面和声音由人工智能合成<br>建议横屏并佩戴耳机观看<br>全程约 150–180 MB，建议在 Wi-Fi 下观看</p>
         <button id="startBtn" class="bigBtn">开始观看</button>
         <button id="startChangeUserBtn" class="ctrlBtn">切换人员</button>
       </div>
@@ -348,18 +354,19 @@
           <div id="endScore"></div>
           <div id="endLaw"></div>
           <div id="completionStatus" role="status">
-            <span id="completionText">正在确认完成记录…</span><button id="retryUploadBtn" class="ctrlBtn hidden">重试上报</button>
+            <span id="completionText">正在确认完成登记…</span><button id="retryUploadBtn" class="ctrlBtn hidden">重试发送</button>
           </div>
           <div class="endActions">
             <button id="endRestartBtn" class="bigBtn">重新体验</button>
             <button id="changeUserBtn" class="ctrlBtn">切换人员</button>
-            <button id="exportEventsBtn" class="ctrlBtn hidden">导出本机记录</button>
+            <button id="exportEventsBtn" class="ctrlBtn hidden">导出完成登记</button>
+            <button id="clearEventsBtn" class="ctrlBtn">清除本人本机记录</button>
           </div>
         </section>
         <section class="endRecap">
           <h3>本局选择回顾</h3>
           <ul id="endPath"></ul>
-          <details class="allEndings">
+          <details class="allEndings" open>
             <summary>查看全部结局</summary>
             <ul id="allEndingsList"></ul>
           </details>
@@ -375,16 +382,15 @@
     <button id="muteBtn" class="ctrlBtn">声音开</button>
     <button id="fullscreenBtn" class="ctrlBtn">全屏</button>
     <button id="restartBtn" class="ctrlBtn">重新开始</button>
-    <button id="clearEventsBtn" class="ctrlBtn">清除本机记录</button>
   </div>
 </div>
 
-<script src="config.js?v=20261108-qa1"></script>
-<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261108-qa1"></script>
-<script src="cloud-client.js?v=20261108-qa1"></script>
-<script src="event-store.js?v=20261108-qa1"></script>
-<script src="participant.js?v=20261108-qa1"></script>
-<script src="engine.js?v=20261108-qa1"></script>
-<script src="player.js?v=20261108-qa1"></script>
+<script src="config.js?v=20261108-qa3"></script>
+<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261108-qa3"></script>
+<script src="cloud-client.js?v=20261108-qa3"></script>
+<script src="event-store.js?v=20261108-qa3"></script>
+<script src="participant.js?v=20261108-qa3"></script>
+<script src="engine.js?v=20261108-qa3"></script>
+<script src="player.js?v=20261108-qa3"></script>
 </body>
 </html>

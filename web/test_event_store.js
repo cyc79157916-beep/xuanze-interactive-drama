@@ -13,33 +13,45 @@ function memoryStorage() {
 
 const storage = memoryStorage();
 const named = { event: "participant_registered", participant: { department: "测试部", name: "测试人员" } };
-const anonymous = { event: "choice_made", data: { choice_no: "①" } };
+const videoError = { event: "video_error", data: { node_id: "e1" } };
 assert.strictEqual(EventStore.append(storage, named).bucket, "identity");
-assert.strictEqual(EventStore.append(storage, anonymous).bucket, "anonymous");
-assert.strictEqual(EventStore.append(storage, { event: "ending_reached" }).bucket, "anonymous");
+assert.strictEqual(EventStore.append(storage, { event: "choice_made" }).ok, false);
+assert.strictEqual(EventStore.append(storage, { event: "ending_reached" }).ok, false);
 assert.strictEqual(EventStore.append(storage, { event: "session_started" }).bucket, "identity");
 assert.strictEqual(EventStore.append(storage, { event: "session_completed" }).bucket, "identity");
-assert.strictEqual(EventStore.append(storage, { event: "video_error" }).bucket, "anonymous");
-assert.strictEqual(EventStore.read(storage, "anonymous").pop().event, "video_error");
-EventStore.remove(storage, { event: "video_error" });
+assert.strictEqual(EventStore.append(storage, videoError).bucket, "anonymous");
 const exported = EventStore.exportAll(storage);
 assert.strictEqual(exported.identity_events.length, 3);
-assert.strictEqual(exported.anonymous_events.length, 2);
+assert.strictEqual(exported.anonymous_events.length, 1);
 assert.strictEqual(exported.anonymous_events.some(event => event.participant), false);
-assert.deepStrictEqual(EventStore.counts(storage), { identity: 3, anonymous: 2 });
+assert.deepStrictEqual(EventStore.counts(storage), { identity: 3, anonymous: 1 });
 EventStore.clear(storage);
 assert.deepStrictEqual(EventStore.counts(storage), { identity: 0, anonymous: 0 });
 
 const broken = memoryStorage();
 broken.setItem(EventStore.KEYS.identity, "not-json");
-assert.deepStrictEqual(EventStore.read(broken, "identity"), []);
+assert.throws(() => EventStore.read(broken, "identity"), error => error.code === "STORAGE_CORRUPTED");
 const denied = { getItem: () => null, setItem: () => { throw new Error("denied"); }, removeItem: () => {} };
 assert.strictEqual(EventStore.append(denied, named).ok, false);
+
+const legacy = memoryStorage();
+legacy.setItem(EventStore.KEYS.identity, JSON.stringify([
+  { event: "session_completed", data: { completed: true, nodes: ["e2_03Qc"], watched_seconds: 500 } },
+  { event: "choice_made", data: { label: "卖信息" } }
+]));
+legacy.setItem(EventStore.KEYS.anonymous, JSON.stringify([
+  { event: "ending_reached", data: { ending: "③" } },
+  videoError
+]));
+EventStore.sanitize(legacy);
+assert.deepStrictEqual(EventStore.read(legacy, "identity")[0].data, { completed: true });
+assert.strictEqual(EventStore.read(legacy, "identity").length, 1);
+assert.deepStrictEqual(EventStore.read(legacy, "anonymous"), [videoError]);
 
 (async () => {
   const flushing = memoryStorage();
   EventStore.append(flushing, named);
-  EventStore.append(flushing, anonymous);
+  EventStore.append(flushing, videoError);
   const done = await EventStore.flush(flushing, async () => ({ ok: true }));
   assert.strictEqual(done.ok, true);
   assert.strictEqual(done.flushed, 2);
@@ -71,5 +83,5 @@ assert.strictEqual(EventStore.append(denied, named).ok, false);
     EventStore.append(concurrent, second);
   });
   assert.deepStrictEqual(EventStore.read(concurrent, "identity"), [second]);
-  console.log("本机学习记录测试：26 项通过，0 失败");
+  console.log("本机学习记录测试：30 项通过，0 失败");
 })().catch(error => { console.error(error.message); process.exit(1); });

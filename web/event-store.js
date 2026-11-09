@@ -10,24 +10,34 @@
     anonymous: "chongci.events.anonymous.v1"
   };
   const MAX_PER_BUCKET = 2000;
-  const ANONYMOUS_EVENTS = new Set(["choice_made", "ending_reached", "video_error"]);
+  const ANONYMOUS_EVENTS = new Set(["video_error"]);
+  const FORBIDDEN_EVENTS = new Set(["choice_made", "ending_reached"]);
 
   function bucketFor(event) {
     return ANONYMOUS_EVENTS.has(event) ? "anonymous" : "identity";
   }
 
+  function corrupted() {
+    const error = new Error("本机学习记录格式异常");
+    error.code = "STORAGE_CORRUPTED";
+    return error;
+  }
+
   function read(storage, bucket) {
     try {
       const value = JSON.parse(storage.getItem(KEYS[bucket]) || "[]");
-      return Array.isArray(value) ? value : [];
-    } catch (_) {
-      return [];
+      if (!Array.isArray(value)) throw corrupted();
+      return value;
+    } catch (error) {
+      if (error && error.code === "STORAGE_CORRUPTED") throw error;
+      throw corrupted();
     }
   }
 
   function append(storage, payload) {
     const bucket = bucketFor(payload.event);
     try {
+      if (FORBIDDEN_EVENTS.has(payload.event)) throw new Error("该事件类型不允许保存或上传");
       const events = read(storage, bucket);
       if (payload.event_id && events.some(event => event.event_id === payload.event_id)) {
         return { ok: true, bucket, count: events.length, duplicate: true };
@@ -38,6 +48,18 @@
     } catch (error) {
       return { ok: false, bucket, error: error && error.message ? error.message : "本机存储不可用" };
     }
+  }
+
+  function sanitize(storage) {
+    const identity = read(storage, "identity")
+      .filter(event => !FORBIDDEN_EVENTS.has(event.event))
+      .map(event => event.event === "session_completed"
+        ? Object.assign({}, event, { data: { completed: true } })
+        : event);
+    const anonymous = read(storage, "anonymous").filter(event => event.event === "video_error");
+    storage.setItem(KEYS.identity, JSON.stringify(identity));
+    storage.setItem(KEYS.anonymous, JSON.stringify(anonymous));
+    return { identity: identity.length, anonymous: anonymous.length };
   }
 
   function remove(storage, payload) {
@@ -90,5 +112,5 @@
     };
   }
 
-  return { KEYS, MAX_PER_BUCKET, bucketFor, read, append, remove, flush, exportAll, clear, counts };
+  return { KEYS, MAX_PER_BUCKET, bucketFor, read, append, sanitize, remove, flush, exportAll, clear, counts };
 });

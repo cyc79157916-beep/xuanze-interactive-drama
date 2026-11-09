@@ -21,6 +21,9 @@ eq(Participant.normalize({ department: "  党建工作部  ", name: "  张  晓�
 throws({ department: "", name: "张三" }, "请填写部门名称", "部门必填");
 throws({ department: "党建工作部", name: "" }, "请填写姓名", "姓名必填");
 throws({ department: "党建工作部", name: "张" }, "姓名至少需要 2 个字符", "姓名至少两个字符");
+throws({ department: "=HYPERLINK()", name: "张三" }, "部门和姓名不能以 = + - @ 开头，也不能包含 < >", "拒绝公式注入");
+throws({ department: "党建工作部", name: "<img>" }, "部门和姓名不能以 = + - @ 开头，也不能包含 < >", "拒绝标签注入");
+throws({ department: "党建工作部", name: "@SUM" }, "部门和姓名不能以 = + - @ 开头，也不能包含 < >", "拒绝公式前缀");
 throws({ department: "部".repeat(51), name: "张三" }, "部门名称不能超过 50 个字符", "部门长度限制");
 throws({ department: "党建工作部", name: "张".repeat(31) }, "姓名不能超过 30 个字符", "姓名长度限制");
 eq(Participant.isRegistered(null), false, "未登记人员不得进入播放");

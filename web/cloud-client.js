@@ -35,7 +35,10 @@
     }
 
     async function append(payload) {
-      const anonymous = payload.event === "choice_made" || payload.event === "ending_reached" || payload.event === "video_error";
+      if (payload.event === "choice_made" || payload.event === "ending_reached") {
+        throw new Error("个人选择和结局不允许上传");
+      }
+      const anonymous = payload.event === "video_error";
       const row = {
         schema_version: payload.schema_version,
         release_version: payload.release_version,
@@ -44,7 +47,7 @@
         occurred_at: payload.occurred_at,
         session_id: payload.session_id,
         story_title: payload.story_title,
-        data: payload.data || {}
+        data: payload.event === "session_completed" ? { completed: true } : payload.data || {}
       };
       if (!anonymous) {
         if (!payload.participant) throw new Error("实名事件缺少人员信息");
@@ -54,7 +57,7 @@
       const table = anonymous ? "training_anonymous_events" : "training_identity_events";
       const { error } = await withTimeout(cloud.database.from(table).insert(row));
       if (error) {
-        if (error.code === "23505") return { ok: true, duplicate: true };
+        if (error.code === "23505" || error.code === "DATABASE_23505") return { ok: true, duplicate: true };
         throw error;
       }
       return { ok: true, duplicate: false };
