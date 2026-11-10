@@ -50,13 +50,23 @@
     }
   }
 
+  function withEventId(event) {
+    if (event.event_id) return event;
+    const eventId = ["legacy", event.session_id || "unknown", event.occurred_at || "unknown", event.event]
+      .join("-").slice(0, 100);
+    return Object.assign({}, event, { event_id: eventId });
+  }
+
   function sanitize(storage) {
     const identity = read(storage, "identity")
       .filter(event => !FORBIDDEN_EVENTS.has(event.event))
       .map(event => event.event === "session_completed"
         ? Object.assign({}, event, { data: { completed: true } })
-        : event);
-    const anonymous = read(storage, "anonymous").filter(event => event.event === "video_error");
+        : event)
+      .map(withEventId);
+    const anonymous = read(storage, "anonymous")
+      .filter(event => event.event === "video_error")
+      .map(withEventId);
     storage.setItem(KEYS.identity, JSON.stringify(identity));
     storage.setItem(KEYS.anonymous, JSON.stringify(anonymous));
     return { identity: identity.length, anonymous: anonymous.length };

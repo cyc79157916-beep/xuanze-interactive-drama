@@ -46,7 +46,22 @@ legacy.setItem(EventStore.KEYS.anonymous, JSON.stringify([
 EventStore.sanitize(legacy);
 assert.deepStrictEqual(EventStore.read(legacy, "identity")[0].data, { completed: true });
 assert.strictEqual(EventStore.read(legacy, "identity").length, 1);
-assert.deepStrictEqual(EventStore.read(legacy, "anonymous"), [videoError]);
+const sanitizedAnonymous = EventStore.read(legacy, "anonymous");
+assert.strictEqual(sanitizedAnonymous.length, 1);
+assert.strictEqual(sanitizedAnonymous[0].event, "video_error");
+assert.deepStrictEqual(sanitizedAnonymous[0].data, videoError.data);
+const legacyIds = [
+  EventStore.read(legacy, "identity")[0].event_id,
+  EventStore.read(legacy, "anonymous")[0].event_id
+];
+assert.ok(legacyIds[0]);
+assert.ok(legacyIds[1]);
+assert.ok(legacyIds.every(id => id.length <= 100));
+EventStore.sanitize(legacy);
+assert.deepStrictEqual([
+  EventStore.read(legacy, "identity")[0].event_id,
+  EventStore.read(legacy, "anonymous")[0].event_id
+], legacyIds);
 
 (async () => {
   const flushing = memoryStorage();
@@ -83,5 +98,5 @@ assert.deepStrictEqual(EventStore.read(legacy, "anonymous"), [videoError]);
     EventStore.append(concurrent, second);
   });
   assert.deepStrictEqual(EventStore.read(concurrent, "identity"), [second]);
-  console.log("本机学习记录测试：30 项通过，0 失败");
+  console.log("本机学习记录测试：36 项通过，0 失败");
 })().catch(error => { console.error(error.message); process.exit(1); });

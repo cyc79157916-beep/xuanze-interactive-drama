@@ -8,7 +8,7 @@
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
   const PROGRESS_KEY = "chongci.playback.progress";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261108-qa3" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261110-qa4-fullscreen3" };
   const ANONYMOUS_EVENTS = new Set(["video_error"]);
 
   let story = null;
@@ -33,6 +33,8 @@
   let flushRequested = false;
   let flushTimer = null;
   let retryAttempt = 0;
+  let fullscreenUiTimer = null;
+  let fullscreenWakeClick = false;
 
   async function init() {
     EventStore.sanitize(window.localStorage);
@@ -59,6 +61,17 @@
     $("skipBtn").addEventListener("click", finishNode);
     $("missingSkip").addEventListener("click", finishNode);
     document.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    window.addEventListener("resize", handleFullscreenChange);
+    document.addEventListener("pointermove", showFullscreenUi);
+    document.addEventListener("pointerdown", () => {
+      fullscreenWakeClick = $("app").classList.contains("ui-idle");
+      showFullscreenUi();
+    });
+    document.addEventListener("touchstart", showFullscreenUi, { passive: true });
+    document.addEventListener("keydown", showFullscreenUi);
+    document.addEventListener("focusin", showFullscreenUi);
+    handleFullscreenChange();
     window.addEventListener("online", () => queueFlush(true));
     window.addEventListener("pagehide", () => {
       saveProgress();
@@ -66,7 +79,13 @@
     });
 
     const v = $("video");
-    v.addEventListener("click", togglePlay);
+    v.addEventListener("click", () => {
+      if (fullscreenWakeClick) {
+        fullscreenWakeClick = false;
+        return;
+      }
+      togglePlay();
+    });
     v.ontimeupdate = () => {
       if (!v.paused && v.readyState >= 3) {
         clearPlaybackWatchdog();
@@ -616,6 +635,41 @@
 
   function updatePlayButton() {
     $("playPauseBtn").textContent = $("video").paused ? "播放" : "暂停";
+  }
+
+  function isFullscreenView() {
+    const app = $("app");
+    const displayModeFullscreen = window.matchMedia
+      && window.matchMedia("(display-mode: fullscreen)").matches;
+    const browserFullscreen = window.innerWidth >= screen.width - 20
+      && window.innerHeight >= screen.height - 20;
+    return document.fullscreenElement === app || displayModeFullscreen || browserFullscreen;
+  }
+
+  function showFullscreenUi() {
+    const app = $("app");
+    app.classList.remove("ui-idle");
+    if (fullscreenUiTimer) clearTimeout(fullscreenUiTimer);
+    fullscreenUiTimer = null;
+    if (!isFullscreenView()) return;
+    fullscreenUiTimer = setTimeout(() => {
+      app.classList.add("ui-idle");
+    }, 2000);
+  }
+
+  function handleFullscreenChange() {
+    const app = $("app");
+    if (isFullscreenView()) {
+      const wasActive = app.classList.contains("fullscreen-active");
+      app.classList.add("fullscreen-active");
+      if (!wasActive) $("stage").focus({ preventScroll: true });
+      showFullscreenUi();
+      return;
+    }
+    if (fullscreenUiTimer) clearTimeout(fullscreenUiTimer);
+    fullscreenUiTimer = null;
+    fullscreenWakeClick = false;
+    app.classList.remove("ui-idle", "fullscreen-active");
   }
 
   function fullscreen() {

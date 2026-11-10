@@ -15,7 +15,7 @@ OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
 ZIP = RELEASE_ROOT / "冲刺的代价-Workbuddy公网发布包.zip"
-VERSION = "20261108-qa3"
+VERSION = "20261110-qa4-fullscreen3"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -73,7 +73,7 @@ DEPLOYMENT = """# 《冲刺的代价》Workbuddy 部署与数据接口说明
 ```json
 {
   "schema_version": 1,
-  "release_version": "20261108-qa3",
+  "release_version": "20261110-qa4-fullscreen3",
   "event": "session_completed",
   "event_id": "浏览器生成的事件唯一ID",
   "occurred_at": "2026-11-08T12:00:00.000Z",

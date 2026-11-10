@@ -33,7 +33,20 @@
   button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--red2); outline-offset: 3px; }
   button:disabled { opacity: .45; cursor: not-allowed; }
   #app { max-width: 1280px; height: 100dvh; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; background: var(--bg1); }
-  #app:fullscreen { width: 100vw; max-width: none; height: 100dvh; }
+  #app:is(:fullscreen, .fullscreen-active) { width: 100vw; max-width: none; height: 100dvh; }
+  #app:is(:fullscreen, .fullscreen-active) #stage { height: 100%; aspect-ratio: auto; }
+  #app:is(:fullscreen, .fullscreen-active) #topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 60; }
+  #app:is(:fullscreen, .fullscreen-active) #controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 60; }
+  #app:is(:fullscreen, .fullscreen-active) .storageStatus { position: absolute; top: 54px; left: 0; right: 0; z-index: 61; }
+  #app:is(:fullscreen, .fullscreen-active) #topbar,
+  #app:is(:fullscreen, .fullscreen-active) #controls,
+  #app:is(:fullscreen, .fullscreen-active) .storageStatus {
+    opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s; }
+  #app:is(:fullscreen, .fullscreen-active).ui-idle { cursor: none; }
+  #app:is(:fullscreen, .fullscreen-active).ui-idle #topbar,
+  #app:is(:fullscreen, .fullscreen-active).ui-idle #controls,
+  #app:is(:fullscreen, .fullscreen-active).ui-idle .storageStatus {
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility 0s .2s; }
   .hidden { display: none !important; }
   .storageStatus { flex: 0 0 auto; padding: 10px 18px; border-bottom: 1px solid var(--line); background: #3B171B; color: #FFD7D7; font-size: 13px; line-height: 1.6; text-align: center; }
 
@@ -50,7 +63,7 @@
   #recapOverlay { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #000; pointer-events: none; }
   #recapTitle { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center;
     font-size: 64px; font-weight: 600; letter-spacing: 6px; text-shadow: 0 4px 24px #000; }
-  #recapImage { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #recapImage { display: block; width: 100%; height: 100%; object-fit: contain; }
   #recapLabel { position: absolute; left: 0; right: 0; bottom: 8%; padding: 12px 24px;
     background: rgba(5, 7, 12, .78); font-size: 22px; text-align: center; }
 
@@ -287,7 +300,7 @@
   </div>
   <div id="storageStatus" class="storageStatus hidden" role="status"></div>
 
-  <div id="stage">
+  <div id="stage" tabindex="-1">
     <video id="video" playsinline webkit-playsinline x5-playsinline preload="auto"></video>
     <div id="recapOverlay" class="hidden">
       <div id="recapTitle">第三集《代价》</div>
@@ -385,12 +398,12 @@
   </div>
 </div>
 
-<script src="config.js?v=20261108-qa3"></script>
-<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261108-qa3"></script>
-<script src="cloud-client.js?v=20261108-qa3"></script>
-<script src="event-store.js?v=20261108-qa3"></script>
-<script src="participant.js?v=20261108-qa3"></script>
-<script src="engine.js?v=20261108-qa3"></script>
-<script src="player.js?v=20261108-qa3"></script>
+<script src="config.js?v=20261110-qa4-fullscreen3"></script>
+<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261110-qa4-fullscreen3"></script>
+<script src="cloud-client.js?v=20261110-qa4-fullscreen3"></script>
+<script src="event-store.js?v=20261110-qa4-fullscreen3"></script>
+<script src="participant.js?v=20261110-qa4-fullscreen3"></script>
+<script src="engine.js?v=20261110-qa4-fullscreen3"></script>
+<script src="player.js?v=20261110-qa4-fullscreen3"></script>
 </body>
 </html>
