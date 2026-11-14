@@ -8,8 +8,12 @@
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
   const PROGRESS_KEY = "chongci.playback.progress";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261110-qa4-fullscreen3" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261114-release13" };
   const ANONYMOUS_EVENTS = new Set(["video_error"]);
+  const CHOICE_RECAP_TITLES = {
+    "①": "刘阿姨的茶叶", "②": "客户资料", "③": "陌生来电", "④": "面对劝酒",
+    "⑤": "酒后驾车", "⑥": "纪检询问", "⑦": "证据面前"
+  };
 
   let story = null;
   let state = null;
@@ -56,7 +60,7 @@
     $("muteBtn").addEventListener("click", () => {
       const v = $("video");
       v.muted = !v.muted;
-      $("muteBtn").textContent = v.muted ? "已静音" : "声音开";
+      $("muteBtn").textContent = v.muted ? "开启声音" : "静音";
     });
     $("skipBtn").addEventListener("click", finishNode);
     $("missingSkip").addEventListener("click", finishNode);
@@ -90,6 +94,13 @@
       if (!v.paused && v.readyState >= 3) {
         clearPlaybackWatchdog();
         hide($("loadingIndicator"));
+      }
+      const node = story && currentId && story.nodes[currentId];
+      if (node && !node.type && v.currentTime > 0 && Number.isFinite(v.duration)
+        && v.currentTime >= Math.max(0, v.duration - 0.15)) {
+        lastPlaySecs = (performance.now() - playT0) / 1000;
+        finishNode();
+        return;
       }
       if (Date.now() - lastProgressWrite > 5000) saveProgress();
       updateRecap();
@@ -152,7 +163,7 @@
       sessionStorage.removeItem(PROGRESS_KEY);
       lastProgressWrite = Date.now();
     } catch (_) {
-      showStorageStatus("播放进度暂时无法保存：浏览器可能已禁用本机存储。");
+      showStorageStatus("观看进度暂时无法保存，请检查浏览器存储设置。");
     }
   }
 
@@ -173,7 +184,7 @@
         localStorage.removeItem(PROGRESS_KEY);
       }
       sessionStorage.removeItem(PROGRESS_KEY);
-      $("startBtn").textContent = savedProgress ? "继续观看（从本段开头）" : "开始观看";
+      $("startBtn").textContent = savedProgress ? "继续观看" : "开始观看";
       showStart();
     } catch (_) {
       showLogin();
@@ -200,7 +211,7 @@
       completionSent = Boolean(savedProgress && savedProgress.completionSent);
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: false }));
       $("loginError").textContent = "";
-      $("startBtn").textContent = savedProgress ? "继续观看（从本段开头）" : "开始观看";
+      $("startBtn").textContent = savedProgress ? "继续观看" : "开始观看";
       track("participant_registered");
       showStart();
     } catch (e) {
@@ -239,7 +250,7 @@
   }
 
   function changeUser() {
-    if ((currentId || savedProgress) && !window.confirm("当前播放进度将丢失，确定切换人员吗？")) return;
+    if ((currentId || savedProgress) && !window.confirm("当前观看进度将被清除，确定切换人员吗？")) return;
     resetParticipant();
   }
 
@@ -300,7 +311,7 @@
       event_id: newSessionId(),
       occurred_at: anonymous ? now.slice(0, 10) : now,
       session_id: anonymous ? anonymousSessionId : sessionId,
-      story_title: story ? story.title : "冲刺的代价·网格经理版（互动版）",
+      story_title: story ? story.title : "选择 · 警示教育互动短剧",
       data: event === "session_completed" ? { completed: true } : data || {}
     };
     if (!anonymous) payload.participant = participant;
@@ -316,7 +327,7 @@
       else cloudAppendDirect(payload);
     } else {
       const counts = EventStore.counts(window.localStorage);
-      showStorageStatus(`云端连接未建立，${counts.identity + counts.anonymous} 条事件已暂存本机。`);
+      showStorageStatus(`暂时无法连接学习记录服务，${counts.identity + counts.anonymous} 条记录已暂存本机。`);
     }
     return payload.event_id;
   }
@@ -329,9 +340,9 @@
     } catch (error) {
       if (payload.event === "session_completed") completionState = "pending";
       const code = error && error.code ? String(error.code).replace(/^DATABASE_/, "") : "";
-      const reason = code === "42501" ? "云端权限校验未通过"
-        : code === "42P01" ? "云端数据表未配置" : "云端暂时不可用";
-      showStorageStatus(`${reason}，完成记录仍保留在本机，请联网后重试。`);
+      const reason = code === "42501" ? "学习记录服务权限校验未通过"
+        : code === "42P01" ? "学习记录服务尚未配置" : "学习记录服务暂时不可用";
+      showStorageStatus(`${reason}，学习完成记录仍保存在本机，请联网后重试。`);
       updateCompletionStatus();
     }
   }
@@ -376,12 +387,12 @@
       }
       const result = await EventStore.flush(window.localStorage, payload => TrainingCloud.append(payload));
       if (result.ok) hide($("storageStatus"));
-      else showStorageStatus(`部分事件尚未发送，已保留本机；网络恢复后将自动重试。`);
+      else showStorageStatus(`部分学习记录尚未提交，已保存在本机；网络恢复后将自动重试。`);
       updateCompletionStatus();
       updateExportAction();
       return result;
     } catch (_) {
-      showStorageStatus("本机学习事件读取或发送失败，请检查本机存储和网络后重试。");
+      showStorageStatus("学习记录读取或提交失败，请检查浏览器存储设置和网络连接后重试。");
       updateCompletionStatus();
       updateExportAction();
       return { ok: false, remaining: null };
@@ -394,7 +405,7 @@
       if (!result.ok) throw new Error(result.error);
       return true;
     } catch (_) {
-      showStorageStatus("本机学习记录保存失败：浏览器可能已禁用存储、存储空间不足或记录格式异常。");
+      showStorageStatus("学习记录暂时无法保存在本机，请检查浏览器存储权限、可用空间或记录状态。");
       return false;
     }
   }
@@ -431,12 +442,12 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `冲刺的代价-完成登记-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `选择-学习完成记录-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showStorageStatus(`已导出当前人员待发送的 ${events.length} 条完成登记。`);
+      showStorageStatus(`已导出当前人员待提交的 ${events.length} 条学习完成记录。`);
     } catch (_) {
       showStorageStatus("导出失败：无法读取本机学习记录。");
     }
@@ -447,11 +458,11 @@
     try {
       const identity = EventStore.read(window.localStorage, "identity");
       const mine = identity.filter(isCurrentParticipantEvent);
-      if (!window.confirm(`当前人员有 ${mine.length} 条本机事件，未发送的记录清除后无法补传。确定清除其人员信息、学习事件和播放进度吗？`)) return;
+      if (!window.confirm(`此操作将清除当前人员在本机保存的 ${mine.length} 条学习记录、登记信息和观看进度。未提交的记录清除后无法补传，且无法恢复。确定继续吗？`)) return;
       const rest = identity.filter(event => !isCurrentParticipantEvent(event));
       localStorage.setItem(EventStore.KEYS.identity, JSON.stringify(rest));
       resetParticipant();
-      showStorageStatus("当前人员的本机学习事件、人员信息和播放进度已清除，其他人员记录未改动。");
+      showStorageStatus("当前人员在本机的学习记录、登记信息和观看进度已清除，其他人员记录未受影响。");
     } catch (_) {
       showStorageStatus("清除失败：无法访问本机存储。");
     }
@@ -468,24 +479,24 @@
     const text = $("completionText");
     box.classList.remove("good", "bad");
     if (completionState === "saving") {
-      text.textContent = "完成登记正在发送…";
+      text.textContent = "正在提交学习完成记录…";
       hide($("retryUploadBtn"));
       return;
     }
     try {
       if (hasPendingCompletion()) {
-        text.textContent = "完成登记尚未发送成功，已保存本机。请保持页面打开并重试。";
+        text.textContent = "学习完成记录暂未提交，已保存在本机。请保持页面打开，联网后将自动重试，也可点击“重新提交”。";
         box.classList.add("bad");
         show($("retryUploadBtn"));
         return;
       }
       if (completionState === "pending" || completionState === "uploaded") {
-        text.textContent = `完成登记已发送。编号：${completionEventId || "待核对"}`;
+        text.textContent = `学习完成记录已提交。登记编号：${completionEventId || "待核对"}`;
         box.classList.add("good");
         hide($("retryUploadBtn"));
       }
     } catch (_) {
-      text.textContent = "本机记录格式异常，无法确认完成登记状态。";
+      text.textContent = "本机学习记录异常，无法确认提交状态。";
       box.classList.add("bad");
       show($("retryUploadBtn"));
     }
@@ -518,7 +529,7 @@
 
   function restart() {
     if (!story) return showLogin();
-    if (currentId && !window.confirm("当前播放进度将丢失，确定重新开始吗？")) return;
+    if (currentId && !window.confirm("当前观看进度将被清除，确定重新开始吗？")) return;
     ["startOverlay", "choiceOverlay", "missingOverlay", "recapOverlay", "endOverlay", "loadingIndicator", "bigPlayBtn"]
       .forEach(id => hide($(id)));
     localStorage.removeItem(PROGRESS_KEY);
@@ -538,10 +549,14 @@
       return;
     }
     depth = depth || 0;
-    if (depth > 20) return showFatal("剧情图出现循环跳转，已中止");
+    if (depth > 20) return showFatal(DEBUG
+      ? "剧情图出现循环跳转，已中止"
+      : "剧情内容暂时无法加载，请刷新页面；如仍无法打开，请联系管理员。");
     if (id == null) return showEnding();
     const node = story.nodes[id];
-    if (!node) return showFatal(`剧情图里找不到节点：${id}`);
+    if (!node) return showFatal(DEBUG
+      ? `剧情图里找不到节点：${id}`
+      : "剧情内容暂时无法加载，请刷新页面；如仍无法打开，请联系管理员。");
     currentId = id;
     if (node.ending) state.ending = node.ending;
     if (node.type === "router") return go(Engine.evalNext(node.next, state), depth + 1, resumeTime);
@@ -597,6 +612,7 @@
     if (DEBUG) show($("skipBtn"));
     else hide($("skipBtn"));
     const v = $("video");
+    v.style.display = "block";
     v.onerror = () => showMissing(id, node);
     v.onended = () => {
       clearPlaybackWatchdog();
@@ -659,7 +675,9 @@
 
   function handleFullscreenChange() {
     const app = $("app");
-    if (isFullscreenView()) {
+    const active = isFullscreenView();
+    $("fullscreenBtn").textContent = document.fullscreenElement === app ? "退出全屏" : "全屏";
+    if (active) {
       const wasActive = app.classList.contains("fullscreen-active");
       app.classList.add("fullscreen-active");
       if (!wasActive) $("stage").focus({ preventScroll: true });
@@ -706,7 +724,7 @@
     if ($("recapImage").dataset.index !== String(i)) {
       $("recapImage").dataset.index = String(i);
       $("recapImage").src = `../output/_refs/recap_${item.image}.jpg?v=${CFG.releaseVersion}`;
-      $("recapLabel").textContent = `你选了——${item.label}`;
+      $("recapLabel").textContent = `你的选择：${item.label}`;
     }
     show($("recapImage"));
     show($("recapLabel"));
@@ -720,7 +738,7 @@
     hide($("bigPlayBtn"));
     $("missingText").textContent = DEBUG
       ? `「${node.title || id}」视频加载失败，可重试或跳过本段进行调试`
-      : "视频加载失败，请检查网络后点击重试";
+      : "视频暂时无法加载，请检查网络后重试。";
     if (DEBUG) show($("missingSkip"));
     else hide($("missingSkip"));
     retryAction = retryVideo;
@@ -745,6 +763,7 @@
   function showChoice(id, node) {
     clearPlaybackWatchdog();
     $("video").pause();
+    $("video").style.display = "none";
     hide($("skipBtn"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
@@ -809,27 +828,36 @@
     savedProgress = null;
     currentId = null;
     $("video").pause();
+    $("video").style.display = "none";
     hide($("skipBtn"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
     const ec = state.ending;
     $("endTitle").textContent = ec ? `结局${ec} ${story.endings[ec] || ""}` : "剧终";
-    $("endParticipant").textContent = participant ? `${participant.department} · ${participant.name}` : "";
+    $("endParticipant").textContent = participant ? `体验人员：${participant.department} · ${participant.name}` : "";
     const crossed = path.filter(p => p.crossed);
-    $("endScore").textContent = crossed.length ? `本局越线 ${crossed.length} 处` : "本局没有越线记录";
+    $("endScore").textContent = crossed.length
+      ? `本次剧情包含 ${crossed.length} 项越线选择`
+      : "本次剧情未出现越线选择";
     $("endScore").className = crossed.length ? "bad" : "good";
     const ul = $("endPath");
     ul.innerHTML = "";
     for (const p of crossed) {
       const li = document.createElement("li");
-      li.textContent = `选择${p.no}　${p.prompt} → ${p.label}`;
+      li.textContent = `选择${p.no}｜${CHOICE_RECAP_TITLES[p.no] || "互动选择"}：${p.label}`;
+      ul.appendChild(li);
+    }
+    if (!crossed.length) {
+      const li = document.createElement("li");
+      li.textContent = "本次剧情未出现越线选择。";
+      li.className = "good";
       ul.appendChild(li);
     }
     const info = story.ending_info && story.ending_info[ec];
     const result = info && info.result_by_line && info.result_by_line[state.line]
       || info && info.result || "";
     const law = info && info.law_by_line && info.law_by_line[state.line] || info && info.law || "";
-    $("endLaw").textContent = info ? `处理结果：${result}\n相关依据：\n${law}` : "";
+    $("endLaw").textContent = info ? `剧情人物处理结果：${result}\n相关纪法依据：\n${law}` : "";
     const all = $("allEndingsList");
     all.innerHTML = "";
     for (const [ending, title] of Object.entries(story.endings)) {
@@ -871,18 +899,18 @@
   init().catch(error => {
     if (error && error.code === "STORAGE_CORRUPTED") {
       retryAction = () => {
-        if (!window.confirm("本机学习记录格式异常。确定删除损坏的本机记录并重新打开吗？")) return;
+        if (!window.confirm("本机学习记录异常。确定清除异常记录并重新打开吗？")) return;
         EventStore.clear(window.localStorage);
         localStorage.removeItem(PROGRESS_KEY);
         sessionStorage.removeItem(STORAGE_KEY);
         location.reload();
       };
-      showFatal("本机学习记录格式异常，无法继续。可清除损坏记录后重新登记。");
+      showFatal("本机学习记录异常，暂时无法继续。可清除异常记录后重新登记。");
       $("retryBtn").addEventListener("click", () => retryAction());
-      $("retryBtn").textContent = "清除损坏记录";
+      $("retryBtn").textContent = "清除异常记录";
     } else {
       retryAction = () => location.reload();
-      showFatal("剧情加载失败，请检查网络后刷新页面；仍无法打开请联系管理员。");
+      showFatal("剧情加载失败，请检查网络后刷新页面；如仍无法打开，请联系管理员。");
       $("retryBtn").textContent = "刷新页面";
     }
     show($("retryBtn"));

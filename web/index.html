@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://www.workbuddy.cn https://chongci-interactive.app.workbuddy.host; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#070A12">
-<title>冲刺的代价 · 互动短剧</title>
+<title>选择 · 警示教育互动短剧</title>
 <style>
   :root {
     --bg: #070A12;
@@ -304,20 +304,20 @@
     <video id="video" playsinline webkit-playsinline x5-playsinline preload="auto"></video>
     <div id="recapOverlay" class="hidden">
       <div id="recapTitle">第三集《代价》</div>
-      <img id="recapImage" class="hidden" alt="本局选择回顾">
+      <img id="recapImage" class="hidden" alt="剧情选择回顾">
       <div id="recapLabel" class="hidden"></div>
     </div>
 
-    <div class="aiBadge">AI合成 · 人物情节虚构</div>
-    <div id="loadingIndicator" class="hidden" role="status">视频加载中…</div>
-    <button id="bigPlayBtn" class="bigBtn hidden">▶ 点击播放</button>
+    <div class="aiBadge">AI 合成 · 人物及情节均为虚构</div>
+    <div id="loadingIndicator" class="hidden" role="status">视频加载中，请稍候…</div>
+    <button id="bigPlayBtn" class="bigBtn hidden">▶ 播放视频</button>
     <pre id="debugPanel" class="hidden"></pre>
 
     <div id="loginOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
       <form id="loginForm" novalidate>
         <div class="eyebrow">警示教育互动短剧</div>
-        <h1 id="loginTitle">冲刺的代价</h1>
-        <p class="loginIntro">请先登记人员信息，再进入互动剧情</p>
+        <h1 id="loginTitle">选择</h1>
+        <p class="loginIntro">请填写以下信息，开始互动学习</p>
         <div class="field">
           <label for="departmentInput">部门名称</label>
           <input id="departmentInput" name="department" type="text" maxlength="50" autocomplete="organization" placeholder="请输入所在部门全称" required>
@@ -327,24 +327,24 @@
           <input id="nameInput" name="name" type="text" minlength="2" maxlength="30" autocomplete="name" placeholder="请输入姓名" required>
         </div>
         <div id="loginError" role="alert"></div>
-        <button type="submit" class="bigBtn">登记并进入</button>
-        <p class="privacyNote">部门和姓名仅用于学习完成登记，不作为考核或个人评价依据，本页面不验证人员身份。您的选择和结局不上传；播放错误仅作匿名统计。云端异常时记录暂存本机并自动重试，保存期限及负责人以组织方告知为准。公用设备看完请点“切换人员”。</p>
+        <button type="submit" class="bigBtn">确认信息并继续</button>
+        <p class="privacyNote">部门、姓名仅用于学习完成登记，不用于考核或个人评价。本页面不验证身份，剧情选择和结局不上传，播放故障仅作匿名统计。网络异常时，相关记录将暂存本机并自动重试。使用公用设备时，请在结束后点击“切换人员”。保存期限及负责人以组织方告知为准。</p>
       </form>
     </div>
 
     <div id="startOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="startTitle">
       <div class="startCard">
         <div class="eyebrow">警示教育互动短剧</div>
-        <h1 id="startTitle">冲刺的代价</h1>
+        <h1 id="startTitle">选择</h1>
         <p id="participantGreeting"></p>
-        <p class="startIntro">你的每个选择，都会改变她的结局<br>本片人物情节虚构，画面和声音由人工智能合成<br>建议横屏并佩戴耳机观看<br>全程约 150–180 MB，建议在 Wi-Fi 下观看</p>
+        <p class="startIntro">你的选择，将影响她的故事走向和最终结局<br>本片人物、情节均为虚构，画面及声音由 AI 合成<br>建议横屏观看并佩戴耳机<br>全程约消耗 150–180 MB 流量，建议连接 Wi-Fi</p>
         <button id="startBtn" class="bigBtn">开始观看</button>
         <button id="startChangeUserBtn" class="ctrlBtn">切换人员</button>
       </div>
     </div>
 
     <div id="choiceOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choicePrompt">
-      <div class="orientationHint">旋转手机获得更佳体验</div>
+      <div class="orientationHint">横屏观看，体验更佳</div>
       <div id="choiceTitle"></div>
       <div id="choicePrompt"></div>
       <div id="choiceOptions"></div>
@@ -361,49 +361,49 @@
     <div id="endOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
       <div class="endLayout">
         <section class="endResult">
-          <div class="eyebrow">本局结果</div>
+          <div class="eyebrow">本次剧情结局</div>
           <h2 id="endTitle" tabindex="-1"></h2>
           <div id="endParticipant"></div>
           <div id="endScore"></div>
           <div id="endLaw"></div>
           <div id="completionStatus" role="status">
-            <span id="completionText">正在确认完成登记…</span><button id="retryUploadBtn" class="ctrlBtn hidden">重试发送</button>
+            <span id="completionText">正在提交学习完成记录…</span><button id="retryUploadBtn" class="ctrlBtn hidden">重新提交</button>
           </div>
           <div class="endActions">
             <button id="endRestartBtn" class="bigBtn">重新体验</button>
             <button id="changeUserBtn" class="ctrlBtn">切换人员</button>
-            <button id="exportEventsBtn" class="ctrlBtn hidden">导出完成登记</button>
-            <button id="clearEventsBtn" class="ctrlBtn">清除本人本机记录</button>
+            <button id="exportEventsBtn" class="ctrlBtn hidden">导出待提交记录</button>
+            <button id="clearEventsBtn" class="ctrlBtn">清除本机记录</button>
           </div>
         </section>
         <section class="endRecap">
-          <h3>本局选择回顾</h3>
+          <h3>越线选择回顾</h3>
           <ul id="endPath"></ul>
           <details class="allEndings" open>
-            <summary>查看全部结局</summary>
+            <summary>全部结局一览</summary>
             <ul id="allEndingsList"></ul>
           </details>
         </section>
       </div>
     </div>
 
-    <button id="skipBtn" class="ctrlBtn hidden">跳过本段(s) ▶▶</button>
+    <button id="skipBtn" class="ctrlBtn hidden">跳过本段（S）▶▶</button>
   </div>
 
   <div id="controls">
-    <button id="playPauseBtn" class="ctrlBtn">播放 / 暂停</button>
-    <button id="muteBtn" class="ctrlBtn">声音开</button>
+    <button id="playPauseBtn" class="ctrlBtn">播放</button>
+    <button id="muteBtn" class="ctrlBtn">静音</button>
     <button id="fullscreenBtn" class="ctrlBtn">全屏</button>
     <button id="restartBtn" class="ctrlBtn">重新开始</button>
   </div>
 </div>
 
-<script src="config.js?v=20261110-qa4-fullscreen3"></script>
-<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261110-qa4-fullscreen3"></script>
-<script src="cloud-client.js?v=20261110-qa4-fullscreen3"></script>
-<script src="event-store.js?v=20261110-qa4-fullscreen3"></script>
-<script src="participant.js?v=20261110-qa4-fullscreen3"></script>
-<script src="engine.js?v=20261110-qa4-fullscreen3"></script>
-<script src="player.js?v=20261110-qa4-fullscreen3"></script>
+<script src="config.js?v=20261114-release13"></script>
+<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261114-release13"></script>
+<script src="cloud-client.js?v=20261114-release13"></script>
+<script src="event-store.js?v=20261114-release13"></script>
+<script src="participant.js?v=20261114-release13"></script>
+<script src="engine.js?v=20261114-release13"></script>
+<script src="player.js?v=20261114-release13"></script>
 </body>
 </html>

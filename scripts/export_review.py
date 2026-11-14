@@ -28,17 +28,17 @@ ROUTES = [
         "ending": "结局① 清白的坚守",
         "score": 100,
         "items": [
-            ("title", "《冲刺的代价》\n清白线送审版\nAI合成 · 人物情节均为虚构\n含互动选择提示卡"),
+            ("title", "《选择》\n清白线送审版\nAI 合成 · 人物及情节均为虚构\n含互动选择提示卡"),
             ("video", "ep1_full.mp4"),
             ("video", "ep2_e2_00.mp4"),
             ("video", "ep2_e2_01.mp4"),
-            ("choice", "选择①\n你的选择：婉拒\n合规分 +5"),
+            ("choice", "选择①\n你的选择：婉言谢绝\n合规分 +5"),
             ("video", "ep2_e2_01b.mp4"),
             ("video", "ep2_e2_02.mp4"),
-            ("choice", "选择②\n你的选择：拒绝\n合规分 +15"),
+            ("choice", "选择②\n你的选择：拒绝提供客户资料\n合规分 +15"),
             ("video", "ep2_e2_02b.mp4"),
             ("video", "ep2_e2_03.mp4"),
-            ("choice", "选择③\n你的选择：挂断，向公司报告\n合规分 +15"),
+            ("choice", "选择③\n你的选择：挂断电话，向公司报告\n合规分 +15"),
             ("video", "ep2_e2_03Qa.mp4"),
             ("video", "ep2_e2_04.mp4"),
             ("choice", "选择④\n你的选择：以茶代酒\n合规分 +5"),
@@ -58,22 +58,22 @@ ROUTES = [
         "ending": "结局⑨ 醉驾入刑",
         "score": 0,
         "items": [
-            ("title", "《冲刺的代价》\n醉驾线送审版\nAI合成 · 人物情节均为虚构\n含互动选择提示卡"),
+            ("title", "《选择》\n醉驾线送审版\nAI 合成 · 人物及情节均为虚构\n含互动选择提示卡"),
             ("video", "ep1_full.mp4"),
             ("video", "ep2_e2_00.mp4"),
             ("video", "ep2_e2_01.mp4"),
-            ("choice", "选择①\n你的选择：收下\n合规分 −10"),
+            ("choice", "选择①\n你的选择：收下茶叶\n合规分 −10"),
             ("video", "ep2_e2_01a.mp4"),
             ("video", "ep2_e2_02.mp4"),
-            ("choice", "选择②\n你的选择：按小王要求发送\n合规分 −30"),
+            ("choice", "选择②\n你的选择：按要求发送客户资料\n合规分 −30"),
             ("video", "ep2_e2_02a.mp4"),
             ("video", "ep2_e2_03.mp4"),
             ("video", "ep2_e2_03D.mp4"),
             ("video", "ep2_e2_04.mp4"),
-            ("choice", "选择④\n你的选择：盛情难却，一杯接一杯\n合规分 −20"),
+            ("choice", "选择④\n你的选择：一杯接一杯地喝\n合规分 −20"),
             ("video", "ep2_e2_04c.mp4"),
             ("video", "ep2_e2_05__drink2.mp4"),
-            ("choice", "选择⑤\n你的选择：自己开车回家\n合规分 −30"),
+            ("choice", "选择⑤\n你的选择：自己开车回去\n合规分 −30"),
             ("video", "ep2_e2_05c.mp4"),
             ("video", "ep3_e3_00.mp4"),
             ("video", "ep3_e3_9__lineD.mp4"),
@@ -140,7 +140,7 @@ def export_route(route):
         concat.append(mp4)
     list_file = TMP / f"{route['slug']}_concat.txt"
     list_file.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in concat), encoding="utf-8")
-    dest = REVIEW / f"冲刺的代价-{route['title']}.mp4"
+    dest = REVIEW / f"选择-{route['title']}.mp4"
     run(["-f", "concat", "-safe", "0", "-i", str(list_file), "-c", "copy",
          "-movflags", "+faststart", str(dest)])
     run(["-v", "error", "-i", str(dest), "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-"])
@@ -157,7 +157,7 @@ def main():
         results.append((route, dest, seconds))
         print(f"{dest.name}: {seconds:.1f}s, {dest.stat().st_size / 1048576:.1f} MiB")
     lines = [
-        "# 《冲刺的代价》送审材料说明", "",
+        "# 《选择》送审材料说明", "",
         "本次提供两条代表性路线的线性送审视频。视频由当前正式互动节点串联，在每个互动位置插入 3 秒选择提示卡，未新增或改写剧情。", "",
         "| 视频 | 路线 | 结局 | 含提示卡时长 |",
         "|---|---|---|---:|",

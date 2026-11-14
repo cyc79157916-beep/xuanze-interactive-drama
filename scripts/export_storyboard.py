@@ -101,7 +101,7 @@ def main():
     h3_sec = sum(s["duration"] for s in h3)
     cn = {1: "一", 2: "二", 3: "三"}[a.episode]
     title = {2: "诱惑", 3: "代价"}[a.episode]
-    out = [f"# 《冲刺的代价》第{cn}集《{title}》—— 分镜脚本", "",
+    out = [f"# 《选择》第{cn}集《{title}》—— 分镜脚本", "",
            "> **状态**：待审阅（本轮不生成视频，MiniMax 额度恢复后再按段生产）",
            f"> **数据源**：`scripts/shots/episode{a.episode}.json`（本文件由 `scripts/export_storyboard.py` 整份生成，要改请改 JSON 或告诉我镜号）",
            f"> **规模**：{len(shots)} 镜，其中 H3 镜头 {len(h3)} 个共 {h3_sec} 秒（约 {h3_sec * 32.6 / 1000:.1f}M token），后期镜头 {len(shots) - len(h3)} 个",

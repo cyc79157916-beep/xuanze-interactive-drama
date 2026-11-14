@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
-ZIP = RELEASE_ROOT / "冲刺的代价-Workbuddy公网发布包.zip"
-VERSION = "20261110-qa4-fullscreen3"
+ZIP = RELEASE_ROOT / "选择-Workbuddy公网发布包.zip"
+VERSION = "20261114-release13"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -23,14 +23,14 @@ ROOT_INDEX = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>冲刺的代价 · 互动短剧</title>
+<title>选择 · 警示教育互动短剧</title>
 <script>location.replace("./web/index.html" + location.search + location.hash);</script>
 </head>
-<body><a href="./web/index.html">进入《冲刺的代价》互动短剧</a></body>
+<body><a href="./web/index.html">进入《选择》警示教育互动短剧</a></body>
 </html>
 """
 
-DEPLOYMENT = """# 《冲刺的代价》Workbuddy 部署与数据接口说明
+DEPLOYMENT = """# 《选择》Workbuddy 部署与数据接口说明
 
 ## 发布内容
 
@@ -73,12 +73,12 @@ DEPLOYMENT = """# 《冲刺的代价》Workbuddy 部署与数据接口说明
 ```json
 {
   "schema_version": 1,
-  "release_version": "20261110-qa4-fullscreen3",
+  "release_version": "20261114-release13",
   "event": "session_completed",
   "event_id": "浏览器生成的事件唯一ID",
   "occurred_at": "2026-11-08T12:00:00.000Z",
   "session_id": "浏览器生成的随机会话ID",
-  "story_title": "冲刺的代价·网格经理版（互动版）",
+  "story_title": "选择 · 警示教育互动短剧",
   "data": { "completed": true },
   "participant": { "department": "党建工作部", "name": "张三" }
 }
