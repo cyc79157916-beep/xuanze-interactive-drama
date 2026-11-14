@@ -53,13 +53,55 @@
    ]
   },
   {
+   "video": "ep3_5-title.mp4",
+   "look": "neutral",
+   "hold": 5,
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 2.5,
+     "text": "此后的日子里",
+     "style": "place"
+    },
+    {
+     "start": 0.6,
+     "end": 7.8,
+     "text": "她重新梳理片区需求，建立客户服务清单；\n联合社区开展便民服务，以老客户口碑带动转介绍。",
+     "style": "law"
+    }
+   ],
+   "audio": [],
+   "grade": false
+  },
+  {
+   "video": "ep3_5-title.mp4",
+   "look": "neutral",
+   "hold": 4,
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 2.5,
+     "text": "四季度末",
+     "style": "place"
+    },
+    {
+     "start": 0.6,
+     "end": 6.8,
+     "text": "宽带 60 个、流量扩容 50 个，任务全部完成。\n她凭真实业绩获得了四季度奖金。",
+     "style": "law"
+    }
+   ],
+   "audio": [],
+   "grade": false
+  },
+  {
    "video": "ep3_1c-2.mp4",
    "look": "warm",
    "subtitles": [
     {
      "start": 0.3,
-     "end": 4.56,
-     "text": "这季度的五千绩效没了，可我睡得着觉。",
+     "end": 5.7,
+     "text": "这一次，不靠侥幸，也不是靠捷径。\n每一步，我都走得踏实。",
      "style": "inner"
     }
    ],
@@ -68,10 +110,6 @@
      "file": "ep3_1c-2.mp4",
      "start": 0,
      "gain_db": 0
-    },
-    {
-     "file": "audio/lint/bba665b0d145b98e.mp3",
-     "start": 0.3
     }
    ]
   },
@@ -82,7 +120,7 @@
     {
      "start": 0.8,
      "end": 3,
-     "text": "结局①　清白的坚守",
+     "text": "结局①　坚守的收获",
      "style": "title"
     }
    ],

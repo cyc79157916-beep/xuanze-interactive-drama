@@ -58,9 +58,10 @@ eq(Engine.evalNext(r_e3, { ...base, line: "D", confess: "C" }), "e3_8", "r_e3 �
 eq(Engine.evalNext(r_e3, { ...base, drink: 2, drive: 1 }), "e3_9", "任务书用例：drink=2 且 drive=1 → e3_9");
 
 eq(story.title, "选择 · 警示教育互动短剧", "作品使用中性片名及完整说明");
+eq(story.endings["①"], "坚守的收获", "结局①体现真实业绩的正向收获");
 eq(story.endings["⑤"], "双重代价", "结局⑤使用中性标题");
 eq(story.endings["⑧"], "错上加错", "结局⑧使用非刑罚加重式标题");
-eq(story.ending_info["①"].result, "未给予处分；业绩未达标的，按考核规定扣减绩效", "结局①使用中性处理结果表述");
+eq(story.ending_info["①"].result, "未给予处分；完成全部业绩任务；获得四季度业绩奖金", "结局①完成任务并获得奖金");
 eq(Object.keys(story.ending_info).length, 9, "九种结局均有处理结果和法条说明");
 eq(Object.entries(story.endings).every(([e]) => story.ending_info[e].result && story.ending_info[e].law), true, "九种结局的 result/law 均非空");
 eq(story.ending_info["⑨"].result.includes("卖信息"), false, "结局⑨清白线不显示卖信息处理");

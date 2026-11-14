@@ -25,7 +25,7 @@ ROUTES = [
     {
         "slug": "clean",
         "title": "清白线送审版",
-        "ending": "结局① 清白的坚守",
+        "ending": "结局① 坚守的收获",
         "score": 100,
         "items": [
             ("title", "《选择》\n清白线送审版\nAI 合成 · 人物及情节均为虚构\n含互动选择提示卡"),

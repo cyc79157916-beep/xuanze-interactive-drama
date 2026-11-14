@@ -1,5 +1,5 @@
 window.APP_CONFIG = {
-  releaseVersion: "20261114-release13",
+  releaseVersion: "20261114-release14",
   // 来自 workbuddy_cloud_service 返回的 publicConfig，仅含可公开的前端配置。
   cloud: {
     resourceId: "wbcs_Utt0Sr1kJ06brG3c12QKO6",
