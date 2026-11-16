@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://www.workbuddy.cn https://chongci-interactive.app.workbuddy.host; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#070A12">
+<link rel="icon" href="data:,">
 <title>选择 · 警示教育互动短剧</title>
 <style>
   :root {
@@ -42,11 +43,18 @@
   #app:is(:fullscreen, .fullscreen-active) #controls,
   #app:is(:fullscreen, .fullscreen-active) .storageStatus {
     opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s; }
-  #app:is(:fullscreen, .fullscreen-active).ui-idle { cursor: none; }
+  #app:is(:fullscreen, .fullscreen-active).overlay-open #topbar,
+  #app:is(:fullscreen, .fullscreen-active).overlay-open #controls,
+  #app:is(:fullscreen, .fullscreen-active).overlay-open .storageStatus,
   #app:is(:fullscreen, .fullscreen-active).ui-idle #topbar,
   #app:is(:fullscreen, .fullscreen-active).ui-idle #controls,
   #app:is(:fullscreen, .fullscreen-active).ui-idle .storageStatus {
     opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility 0s .2s; }
+  #app:is(:fullscreen, .fullscreen-active) .aiBadge { top: 62px; }
+  #app:is(:fullscreen, .fullscreen-active).ui-idle .aiBadge,
+  #app:is(:fullscreen, .fullscreen-active).overlay-open .aiBadge { top: 8px; }
+  #app:is(:fullscreen, .fullscreen-active).ui-idle { cursor: none; }
+  #app:is(:fullscreen, .fullscreen-active).overlay-open { cursor: auto; }
   .hidden { display: none !important; }
   .storageStatus { flex: 0 0 auto; padding: 10px 18px; border-bottom: 1px solid var(--line); background: #3B171B; color: #FFD7D7; font-size: 13px; line-height: 1.6; text-align: center; }
 
@@ -293,7 +301,7 @@
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app" class="overlay-open">
   <div id="topbar">
     <span id="appTitle">互动短剧</span>
     <span id="nodeTitle"></span>
@@ -398,12 +406,12 @@
   </div>
 </div>
 
-<script src="config.js?v=20261114-release14"></script>
-<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261114-release14"></script>
-<script src="cloud-client.js?v=20261114-release14"></script>
-<script src="event-store.js?v=20261114-release14"></script>
-<script src="participant.js?v=20261114-release14"></script>
-<script src="engine.js?v=20261114-release14"></script>
-<script src="player.js?v=20261114-release14"></script>
+<script src="config.js?v=20261116-release15"></script>
+<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261116-release15"></script>
+<script src="cloud-client.js?v=20261116-release15"></script>
+<script src="event-store.js?v=20261116-release15"></script>
+<script src="participant.js?v=20261116-release15"></script>
+<script src="engine.js?v=20261116-release15"></script>
+<script src="player.js?v=20261116-release15"></script>
 </body>
 </html>

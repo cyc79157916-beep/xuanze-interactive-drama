@@ -8,7 +8,7 @@
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
   const PROGRESS_KEY = "chongci.playback.progress";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261114-release14" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261116-release15" };
   const ANONYMOUS_EVENTS = new Set(["video_error"]);
   const CHOICE_RECAP_TITLES = {
     "①": "刘阿姨的茶叶", "②": "客户资料", "③": "陌生来电", "④": "面对劝酒",
@@ -657,7 +657,8 @@
     const app = $("app");
     const displayModeFullscreen = window.matchMedia
       && window.matchMedia("(display-mode: fullscreen)").matches;
-    const browserFullscreen = window.innerWidth >= screen.width - 20
+    const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+    const browserFullscreen = finePointer && window.innerWidth >= screen.width - 20
       && window.innerHeight >= screen.height - 20;
     return document.fullscreenElement === app || displayModeFullscreen || browserFullscreen;
   }
@@ -704,7 +705,7 @@
 
   function startRecap() {
     const ids = { "①": "c1", "②": "c2", "③": "c3", "④": "c4", "⑤": "c5", "⑥": "c6" };
-    const recapPath = path.length > 4 ? [path[0], ...path.slice(-3)] : path;
+    const recapPath = Engine.recapChoices(path);
     recapItems = recapPath.filter(p => ids[p.no]).map(p => ({ image: ids[p.no], label: p.label }));
     $("recapImage").removeAttribute("src");
     delete $("recapImage").dataset.index;
@@ -763,7 +764,6 @@
   function showChoice(id, node) {
     clearPlaybackWatchdog();
     $("video").pause();
-    $("video").style.display = "none";
     hide($("skipBtn"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
@@ -893,8 +893,21 @@
       + JSON.stringify(state, null, 1);
   }
 
-  function show(el) { el.classList.remove("hidden"); }
-  function hide(el) { el.classList.add("hidden"); }
+  function syncOverlayState() {
+    const open = ["loginOverlay", "startOverlay", "choiceOverlay", "endOverlay", "missingOverlay"]
+      .some(id => !$(id).classList.contains("hidden"));
+    $("app").classList.toggle("overlay-open", open);
+  }
+
+  function show(el) {
+    el.classList.remove("hidden");
+    if (el.classList.contains("overlay")) syncOverlayState();
+  }
+
+  function hide(el) {
+    el.classList.add("hidden");
+    if (el.classList.contains("overlay")) syncOverlayState();
+  }
 
   init().catch(error => {
     if (error && error.code === "STORAGE_CORRUPTED") {

@@ -39,6 +39,10 @@
     return i < 0 ? 1 : i + 1;
   }
 
+  function recapChoices(path) {
+    return path.slice(-4);
+  }
+
   /* 节点 → 视频文件路径（相对 web/ 页面） */
   function videoFor(nodeId, node, state) {
     if (nodeId === "e1") return "../output/final/ep1_full.mp4";
@@ -48,5 +52,5 @@
     return `../output/final/ep${node.ep}_${nodeId}${suffix}.mp4`;
   }
 
-  return { clamp, matchWhen, evalNext, applyOption, endingNum, videoFor, CIRCLED };
+  return { clamp, matchWhen, evalNext, applyOption, endingNum, recapChoices, videoFor, CIRCLED };
 });

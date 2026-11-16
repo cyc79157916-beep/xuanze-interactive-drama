@@ -158,5 +158,39 @@ function walk(picks, start) {
   eq(endingsSeen.size, 9, "9 种结局全部可达");
 }
 
+{
+  const recapPaths = [];
+  function visitRecap(id, currentState, currentScore, choices, recap) {
+    if (id == null) {
+      recapPaths.push(recap);
+      return;
+    }
+    if (id === "e3_00") recap = choices;
+    const node = story.nodes[id];
+    if (node.type === "router") {
+      visitRecap(Engine.evalNext(node.next, currentState), currentState, currentScore, choices, recap);
+      return;
+    }
+    if (node.type === "choice") {
+      for (const opt of node.options) {
+        const r = Engine.applyOption(currentScore, currentState, opt, CFG);
+        visitRecap(r.next, r.state, r.score, [...choices, { no: node.no }], recap);
+      }
+      return;
+    }
+    visitRecap(Engine.evalNext(node.next, currentState), currentState, currentScore, choices, recap);
+  }
+  visitRecap(story.start, { ...base }, CFG.start, [], null);
+  eq(recapPaths.length, 64, "第三集回顾测试覆盖全部 64 条观看路径");
+  eq(recapPaths.every(choices => {
+    const recap = Engine.recapChoices(choices);
+    return recap.length <= 4 && recap.some(choice => choice.no === "②");
+  }), true, "第三集回顾不超过 4 项且全部包含选择②");
+  eq(recapPaths.every(choices => {
+    const recap = Engine.recapChoices(choices);
+    return recap.every((choice, i) => choice === choices[choices.length - recap.length + i]);
+  }), true, "第三集回顾顺序与实际选择顺序一致");
+}
+
 console.log(`\n${passed} 通过，${failed} 失败`);
 process.exit(failed ? 1 : 0);

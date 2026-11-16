@@ -15,7 +15,7 @@ OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
 ZIP = RELEASE_ROOT / "选择-Workbuddy公网发布包.zip"
-VERSION = "20261114-release14"
+VERSION = "20261116-release15"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -73,7 +73,7 @@ DEPLOYMENT = """# 《选择》Workbuddy 部署与数据接口说明
 ```json
 {
   "schema_version": 1,
-  "release_version": "20261114-release14",
+  "release_version": "__RELEASE_VERSION__",
   "event": "session_completed",
   "event_id": "浏览器生成的事件唯一ID",
   "occurred_at": "2026-11-08T12:00:00.000Z",
@@ -106,7 +106,22 @@ def copy(source, relative):
     shutil.copy2(source, target)
 
 
+def check_versions():
+    config = (ROOT / "web" / "config.js").read_text(encoding="utf-8")
+    player = (ROOT / "web" / "player.js").read_text(encoding="utf-8")
+    index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    assert config.count(f'releaseVersion: "{VERSION}"') == 1, "config.js 版本号与发布脚本不一致"
+    assert player.count(f'{{ releaseVersion: "{VERSION}" }}') == 1, "player.js 回退版本号不一致"
+    scripts = ("config.js", "vendor/workbuddy-cloud-sdk.global.js", "cloud-client.js",
+               "event-store.js", "participant.js", "engine.js", "player.js")
+    for name in scripts:
+        assert f'{name}?v={VERSION}' in index, f"index.html 资源版本号不一致：{name}"
+    assert index.count("?v=") == len(scripts), "index.html 存在未统一检查的资源版本号"
+    assert DEPLOYMENT.count('"release_version": "__RELEASE_VERSION__"') == 1, "部署说明缺少版本号占位符"
+
+
 def main():
+    check_versions()
     checks = [
         [sys.executable, str(ROOT / "scripts" / "content_check.py")],
         [sys.executable, str(ROOT / "scripts" / "story_check.py")],
@@ -133,7 +148,13 @@ def main():
     DEST.mkdir(parents=True)
     for name in ("index.html", "engine.js", "player.js", "participant.js", "config.js", "event-store.js", "cloud-client.js"):
         copy(ROOT / "web" / name, f"web/{name}")
-    copy(ROOT / "scripts" / "shots" / "story.json", "scripts/shots/story.json")
+    story_source = json.loads((ROOT / "scripts" / "shots" / "story.json").read_text(encoding="utf-8"))
+    assert story_source.get("title"), "剧情配置缺少顶层作品标题"
+    for node in story_source["nodes"].values():
+        node.pop("title", None)
+    (DEST / "scripts" / "shots").mkdir(parents=True)
+    (DEST / "scripts" / "shots" / "story.json").write_text(
+        json.dumps(story_source, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     copy(ROOT / "web" / "vendor" / "workbuddy-cloud-sdk.global.js", "web/vendor/workbuddy-cloud-sdk.global.js")
     for source in videos:
         copy(source, f"output/final/{source.name}")
@@ -146,7 +167,8 @@ def main():
     debug_line = 'const DEBUG = params.get("debug") === "1";'
     assert debug_line in source
     player.write_text(source.replace(debug_line, "const DEBUG = false;"), encoding="utf-8")
-    (RELEASE_ROOT / "部署与数据接口说明.md").write_text(DEPLOYMENT, encoding="utf-8")
+    (RELEASE_ROOT / "部署与数据接口说明.md").write_text(
+        DEPLOYMENT.replace("__RELEASE_VERSION__", VERSION), encoding="utf-8")
 
     files = sorted(p for p in DEST.rglob("*") if p.is_file())
     manifest = {
