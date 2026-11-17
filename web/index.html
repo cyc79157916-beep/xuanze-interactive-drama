@@ -29,9 +29,9 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
   body { min-width: 320px; }
-  button, input { font: inherit; }
+  button, input, select { font: inherit; }
   button { -webkit-tap-highlight-color: transparent; }
-  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--red2); outline-offset: 3px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--red2); outline-offset: 3px; }
   button:disabled { opacity: .45; cursor: not-allowed; }
   #app { max-width: 1280px; height: 100dvh; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; background: var(--bg1); }
   #app:is(:fullscreen, .fullscreen-active) { width: 100vw; max-width: none; height: 100dvh; }
@@ -91,13 +91,16 @@
     display: flex; flex-direction: column; justify-content: center; background: rgba(7, 10, 18, .9);
     border-right: 1px solid var(--line); backdrop-filter: blur(12px); }
   #loginForm h1 { margin: 12px 0 10px; font-size: 44px; line-height: 1.2; letter-spacing: 4px; }
-  #loginForm .loginIntro { margin-bottom: 28px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+  #loginForm .loginIntro { margin-bottom: 18px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+  .usageNotice { margin-bottom: 22px; padding: 10px 12px; border-left: 3px solid var(--gold); border-radius: 4px;
+    background: rgba(214, 168, 79, .09); color: var(--gold); font-size: 13px; line-height: 1.7; }
   .field { margin-bottom: 18px; }
   .field label { display: block; margin-bottom: 8px; color: var(--text); font-size: 15px; }
-  .field input { width: 100%; min-height: 50px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 10px;
+  .field input, .field select { width: 100%; min-height: 50px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 10px;
     background: var(--panel2); color: var(--text); font-size: 16px; transition: border-color .18s, box-shadow .18s; }
+  .field select { cursor: pointer; }
   .field input::placeholder { color: var(--dim); }
-  .field input:focus { border-color: var(--red2); box-shadow: 0 0 0 3px rgba(198, 40, 40, .18); outline: none; }
+  .field input:focus, .field select:focus { border-color: var(--red2); box-shadow: 0 0 0 3px rgba(198, 40, 40, .18); outline: none; }
   #loginError { min-height: 22px; margin-bottom: 8px; color: var(--red2); font-size: 13px; }
   #loginForm .bigBtn { width: 100%; }
   .privacyNote { margin-top: 16px; color: var(--dim); font-size: 12px; line-height: 1.7; text-align: center; }
@@ -203,10 +206,11 @@
       border: 0; border-radius: var(--radius); background: var(--text); color: var(--bg); backdrop-filter: none; }
     #loginForm .eyebrow { color: var(--red); }
     #loginForm h1 { margin: 8px 0; font-size: 30px; letter-spacing: 3px; }
-    #loginForm .loginIntro { margin-bottom: 18px; color: var(--dim); font-size: 13px; }
+    #loginForm .loginIntro { margin-bottom: 14px; color: var(--dim); font-size: 13px; }
+    .usageNotice { margin-bottom: 16px; background: #FFF8E8; color: #765314; border-left-color: var(--red); }
     .field { margin-bottom: 12px; }
     .field label { color: var(--bg1); font-size: 14px; }
-    .field input { min-height: 48px; padding: 10px 13px; background: var(--text); color: var(--bg); border-color: var(--muted); }
+    .field input, .field select { min-height: 48px; padding: 10px 13px; background: var(--text); color: var(--bg); border-color: var(--muted); }
     .privacyNote { margin-top: 12px; }
     .startCard { padding: 32px 26px; }
     #startOverlay h1 { font-size: 34px; letter-spacing: 3px; }
@@ -325,10 +329,49 @@
       <form id="loginForm" novalidate>
         <div class="eyebrow">警示教育互动短剧</div>
         <h1 id="loginTitle">选择</h1>
-        <p class="loginIntro">请填写以下信息，开始互动学习</p>
+        <p class="loginIntro">请选择单位/部门并填写姓名，开始互动学习</p>
+        <p class="usageNotice">该内容仅限公司内部警示教育使用，不作为其他用途</p>
         <div class="field">
-          <label for="departmentInput">部门名称</label>
-          <input id="departmentInput" name="department" type="text" maxlength="50" autocomplete="organization" placeholder="请输入所在部门全称" required>
+          <label for="departmentInput">单位/部门</label>
+          <select id="departmentInput" name="department" autocomplete="organization" required>
+            <option value="" selected disabled>请选择单位/部门</option>
+            <optgroup label="区县分公司">
+              <option value="南昌县分公司">南昌县分公司</option>
+              <option value="新建区分公司">新建区分公司</option>
+              <option value="进贤县分公司">进贤县分公司</option>
+              <option value="安义县分公司">安义县分公司</option>
+              <option value="东湖区分公司">东湖区分公司</option>
+              <option value="西湖区分公司">西湖区分公司</option>
+              <option value="青山湖区分公司">青山湖区分公司</option>
+              <option value="青云谱区分公司">青云谱区分公司</option>
+              <option value="昌北分公司">昌北分公司</option>
+              <option value="红谷滩分公司">红谷滩分公司</option>
+              <option value="高新分公司">高新分公司</option>
+              <option value="湾里区分公司">湾里区分公司</option>
+            </optgroup>
+            <optgroup label="市公司部门">
+              <option value="办公室（党委办公室）">办公室（党委办公室）</option>
+              <option value="党建工作部（党委宣传部/党风廉政办公室）">党建工作部（党委宣传部/党风廉政办公室）</option>
+              <option value="财务部">财务部</option>
+              <option value="人力资源部（党委组织部）">人力资源部（党委组织部）</option>
+              <option value="市场经营部">市场经营部</option>
+              <option value="客户运营中心">客户运营中心</option>
+              <option value="渠道运营中心">渠道运营中心</option>
+              <option value="政企业务部">政企业务部</option>
+              <option value="信息化支撑中心">信息化支撑中心</option>
+              <option value="商客中心">商客中心</option>
+              <option value="网络部（乡村振兴办公室）">网络部（乡村振兴办公室）</option>
+              <option value="纪委办公室">纪委办公室</option>
+              <option value="工会">工会</option>
+              <option value="工程建设中心">工程建设中心</option>
+              <option value="物流中心">物流中心</option>
+              <option value="战略客户中心">战略客户中心</option>
+              <option value="客户响应中心">客户响应中心</option>
+              <option value="无线中心">无线中心</option>
+              <option value="网络运维中心">网络运维中心</option>
+              <option value="客户体验管理部">客户体验管理部</option>
+            </optgroup>
+          </select>
         </div>
         <div class="field">
           <label for="nameInput">姓名</label>
@@ -336,7 +379,7 @@
         </div>
         <div id="loginError" role="alert"></div>
         <button type="submit" class="bigBtn">确认信息并继续</button>
-        <p class="privacyNote">部门、姓名仅用于学习完成登记，不用于考核或个人评价。本页面不验证身份，剧情选择和结局不上传，播放故障仅作匿名统计。网络异常时，相关记录将暂存本机并自动重试。使用公用设备时，请在结束后点击“切换人员”。保存期限及负责人以组织方告知为准。</p>
+        <p class="privacyNote">单位/部门、姓名仅用于学习完成登记，不用于考核或个人评价。本页面不验证身份，剧情选择和结局不上传，播放故障仅作匿名统计。网络异常时，相关记录将暂存本机并自动重试。使用公用设备时，请在结束后点击“切换人员”。保存期限及负责人以组织方告知为准。</p>
       </form>
     </div>
 

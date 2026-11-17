@@ -18,7 +18,7 @@ function throws(input, expected, name) {
 
 eq(Participant.normalize({ department: "  党建工作部  ", name: "  张  晓婷 " }),
   { department: "党建工作部", name: "张 晓婷" }, "去除首尾空白并合并中间空白");
-throws({ department: "", name: "张三" }, "请填写部门名称", "部门必填");
+throws({ department: "", name: "张三" }, "请选择单位/部门", "单位/部门必选");
 throws({ department: "党建工作部", name: "" }, "请填写姓名", "姓名必填");
 throws({ department: "党建工作部", name: "张" }, "姓名至少需要 2 个字符", "姓名至少两个字符");
 throws({ department: "=HYPERLINK()", name: "张三" }, "部门和姓名不能以 = + - @ 开头，也不能包含 < >", "拒绝公式注入");

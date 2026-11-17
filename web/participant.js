@@ -7,7 +7,7 @@
   function normalize(input) {
     const department = String(input && input.department || "").trim().replace(/\s+/g, " ");
     const name = String(input && input.name || "").trim().replace(/\s+/g, " ");
-    if (!department) throw new Error("请填写部门名称");
+    if (!department) throw new Error("请选择单位/部门");
     if (!name) throw new Error("请填写姓名");
     const unsafe = /^[=+\-@\t\r]|[<>]/;
     if (unsafe.test(department) || unsafe.test(name)) throw new Error("部门和姓名不能以 = + - @ 开头，也不能包含 < >");
