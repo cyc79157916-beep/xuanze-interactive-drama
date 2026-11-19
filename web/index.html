@@ -119,6 +119,7 @@
   #startOverlay h1 { margin: 13px 0 16px; font-size: 46px; line-height: 1.25; letter-spacing: 5px; }
   #startOverlay p { color: var(--muted); font-size: 15px; line-height: 1.8; }
   #startOverlay #participantGreeting { margin-bottom: 10px; color: var(--text); font-size: 16px; }
+  #startBtn { display: block; margin: 0 auto; }
   .startIntro { margin-bottom: 28px; }
 
   #choiceOverlay { inset: auto 0 0; z-index: 20; min-height: 43%; max-height: 48%; padding: 20px 28px 24px;
@@ -214,7 +215,6 @@
     .privacyNote { margin-top: 12px; }
     .startCard { padding: 32px 26px; }
     #startOverlay h1 { font-size: 34px; letter-spacing: 3px; }
-    #startChangeUserBtn { display: block; margin: 12px auto 0; }
     #choiceOverlay { min-height: 0; max-height: 56%; padding: 12px 16px 16px; justify-content: flex-start;
       border-top: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
     #choiceOverlay::before { content: ""; flex: 0 0 4px; align-self: center; width: 42px; height: 4px;
@@ -296,7 +296,6 @@
     #startOverlay #participantGreeting { margin-bottom: 2px; font-size: 13px; }
     .startIntro { margin-bottom: 6px; }
     #startBtn { min-height: 44px; padding: 6px 28px; }
-    #startChangeUserBtn { display: inline-block; margin: 0 0 0 8px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -380,7 +379,7 @@
         </div>
         <div id="loginError" role="alert"></div>
         <button type="submit" class="bigBtn">确认信息并继续</button>
-        <p class="privacyNote">单位/部门、姓名仅用于学习完成登记，不用于考核或个人评价。本页面不验证身份，剧情选择和结局不上传，播放故障仅作匿名统计。网络异常时，相关记录将暂存本机并自动重试。使用公用设备时，请在结束后点击“切换人员”。保存期限及负责人以组织方告知为准。</p>
+        <p class="privacyNote">单位/部门、姓名仅用于学习完成登记，不用于考核或个人评价。本页面不验证身份，剧情选择和结局不上传，播放故障仅作匿名统计。为减少集中代学，本页面会生成浏览器设备编号并与登记人员绑定；不采集 IP 或硬件信息，也不作为考核依据。网络异常时，相关记录将暂存本机并自动重试。使用公用设备时，请在结束后点击“切换人员”。保存期限及负责人以组织方告知为准。</p>
       </form>
     </div>
 
@@ -391,7 +390,6 @@
         <p id="participantGreeting"></p>
         <p class="startIntro">你的选择，将影响她的故事走向和最终结局<br>本片人物、情节均为虚构，画面及声音由 AI 合成<br>建议横屏观看并佩戴耳机<br>全程约消耗 150–180 MB 流量，建议连接 Wi-Fi</p>
         <button id="startBtn" class="bigBtn">开始观看</button>
-        <button id="startChangeUserBtn" class="ctrlBtn">切换人员</button>
       </div>
     </div>
 
@@ -450,12 +448,13 @@
   </div>
 </div>
 
-<script src="config.js?v=20261116-release15"></script>
-<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261116-release15"></script>
-<script src="cloud-client.js?v=20261116-release15"></script>
-<script src="event-store.js?v=20261116-release15"></script>
-<script src="participant.js?v=20261116-release15"></script>
-<script src="engine.js?v=20261116-release15"></script>
-<script src="player.js?v=20261116-release15"></script>
+<script src="config.js?v=20261118-release20"></script>
+<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261118-release20"></script>
+<script src="cloud-client.js?v=20261118-release20"></script>
+<script src="event-store.js?v=20261118-release20"></script>
+<script src="participant.js?v=20261118-release20"></script>
+<script src="engine.js?v=20261118-release20"></script>
+<script src="device-binding.js?v=20261118-release20"></script>
+<script src="player.js?v=20261118-release20"></script>
 </body>
 </html>

@@ -34,9 +34,9 @@
      "style": "place"
     },
     {
-     "start": 0.43,
-     "end": 3.11,
-     "text": "小王找了好几个网格经理冲数据。",
+     "start": 0.32,
+     "end": 2.26,
+     "text": "小王用假资料冲数据。",
      "style": "dialogue"
     }
    ],
@@ -44,7 +44,7 @@
     {
      "file": "ep3_1a-1.mp4",
      "start": 0,
-     "gain_db": 0.3
+     "gain_db": 0.5
     }
    ],
    "cut": 4.2

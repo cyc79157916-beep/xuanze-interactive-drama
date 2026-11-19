@@ -64,6 +64,7 @@ eq(story.endings["⑧"], "错上加错", "结局⑧使用非刑罚加重式标�
 eq(story.ending_info["①"].result, "未给予处分；完成全部业绩任务；获得四季度业绩奖金", "结局①完成任务并获得奖金");
 eq(Object.keys(story.ending_info).length, 9, "九种结局均有处理结果和法条说明");
 eq(Object.entries(story.endings).every(([e]) => story.ending_info[e].result && story.ending_info[e].law), true, "九种结局的 result/law 均非空");
+eq(story.nodes.c3.options[1].label, "挂断电话，留存来电记录", "选择③拒绝出售信息后保留线索");
 eq(story.ending_info["⑨"].result.includes("卖信息"), false, "结局⑨清白线不显示卖信息处理");
 eq(story.ending_info["⑨"].result_by_line.S.includes("有期徒刑8个月"), true, "结局⑨卖信息线显示对应处理");
 eq(story.ending_info["⑨"].result_by_line.S.includes("提供客户资料线索移送"), false, "结局⑨卖信息线不混入刷单线处理");

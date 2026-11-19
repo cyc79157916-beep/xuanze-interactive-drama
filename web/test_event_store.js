@@ -62,6 +62,10 @@ assert.deepStrictEqual([
   EventStore.read(legacy, "identity")[0].event_id,
   EventStore.read(legacy, "anonymous")[0].event_id
 ], legacyIds);
+EventStore.sanitize(legacy, "device-1");
+assert.strictEqual(EventStore.read(legacy, "identity")[0].device_id, "device-1");
+EventStore.sanitize(legacy, "device-2");
+assert.strictEqual(EventStore.read(legacy, "identity")[0].device_id, "device-1");
 
 (async () => {
   const flushing = memoryStorage();
@@ -98,5 +102,5 @@ assert.deepStrictEqual([
     EventStore.append(concurrent, second);
   });
   assert.deepStrictEqual(EventStore.read(concurrent, "identity"), [second]);
-  console.log("本机学习记录测试：36 项通过，0 失败");
+  console.log("本机学习记录测试：38 项通过，0 失败");
 })().catch(error => { console.error(error.message); process.exit(1); });

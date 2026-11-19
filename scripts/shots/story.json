@@ -42,10 +42,10 @@
     "c3":      {"type": "choice", "ep": 2, "no": "③", "prompt": "对方提出购买客户信息，她会怎么做？",
                 "options": [
                   {"label": "挂断电话，向公司报告", "score": 15, "set": {"report": 1}, "to": "e2_03Qa"},
-                  {"label": "挂断电话，不再理会", "score": 0, "to": "e2_03Qb"},
+                  {"label": "挂断电话，留存来电记录", "score": 0, "to": "e2_03Qb"},
                   {"label": "添加对方微信，出售客户名单", "score": -40, "set": {"line": "S"}, "to": "e2_03Qc"}]},
     "e2_03Qa": {"ep": 2, "sec": 6, "title": "挂断并报告", "next": "e2_04"},
-    "e2_03Qb": {"ep": 2, "sec": 5,  "title": "挂断不理", "next": "e2_04"},
+    "e2_03Qb": {"ep": 2, "sec": 5,  "title": "挂断并留存线索", "next": "e2_04"},
     "e2_03Qc": {"ep": 2, "sec": 11, "title": "加微信，卖了 300 条信息（卖信息线）", "next": "e2_04"},
     "e2_04":   {"ep": 2, "sec": 12, "title": "街坊邻里聚餐", "next": "c4"},
     "c4":      {"type": "choice", "ep": 2, "no": "④", "prompt": "面对劝酒，她会怎么选？",

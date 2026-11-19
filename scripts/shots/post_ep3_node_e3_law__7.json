@@ -33,14 +33,14 @@
     },
     {
      "start": 0.3,
-     "end": 4.78,
-     "text": "一错再错，就再也回不了头。",
+     "end": 7.58,
+     "text": "一错再错，只会让代价越来越沉重。",
      "style": "narration"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/f2fe130ec9457620.mp3",
+     "file": "audio/lint/3ad260c881f4906b.mp3",
      "start": 0.3
     }
    ],

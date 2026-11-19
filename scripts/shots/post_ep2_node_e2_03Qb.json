@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_03Qb.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -23,8 +26,8 @@
    "look": "neutral",
    "subtitles": [
     {
-     "start": 0.26,
-     "end": 1.75,
+     "start": 0.66,
+     "end": 2.15,
      "text": "不需要，谢谢。",
      "style": "dialogue"
     }
@@ -33,7 +36,7 @@
     {
      "file": "ep2_03Qb-1.mp4",
      "start": 0,
-     "gain_db": -4.3
+     "gain_db": -3.5
     }
    ]
   }

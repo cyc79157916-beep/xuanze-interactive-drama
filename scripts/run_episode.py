@@ -149,7 +149,7 @@ def build_prompt(shot: dict):
             if who not in voice_of:
                 path, sec, _ = tts_client.speak_cached(line["text"], who, line.get("emotion"))
                 if sec < 2:
-                    path = pad_audio(path, 2.3)      # H3 要求参考音频 ≥ 2 秒，短台词（如"大家都这么做！"）后面补静音
+                    path = pad_audio(path, 2.3)      # H3 要求参考音频 ≥ 2 秒，短台词（如"我办事，你放心！"）后面补静音
                 elif sec > 15:
                     raise SystemExit(f"{shot['id']} {who} 的参考音频 {sec:.2f}s，超过 15 秒")
                 audios.append(path)

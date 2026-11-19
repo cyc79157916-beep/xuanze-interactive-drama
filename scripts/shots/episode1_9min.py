@@ -171,7 +171,7 @@ natural lighting, casual conversation pose, realistic style
             },
             {
                 "character": "李娜",
-                "text": "找几个熟人，挂个宽带套餐，过了考核期再退。反正系统查不出来。",
+                "text": "我教你个窍门，你可别告诉别人：找几个熟人，挂个宽带套餐，过了考核期再退。",
                 "emotion": "sly"
             }
         ],
@@ -298,7 +298,7 @@ realistic detailed face showing cunning friendliness
         "audio_bg": "office_daytime_ambience.mp3",
         "dialogue": {
             "character": "小王",
-            "text": "我这边有些'资源'，可以帮你冲一冲数据。就是找几个配合户，挂个宽带套餐，过了考核期再退掉。反正系统查不出来，好多人都这么干。",
+            "text": "我这边有些'资源'，可以帮你冲一冲数据。我教你个办法，你可别告诉别人：找几个配合户，挂个宽带套餐，过了考核期再退掉。",
             "emotion": "persuasive"
         },
         "voiceover": None,
@@ -325,7 +325,7 @@ realistic detailed face showing hesitation and moral struggle
             },
             {
                 "character": "小王",
-                "text": "哎呀，大家都这么做！你要是不做，业绩垫底，扣了钱，房贷怎么办？我微信联系你。",
+                "text": "我办事，你放心！你要是不做，业绩垫底，扣了钱，房贷怎么办？我微信联系你。",
                 "emotion": "persuasive"
             }
         ],
@@ -425,7 +425,7 @@ showing insomnia and inner turmoil, realistic night scene
         "dialogue": None,
         "voiceover": {
             "character": "张晓婷",
-            "text": "（内心独白）片区经理的批评……老公说扣了2000块……婆婆说降压药快吃完了……小王说大家都这么干……",
+            "text": "（内心独白）片区经理的批评……老公说扣了2000块……婆婆说降压药快吃完了……小王说我办事你放心……",
             "emotion": "anxious"
         },
         "subtitle": "晚上，张晓婷躺在床上，翻来覆去睡不着"
@@ -448,7 +448,7 @@ realistic detailed face, cinematic style, 4K quality
         "voiceover": [
             {
                 "character": "张晓婷",
-                "text": "就挂几个……应该没事吧？反正过了考核期就退……大家都这么做……就这一次……",
+                "text": "就挂几个……应该没事吧？反正过了考核期就退……就这一次……",
                 "emotion": "self-convincing"
             },
             {

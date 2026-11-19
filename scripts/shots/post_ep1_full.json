@@ -56,7 +56,7 @@
     "attack": 25,
     "release": 600
    },
-   "end": 195.842
+   "end": 195.8
   }
  ],
  "tables": {
@@ -294,9 +294,9 @@
    "look": "cool",
    "subtitles": [
     {
-     "start": 2.13,
+     "start": 1.92,
      "end": 5.0,
-     "text": "找几个熟人挂宽带，过了考核期再退。",
+     "text": "我教你个窍门，找熟人挂宽带。",
      "style": "dialogue"
     }
    ],
@@ -304,7 +304,7 @@
     {
      "file": "ep1_1-08.mp4",
      "start": 0,
-     "gain_db": 1.1
+     "gain_db": 11.0
     }
    ]
   },
@@ -332,9 +332,9 @@
    "look": "cool",
    "subtitles": [
     {
-     "start": 2.35,
-     "end": 4.82,
-     "text": "系统查不出来，大家都这么干。",
+     "start": 1.42,
+     "end": 4.35,
+     "text": "过了考核期再退，你可别告诉别人。",
      "style": "dialogue"
     }
    ],
@@ -342,7 +342,7 @@
     {
      "file": "ep1_1-10.mp4",
      "start": 0,
-     "gain_db": 0.1
+     "gain_db": 2.2
     }
    ]
   },
@@ -563,16 +563,21 @@
    "look": "neutral",
    "subtitles": [
     {
-     "start": 0.33,
-     "end": 3.65,
+     "start": 0.3,
+     "end": 2.94,
      "text": "行！那你帮我办吧！",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
+     "file": "ep1_3-04.mp4",
+     "start": 0,
+     "gain_db": 0
+    },
+    {
      "file": "audio/lint/d56c1e97f2fb4fe1.mp3",
-     "start": 0.33
+     "start": 0.3
     }
    ]
   },
@@ -687,14 +692,14 @@
    "subtitles": [
     {
      "start": 0.29,
-     "end": 2.36,
+     "end": 2.35,
      "text": "这……不合规吧？",
      "style": "dialogue"
     },
     {
-     "start": 3.91,
-     "end": 5.16,
-     "text": "大家都这么做！",
+     "start": 4.16,
+     "end": 5.59,
+     "text": "我办事，你放心！",
      "style": "dialogue"
     }
    ],
@@ -702,7 +707,7 @@
     {
      "file": "ep1_4-05.mp4",
      "start": 0,
-     "gain_db": -5.8
+     "gain_db": -5.5
     }
    ]
   },
@@ -952,13 +957,13 @@
     {
      "start": 3.0,
      "end": 4.0,
-     "text": "大家都这么做！",
+     "text": "我办事，你放心！",
      "style": "dialogue"
     },
     {
      "start": 4.0,
      "end": 5.0,
-     "text": "过了考核期再退。",
+     "text": "我教你个窍门。",
      "style": "dialogue"
     }
    ],
@@ -982,13 +987,13 @@
      "echo": true
     },
     {
-     "file": "audio/lint/0836ececff6c21e8.mp3",
+     "file": "audio/lint/27409e904ccd908f.mp3",
      "start": 3.05,
      "gain_db": -3,
      "echo": true
     },
     {
-     "file": "audio/lint/32374ef9fb2d0d61.mp3",
+     "file": "audio/lint/186a37e4566dfeb7.mp3",
      "start": 4.05,
      "gain_db": -3,
      "echo": true

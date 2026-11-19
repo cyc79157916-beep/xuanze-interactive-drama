@@ -408,7 +408,7 @@ def merge(clip, extra):
     return clip
 
 
-def clip_seconds(video, trim=0.0):
+def clip_seconds(video, trim=0.0, cut=0.0):
     """片段实际时长（H3 的 5 秒镜头实际是 5.17 秒，6 秒是 6.59 秒），用来排背景乐"""
     import cv2
     cwd = os.getcwd()
@@ -420,8 +420,8 @@ def clip_seconds(video, trim=0.0):
     finally:
         os.chdir(cwd)
     seconds = n / fps - trim
-    if clip.get("cut"):
-        seconds = min(seconds, clip["cut"])
+    if cut:
+        seconds = min(seconds, cut)
     return seconds
 
 
@@ -429,7 +429,7 @@ def bgm_by_segment(clips, segs, table):
     """按段落切换背景乐：table = {"1": "bgm_tense", "2": "bgm_sad"}，相邻同曲目的段合并成一条，段与段之间交叉淡变"""
     out, t = [], 0.0
     for clip, seg in zip(clips, segs):
-        dur = clip_seconds(clip["video"], clip.get("trim", 0)) + clip.get("hold", 0)
+        dur = clip_seconds(clip["video"], clip.get("trim", 0), clip.get("cut", 0)) + clip.get("hold", 0)
         name = table.get(str(seg), DEFAULT_BGM[0]["file"].split("/")[-1][:-4])
         if out and out[-1]["_name"] == name:
             out[-1]["end"] = round(t + dur, 3)

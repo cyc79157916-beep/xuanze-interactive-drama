@@ -15,7 +15,7 @@ OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
 ZIP = RELEASE_ROOT / "选择-Workbuddy公网发布包.zip"
-VERSION = "20261116-release15"
+VERSION = "20261118-release20"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -38,7 +38,7 @@ DEPLOYMENT = """# 《选择》Workbuddy 部署与数据接口说明
 
 - 68 条正式视频：第一集 1 条、第二集 28 条、第三集 39 条路径变体。
 - 64 条观看路径、9 种结局。
-- 人员登记字段：部门名称、姓名。
+- 人员登记字段：单位/部门、姓名及浏览器生成的随机设备编号；不采集 IP 或硬件信息。
 - 发布包不提供调试跳段、S 键跳段或指定节点入口。
 
 ## 上传到 Workbuddy
@@ -53,7 +53,7 @@ DEPLOYMENT = """# 《选择》Workbuddy 部署与数据接口说明
 
 ## 人员信息与数据统计
 
-页面通过官方 WorkBuddy Cloud SDK 写入本应用云数据库，不包含数据库账号或管理密钥。`web/config.js` 仅保存云服务工具返回的 publicConfig。实名登记事件写入 `training_identity_events`，匿名播放错误写入 `training_anonymous_events`；两张表对浏览器仅开放新增，不开放查询、修改或删除。本版本不用于员工考核，不验证人员身份。
+页面通过官方 WorkBuddy Cloud SDK 写入本应用云数据库，不包含数据库账号或管理密钥。`web/config.js` 仅保存云服务工具返回的 publicConfig。实名登记事件写入 `training_identity_events` 并携带随机设备编号，匿名播放错误写入 `training_anonymous_events`；设备绑定通过 `register_training_device` 服务端函数登记，绑定表不向浏览器开放查询。本版本不用于员工考核，不验证人员身份。
 
 个人选择和结局不上传。所有允许上报的事件先保存到本机 `localStorage`，发送成功后才逐条删除；旧队列会在补传前清除选择、结局和实名剧情路径。网络恢复或下次打开时按指数退避重试，结局页显示完成登记状态和核对编号。人员会话使用 `sessionStorage`；播放进度及人员匹配信息仅保存在本机 `localStorage`。结局页的导出和清除仅处理当前人员的完成登记，不影响其他人员待发送事件，也不会删除已入库的云端事件。
 
@@ -64,7 +64,7 @@ DEPLOYMENT = """# 《选择》Workbuddy 部署与数据接口说明
 - `video_error`：视频加载失败，使用独立匿名会话，只含节点和错误码，时间仅保留日期。
 - `session_completed`：片尾开始时登记完成，含部门和姓名，`data` 仅为 `{ "completed": true }`。
 
-部门和姓名仅用于学习完成登记，不作为考核或个人评价依据。启用云端上报前，必须由负责人明确保存期限、数据负责人和访问权限，并同步更新页面告知。正式开放前还需清理历史实名路径、个人选择、结局及测试数据。
+单位/部门、姓名和设备编号用于学习登记及减少集中代学，不作为考核或个人评价依据，不采集 IP 或硬件指纹。启用云端上报前，必须由负责人明确保存期限、数据负责人和访问权限，并同步更新页面告知。
 
 云端请求超时为 15 秒，失败不阻断观看。两张云端表都必须有 `event_id` 字段，并对 `event_id` 建唯一索引去重。正式开放前需用真实页面确认完成登记和匿名错误已入库，且个人选择、结局和剧情节点没有入库。
 
@@ -80,6 +80,7 @@ DEPLOYMENT = """# 《选择》Workbuddy 部署与数据接口说明
   "session_id": "浏览器生成的随机会话ID",
   "story_title": "选择 · 警示教育互动短剧",
   "data": { "completed": true },
+  "device_id": "浏览器生成的随机设备编号",
   "participant": { "department": "党建工作部", "name": "张三" }
 }
 ```
@@ -113,7 +114,7 @@ def check_versions():
     assert config.count(f'releaseVersion: "{VERSION}"') == 1, "config.js 版本号与发布脚本不一致"
     assert player.count(f'{{ releaseVersion: "{VERSION}" }}') == 1, "player.js 回退版本号不一致"
     scripts = ("config.js", "vendor/workbuddy-cloud-sdk.global.js", "cloud-client.js",
-               "event-store.js", "participant.js", "engine.js", "player.js")
+               "event-store.js", "participant.js", "engine.js", "device-binding.js", "player.js")
     for name in scripts:
         assert f'{name}?v={VERSION}' in index, f"index.html 资源版本号不一致：{name}"
     assert index.count("?v=") == len(scripts), "index.html 存在未统一检查的资源版本号"
@@ -129,6 +130,7 @@ def main():
         ["node", "web/test_participant.js"],
         ["node", "web/test_event_store.js"],
         ["node", "web/test_cloud_client.js"],
+        ["node", "web/test_device_binding.js"],
     ]
     for command in checks:
         subprocess.run(command, cwd=ROOT, check=True)
@@ -146,7 +148,7 @@ def main():
     if DEST.exists():
         shutil.rmtree(DEST)
     DEST.mkdir(parents=True)
-    for name in ("index.html", "engine.js", "player.js", "participant.js", "config.js", "event-store.js", "cloud-client.js"):
+    for name in ("index.html", "engine.js", "player.js", "participant.js", "config.js", "event-store.js", "cloud-client.js", "device-binding.js"):
         copy(ROOT / "web" / name, f"web/{name}")
     story_source = json.loads((ROOT / "scripts" / "shots" / "story.json").read_text(encoding="utf-8"))
     assert story_source.get("title"), "剧情配置缺少顶层作品标题"

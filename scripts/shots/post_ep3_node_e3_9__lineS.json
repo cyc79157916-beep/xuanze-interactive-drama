@@ -161,8 +161,8 @@
    "subtitles": [
     {
      "start": 0.3,
-     "end": 4.74,
-     "text": "那天，王姐问我要不要叫代驾……",
+     "end": 5.78,
+     "text": "我本该叫代驾，却偏要侥幸开车……",
      "style": "inner"
     }
    ],
@@ -173,7 +173,7 @@
      "gain_db": 0
     },
     {
-     "file": "audio/lint/0f5f23960609fde8.mp3",
+     "file": "audio/lint/f2b968a27023b92d.mp3",
      "start": 0.3
     }
    ]

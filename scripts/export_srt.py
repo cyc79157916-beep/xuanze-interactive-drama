@@ -32,7 +32,7 @@ def main():
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     entries, t = [], 0.0
     for clip in spec["clips"]:
-        dur = bt.clip_seconds(clip["video"], clip.get("trim", 0)) + clip.get("hold", 0)
+        dur = bt.clip_seconds(clip["video"], clip.get("trim", 0), clip.get("cut", 0)) + clip.get("hold", 0)
         for s in clip.get("subtitles", []):
             a, b = t + s["start"], t + min(s["end"], dur)
             if b > a:

@@ -8,7 +8,7 @@
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
   const PROGRESS_KEY = "chongci.playback.progress";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261116-release15" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261118-release20" };
   const ANONYMOUS_EVENTS = new Set(["video_error"]);
   const CHOICE_RECAP_TITLES = {
     "①": "刘阿姨的茶叶", "②": "客户资料", "③": "陌生来电", "④": "面对劝酒",
@@ -23,6 +23,7 @@
   let playT0 = 0;
   let lastPlaySecs = null;
   let participant = null;
+  let deviceId = null;
   let sessionId = null;
   let anonymousSessionId = null;
   let recapItems = [];
@@ -41,14 +42,14 @@
   let fullscreenWakeClick = false;
 
   async function init() {
-    EventStore.sanitize(window.localStorage);
+    deviceId = DeviceBinding.ensureDeviceId(window.localStorage);
+    EventStore.sanitize(window.localStorage, deviceId);
     $("startBtn").disabled = true;
     $("loginForm").addEventListener("submit", login);
     $("startBtn").addEventListener("click", startStory);
     $("restartBtn").addEventListener("click", restart);
     $("endRestartBtn").addEventListener("click", restart);
     $("changeUserBtn").addEventListener("click", changeUser);
-    $("startChangeUserBtn").addEventListener("click", changeUser);
     $("exportEventsBtn").addEventListener("click", exportLocalEvents);
     $("clearEventsBtn").addEventListener("click", clearLocalEvents);
     $("retryUploadBtn").addEventListener("click", () => queueFlush(true));
@@ -76,7 +77,10 @@
     document.addEventListener("keydown", showFullscreenUi);
     document.addEventListener("focusin", showFullscreenUi);
     handleFullscreenChange();
-    window.addEventListener("online", () => queueFlush(true));
+    window.addEventListener("online", () => {
+      if (participant) syncDeviceBinding().catch(error => showStorageStatus(error.message));
+      queueFlush(true);
+    });
     window.addEventListener("pagehide", () => {
       saveProgress();
       queueFlush(true);
@@ -132,6 +136,7 @@
     $("appTitle").textContent = story.title;
     reset();
     restoreSession();
+    await syncDeviceBinding();
     queueFlush();
   }
 
@@ -191,13 +196,14 @@
     }
   }
 
-  function login(event) {
+  async function login(event) {
     event.preventDefault();
     try {
       participant = Participant.normalize({
         department: $("departmentInput").value,
         name: $("nameInput").value
       });
+      await syncDeviceBinding();
       const kept = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null");
       sessionStorage.removeItem(PROGRESS_KEY);
       if (kept && kept.owner === ownerOf(participant) && story && story.nodes[kept.currentId]) {
@@ -216,6 +222,19 @@
       showStart();
     } catch (e) {
       $("loginError").textContent = e.message;
+    }
+  }
+
+  async function syncDeviceBinding() {
+    if (!participant) return;
+    const result = await DeviceBinding.bind(
+      window.localStorage,
+      participant,
+      payload => TrainingCloud.bindDevice(payload)
+    );
+    deviceId = result.binding.device_id;
+    if (result.cloudPending) {
+      showStorageStatus("设备绑定记录将在网络恢复后自动同步。");
     }
   }
 
@@ -314,7 +333,10 @@
       story_title: story ? story.title : "选择 · 警示教育互动短剧",
       data: event === "session_completed" ? { completed: true } : data || {}
     };
-    if (!anonymous) payload.participant = participant;
+    if (!anonymous) {
+      payload.participant = participant;
+      payload.device_id = deviceId || DeviceBinding.ensureDeviceId(window.localStorage);
+    }
     const stored = saveLocalEvent(payload);
     if (event === "session_completed") {
       completionState = stored ? "pending" : "saving";
@@ -910,6 +932,13 @@
   }
 
   init().catch(error => {
+    if (error && error.code === "DEVICE_PERSON_MISMATCH") {
+      participant = null;
+      sessionId = null;
+      showLogin();
+      $("loginError").textContent = error.message;
+      return;
+    }
     if (error && error.code === "STORAGE_CORRUPTED") {
       retryAction = () => {
         if (!window.confirm("本机学习记录异常。确定清除异常记录并重新打开吗？")) return;

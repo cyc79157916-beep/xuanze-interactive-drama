@@ -1,6 +1,9 @@
 {
  "out": "final/ep2_e2_05a.mp4",
  "default_look": "neutral",
+ "variant": {
+  "ending": null
+ },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -24,8 +27,8 @@
    "subtitles": [
     {
      "start": 0.3,
-     "end": 3.16,
-     "text": "算了，不差这几十块。",
+     "end": 3.34,
+     "text": "喝酒不开车，我叫代驾。",
      "style": "inner"
     }
    ],
@@ -36,7 +39,7 @@
      "gain_db": 0
     },
     {
-     "file": "audio/lint/a4cefdd58ecc8436.mp3",
+     "file": "audio/lint/f1455ee1f0d0d0a8.mp3",
      "start": 0.3
     }
    ]

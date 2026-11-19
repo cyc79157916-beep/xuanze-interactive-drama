@@ -106,8 +106,8 @@
     },
     {
      "start": 0.3,
-     "end": 4.81,
-     "text": "守住了那么多回，输在了一杯酒上。",
+     "end": 5.35,
+     "text": "守住了那么多回，这次却酒后开了车。",
      "style": "inner"
     }
    ],
@@ -118,7 +118,7 @@
      "gain_db": 0
     },
     {
-     "file": "audio/lint/76fce55f8710e3bc.mp3",
+     "file": "audio/lint/ca28b948f5f22ae7.mp3",
      "start": 0.3
     }
    ]

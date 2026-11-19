@@ -7,7 +7,11 @@
 
   function createTrainingCloud(sdk, publicConfig) {
     if (!sdk || !publicConfig || !publicConfig.endpoint || !publicConfig.publishableKey) {
-      return { enabled: false, append: async () => { throw new Error("云服务未初始化"); } };
+      return {
+        enabled: false,
+        append: async () => { throw new Error("云服务未初始化"); },
+        bindDevice: async () => { throw new Error("云服务未初始化"); }
+      };
     }
     const cloud = sdk.createWorkBuddyCloud({
       endpoint: publicConfig.endpoint,
@@ -53,6 +57,7 @@
         if (!payload.participant) throw new Error("实名事件缺少人员信息");
         row.department = payload.participant.department;
         row.participant_name = payload.participant.name;
+        row.device_id = payload.device_id;
       }
       const table = anonymous ? "training_anonymous_events" : "training_identity_events";
       const { error } = await withTimeout(cloud.database.from(table).insert(row));
@@ -63,7 +68,17 @@
       return { ok: true, duplicate: false };
     }
 
-    return { enabled: true, append };
+    async function bindDevice(payload) {
+      const { data, error } = await withTimeout(cloud.database.rpc("register_training_device", {
+        p_device_id: payload.device_id,
+        p_department: payload.department,
+        p_participant_name: payload.participant_name
+      }));
+      if (error) throw error;
+      return data;
+    }
+
+    return { enabled: true, append, bindDevice };
   }
 
   return { createTrainingCloud };

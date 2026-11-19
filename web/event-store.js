@@ -57,13 +57,14 @@
     return Object.assign({}, event, { event_id: eventId });
   }
 
-  function sanitize(storage) {
+  function sanitize(storage, deviceId) {
     const identity = read(storage, "identity")
       .filter(event => !FORBIDDEN_EVENTS.has(event.event))
       .map(event => event.event === "session_completed"
         ? Object.assign({}, event, { data: { completed: true } })
         : event)
-      .map(withEventId);
+      .map(withEventId)
+      .map(event => !event.device_id && deviceId ? Object.assign({}, event, { device_id: deviceId }) : event);
     const anonymous = read(storage, "anonymous")
       .filter(event => event.event === "video_error")
       .map(withEventId);
