@@ -1,0 +1,188 @@
+{
+ "out": "review/ep1_inducement_li_na.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0.0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   },
+   "end": 25.083
+  }
+ ],
+ "tables": {
+  "ranking": {
+   "title": "各网格业绩排名",
+   "header": [
+    "排名",
+    "姓名",
+    "宽带",
+    "流量扩容",
+    "完成率"
+   ],
+   "col_widths": [
+    1,
+    1.5,
+    1,
+    1.4,
+    1.4
+   ],
+   "rows": [
+    [
+     1,
+     "李娜",
+     45,
+     38,
+     "75%"
+    ],
+    [
+     2,
+     "王芳",
+     38,
+     32,
+     "65%"
+    ],
+    [
+     3,
+     "赵强",
+     35,
+     30,
+     "60%"
+    ],
+    [
+     4,
+     "张晓婷",
+     18,
+     22,
+     "38%"
+    ],
+    [
+     5,
+     "刘明",
+     16,
+     20,
+     "35%"
+    ]
+   ],
+   "highlight_rows": [
+    3
+   ]
+  }
+ },
+ "clips": [
+  {
+   "video": "ep1_1-07.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 1.52,
+     "end": 3.56,
+     "text": "晓婷，你就是太老实了。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-07.mp4",
+     "start": 0,
+     "gain_db": -0.7,
+     "seek": 0.75
+    },
+    {
+     "file": "audio/sfx/footsteps.wav",
+     "start": 0.1,
+     "gain_db": -16
+    }
+   ],
+   "trim": 0.75
+  },
+  {
+   "video": "ep1_1-08.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 1.92,
+     "end": 5.0,
+     "text": "我教你个窍门，找熟人挂宽带。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-08.mp4",
+     "start": 0,
+     "gain_db": 11.0
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-09.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.58,
+     "end": 2.88,
+     "text": "这……不合规吧？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-09.mp4",
+     "start": 0,
+     "gain_db": -4.9
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-10.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 1.42,
+     "end": 4.35,
+     "text": "过了考核期再退，你可别告诉别人。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-10.mp4",
+     "start": 0,
+     "gain_db": 2.2
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-11.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.23,
+     "end": 2.42,
+     "text": "你不做，季度目标怎么办？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-11.mp4",
+     "start": 0,
+     "gain_db": 1.1
+    },
+    {
+     "file": "audio/sfx/heels_away.wav",
+     "start": 3.2,
+     "gain_db": -10
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "out": "review/ep1_manager_flashback.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_sad.wav",
+   "start": 0.0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   },
+   "end": 5.042
+  }
+ ],
+ "tables": {
+  "ranking": {
+   "title": "各网格业绩排名",
+   "header": [
+    "排名",
+    "姓名",
+    "宽带",
+    "流量扩容",
+    "完成率"
+   ],
+   "col_widths": [
+    1,
+    1.5,
+    1,
+    1.4,
+    1.4
+   ],
+   "rows": [
+    [
+     1,
+     "李娜",
+     45,
+     38,
+     "75%"
+    ],
+    [
+     2,
+     "王芳",
+     38,
+     32,
+     "65%"
+    ],
+    [
+     3,
+     "赵强",
+     35,
+     30,
+     "60%"
+    ],
+    [
+     4,
+     "张晓婷",
+     18,
+     22,
+     "38%"
+    ],
+    [
+     5,
+     "刘明",
+     16,
+     20,
+     "35%"
+    ]
+   ],
+   "highlight_rows": [
+    3
+   ]
+  }
+ },
+ "clips": [
+  {
+   "video": "ep1_5-02.mp4",
+   "look": "night",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 1.0,
+     "text": "绩效会受影响。",
+     "style": "dialogue"
+    },
+    {
+     "start": 1.0,
+     "end": 2.0,
+     "text": "再忙也要记得吃饭。",
+     "style": "dialogue"
+    },
+    {
+     "start": 2.0,
+     "end": 3.0,
+     "text": "早点休息。",
+     "style": "dialogue"
+    },
+    {
+     "start": 3.0,
+     "end": 4.0,
+     "text": "我办事，你放心！",
+     "style": "dialogue"
+    },
+    {
+     "start": 4.0,
+     "end": 5.0,
+     "text": "我教你个窍门。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/9c6e8b92ff177e06.mp3",
+     "start": 0.05,
+     "gain_db": -3,
+     "echo": true
+    },
+    {
+     "file": "audio/lint/c943dd8850c67d2c.mp3",
+     "start": 1.05,
+     "gain_db": -3,
+     "echo": true
+    },
+    {
+     "file": "audio/lint/04939e6e4dce223e.mp3",
+     "start": 2.05,
+     "gain_db": -3,
+     "echo": true
+    },
+    {
+     "file": "audio/lint/27409e904ccd908f.mp3",
+     "start": 3.05,
+     "gain_db": -3,
+     "echo": true
+    },
+    {
+     "file": "audio/lint/186a37e4566dfeb7.mp3",
+     "start": 4.05,
+     "gain_db": -3,
+     "echo": true
+    },
+    {
+     "file": "audio/sfx/clock_fast.wav",
+     "start": 0.0,
+     "gain_db": -10
+    },
+    {
+     "file": "audio/sfx/heartbeat.wav",
+     "start": 0.0,
+     "gain_db": -14
+    }
+   ]
+  }
+ ]
+}

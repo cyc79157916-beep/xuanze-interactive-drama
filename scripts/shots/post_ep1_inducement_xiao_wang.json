@@ -1,0 +1,390 @@
+{
+ "out": "review/ep1_inducement_xiao_wang.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0.0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   },
+   "end": 45.583
+  }
+ ],
+ "tables": {
+  "ranking": {
+   "title": "各网格业绩排名",
+   "header": [
+    "排名",
+    "姓名",
+    "宽带",
+    "流量扩容",
+    "完成率"
+   ],
+   "col_widths": [
+    1,
+    1.5,
+    1,
+    1.4,
+    1.4
+   ],
+   "rows": [
+    [
+     1,
+     "李娜",
+     45,
+     38,
+     "75%"
+    ],
+    [
+     2,
+     "王芳",
+     38,
+     32,
+     "65%"
+    ],
+    [
+     3,
+     "赵强",
+     35,
+     30,
+     "60%"
+    ],
+    [
+     4,
+     "张晓婷",
+     18,
+     22,
+     "38%"
+    ],
+    [
+     5,
+     "刘明",
+     16,
+     20,
+     "35%"
+    ]
+   ],
+   "highlight_rows": [
+    3
+   ]
+  }
+ },
+ "clips": [
+  {
+   "video": "ep1_4-01.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "当天下午",
+     "style": "place"
+    },
+    {
+     "start": 1.99,
+     "end": 5.0,
+     "text": "晓婷姐，听说你这个月业绩有点紧张？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_4-01.mp4",
+     "start": 0,
+     "gain_db": -0.3
+    }
+   ]
+  },
+  {
+   "video": "ep1_4-02.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 2.23,
+     "end": 4.89,
+     "text": "是啊……还差得远呢。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_4-02.mp4",
+     "start": 0,
+     "gain_db": -2.1
+    }
+   ]
+  },
+  {
+   "video": "ep1_4-03.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 2.2,
+     "end": 5.0,
+     "text": "我这边有些“资源”，可以帮你冲一冲数据。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_4-03.mp4",
+     "start": 0,
+     "gain_db": 1.5
+    }
+   ]
+  },
+  {
+   "video": "ep1_4-04.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.31,
+     "end": 3.18,
+     "text": "找几个“配合户”挂宽带，业绩算你的。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_4-04.mp4",
+     "start": 0,
+     "gain_db": 2.0
+    }
+   ]
+  },
+  {
+   "video": "ep1_4-05.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.29,
+     "end": 2.35,
+     "text": "这……不合规吧？",
+     "style": "dialogue"
+    },
+    {
+     "start": 4.16,
+     "end": 5.59,
+     "text": "我办事，你放心！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_4-05.mp4",
+     "start": 0,
+     "gain_db": -5.5
+    }
+   ]
+  },
+  {
+   "video": "ep1_4-06.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.67,
+     "end": 5.05,
+     "text": "李娜上个月就是这么冲的。你不做，目标怎么办？",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_4-06.mp4",
+     "start": 0,
+     "gain_db": 1.6
+    }
+   ],
+   "flip": true
+  },
+  {
+   "video": "ep1_4-07.mp4",
+   "look": "neutral",
+   "subtitles": [
+    {
+     "start": 0.33,
+     "end": 2.43,
+     "text": "我……再想想。",
+     "style": "dialogue"
+    },
+    {
+     "start": 3.93,
+     "end": 5.61,
+     "text": "行，我微信联系你。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_4-07.mp4",
+     "start": 0,
+     "gain_db": -3.5
+    }
+   ]
+  },
+  {
+   "video": "ep1_4-08.mp4",
+   "look": "neutral",
+   "subtitles": [],
+   "audio": [
+    {
+     "file": "ep1_4-08.mp4",
+     "start": 0,
+     "gain_db": 0
+    }
+   ],
+   "screens": [
+    {
+     "notice": {
+      "app": "微信",
+      "sender": "小王",
+      "text": "晓婷姐，想好了随时找我",
+      "clock": "14:32",
+      "date": "10月14日 星期二"
+     },
+     "start": 1.9,
+     "fade_in": 0.25,
+     "end": 6,
+     "key": {
+      "bright": 70
+     },
+     "keyframes": [
+      {
+       "t": 0.0,
+       "quad": [
+        [
+         520,
+         209
+        ],
+        [
+         764,
+         153
+        ],
+        [
+         863,
+         581
+        ],
+        [
+         619,
+         638
+        ]
+       ]
+      },
+      {
+       "t": 1.25,
+       "quad": [
+        [
+         522,
+         210
+        ],
+        [
+         769,
+         154
+        ],
+        [
+         866,
+         582
+        ],
+        [
+         618,
+         638
+        ]
+       ]
+      },
+      {
+       "t": 1.917,
+       "quad": [
+        [
+         522,
+         218
+        ],
+        [
+         769,
+         162
+        ],
+        [
+         866,
+         589
+        ],
+        [
+         618,
+         645
+        ]
+       ]
+      },
+      {
+       "t": 2.5,
+       "quad": [
+        [
+         522,
+         226
+        ],
+        [
+         769,
+         170
+        ],
+        [
+         866,
+         597
+        ],
+        [
+         618,
+         653
+        ]
+       ]
+      },
+      {
+       "t": 3.75,
+       "quad": [
+        [
+         520,
+         230
+        ],
+        [
+         767,
+         173
+        ],
+        [
+         866,
+         601
+        ],
+        [
+         619,
+         658
+        ]
+       ]
+      },
+      {
+       "t": 5.125,
+       "quad": [
+        [
+         520,
+         230
+        ],
+        [
+         764,
+         175
+        ],
+        [
+         862,
+         601
+        ],
+        [
+         618,
+         657
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
