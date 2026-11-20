@@ -571,11 +571,6 @@
    ],
    "audio": [
     {
-     "file": "ep1_3-04.mp4",
-     "start": 0,
-     "gain_db": 0
-    },
-    {
      "file": "audio/lint/d56c1e97f2fb4fe1.mp3",
      "start": 0.3
     }

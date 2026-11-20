@@ -547,6 +547,7 @@
   "type": "h3",
   "look": "neutral",
   "native_audio": true,
+  "mute_native_audio": true,
   "characters": [
    "张晓婷",
    "王姐"

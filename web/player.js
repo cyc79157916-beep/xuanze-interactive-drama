@@ -8,7 +8,7 @@
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
   const PROGRESS_KEY = "chongci.playback.progress";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261118-release20" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261120-release22" };
   const ANONYMOUS_EVENTS = new Set(["video_error"]);
   const CHOICE_RECAP_TITLES = {
     "①": "刘阿姨的茶叶", "②": "客户资料", "③": "陌生来电", "④": "面对劝酒",
@@ -40,6 +40,7 @@
   let retryAttempt = 0;
   let fullscreenUiTimer = null;
   let fullscreenWakeClick = false;
+  let introSeen = false;
 
   async function init() {
     deviceId = DeviceBinding.ensureDeviceId(window.localStorage);
@@ -47,14 +48,17 @@
     $("startBtn").disabled = true;
     $("loginForm").addEventListener("submit", login);
     $("startBtn").addEventListener("click", startStory);
-    $("restartBtn").addEventListener("click", restart);
-    $("endRestartBtn").addEventListener("click", restart);
+    $("restartBtn").addEventListener("click", () => restart(false));
+    $("endRestartBtn").addEventListener("click", () => restart(false));
+    $("startSkipBtn").addEventListener("click", () => restart(true));
+    $("skipIntroBtn").addEventListener("click", () => restart(true));
     $("changeUserBtn").addEventListener("click", changeUser);
     $("exportEventsBtn").addEventListener("click", exportLocalEvents);
     $("clearEventsBtn").addEventListener("click", clearLocalEvents);
     $("retryUploadBtn").addEventListener("click", () => queueFlush(true));
     $("playPauseBtn").addEventListener("click", togglePlay);
     $("bigPlayBtn").addEventListener("click", () => $("video").play().catch(() => {}));
+    $("pauseIndicator").addEventListener("click", togglePlay);
     $("fullscreenBtn").addEventListener("click", fullscreen);
     $("retryBtn").addEventListener("click", () => retryAction());
     if (/iPhone|iPad|iPod/.test(navigator.userAgent)) hide($("fullscreenBtn"));
@@ -112,6 +116,7 @@
     };
     v.onplay = () => {
       hide($("bigPlayBtn"));
+      hide($("pauseIndicator"));
       updatePlayButton();
     };
     v.onpause = () => {
@@ -122,6 +127,7 @@
     v.onplaying = () => {
       hide($("loadingIndicator"));
       hide($("bigPlayBtn"));
+      hide($("pauseIndicator"));
       clearPlaybackWatchdog();
     };
     v.oncanplay = () => {
@@ -177,6 +183,7 @@
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
       participant = Participant.normalize(saved.participant);
       sessionId = saved.sessionId || newSessionId();
+      introSeen = Boolean(saved.introSeen);
       const rawProgress = localStorage.getItem(PROGRESS_KEY) || sessionStorage.getItem(PROGRESS_KEY);
       const progress = JSON.parse(rawProgress || "null");
       if (progress && (!progress.owner || progress.owner === ownerOf(participant)) && story.nodes[progress.currentId]) {
@@ -249,6 +256,7 @@
     hide($("recapOverlay"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
+    hide($("pauseIndicator"));
     hide($("skipBtn"));
     show($("loginOverlay"));
   }
@@ -262,7 +270,10 @@
     hide($("missingOverlay"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
+    hide($("pauseIndicator"));
     $("participantGreeting").textContent = `${participant.department} · ${participant.name}`;
+    if (introSeen && !savedProgress) show($("startSkipBtn"));
+    else hide($("startSkipBtn"));
     show($("startOverlay"));
     $("startBtn").focus();
     updateDebug();
@@ -284,6 +295,7 @@
     completionState = "idle";
     completionSent = false;
     completionEventId = null;
+    introSeen = false;
     if (story) reset();
     $("loginForm").reset();
     $("loginError").textContent = "";
@@ -304,7 +316,7 @@
       path = resume.path || [];
       anonymousSessionId = resume.anonymousSessionId || anonymousSessionId || newSessionId();
       completionSent = Boolean(resume.completionSent);
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true, introSeen }));
       go(resume.currentId, 0, Number(resume.currentTime) || 0);
       return;
     }
@@ -313,7 +325,7 @@
       sessionId = newSessionId();
       anonymousSessionId = newSessionId();
     }
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true, introSeen }));
     track("session_started");
     go((DEBUG && params.get("node")) || story.start);
   }
@@ -549,10 +561,10 @@
     updateDebug();
   }
 
-  function restart() {
+  function restart(skipIntro) {
     if (!story) return showLogin();
     if (currentId && !window.confirm("当前观看进度将被清除，确定重新开始吗？")) return;
-    ["startOverlay", "choiceOverlay", "missingOverlay", "recapOverlay", "endOverlay", "loadingIndicator", "bigPlayBtn"]
+    ["startOverlay", "choiceOverlay", "missingOverlay", "recapOverlay", "endOverlay", "loadingIndicator", "bigPlayBtn", "pauseIndicator"]
       .forEach(id => hide($(id)));
     localStorage.removeItem(PROGRESS_KEY);
     sessionStorage.removeItem(PROGRESS_KEY);
@@ -560,9 +572,9 @@
     reset();
     sessionId = newSessionId();
     anonymousSessionId = newSessionId();
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true, introSeen }));
     track("session_started");
-    go(story.start);
+    go(skipIntro && story.skip_intro ? story.skip_intro : story.start);
   }
 
   function go(id, depth, resumeTime) {
@@ -594,6 +606,7 @@
     hide($("recapOverlay"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
+    hide($("pauseIndicator"));
     if (!node || node.type) return;
     go(Engine.evalNext(node.next, state));
   }
@@ -627,6 +640,7 @@
     hide($("missingOverlay"));
     hide($("recapOverlay"));
     hide($("bigPlayBtn"));
+    hide($("pauseIndicator"));
     retryAction = retryVideo;
     $("retryBtn").textContent = "重试";
     saveProgress(Number(resumeTime) || 0);
@@ -672,7 +686,15 @@
   }
 
   function updatePlayButton() {
-    $("playPauseBtn").textContent = $("video").paused ? "播放" : "暂停";
+    const v = $("video");
+    $("playPauseBtn").textContent = v.paused ? "播放" : "暂停";
+    const node = story && currentId && story.nodes[currentId];
+    const overlayOpen = ["choiceOverlay", "loginOverlay", "startOverlay", "endOverlay", "missingOverlay"]
+      .some(id => !$(id).classList.contains("hidden"));
+    const pausedByUser = v.paused && v.currentSrc && !v.ended && node && !node.type && !overlayOpen
+      && $("bigPlayBtn").classList.contains("hidden");
+    if (pausedByUser) show($("pauseIndicator"));
+    else hide($("pauseIndicator"));
   }
 
   function isFullscreenView() {
@@ -759,6 +781,7 @@
     hide($("skipBtn"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
+    hide($("pauseIndicator"));
     $("missingText").textContent = DEBUG
       ? `「${node.title || id}」视频加载失败，可重试或跳过本段进行调试`
       : "视频暂时无法加载，请检查网络后重试。";
@@ -789,6 +812,7 @@
     hide($("skipBtn"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
+    hide($("pauseIndicator"));
     hide($("missingOverlay"));
     $("choiceTitle").textContent = `第${EP_CN[node.ep] || node.ep}集 · 选择${node.no}`;
     $("choicePrompt").textContent = node.prompt;
@@ -819,7 +843,7 @@
     const delta = res.score - score;
     score = res.score;
     state = res.state;
-    path.push({ no: node.no, prompt: node.prompt, label: opt.label, delta, crossed: (opt.score || 0) < 0 });
+    path.push({ no: node.no, prompt: node.prompt, label: opt.label, delta, crossed: Engine.isCrossed(opt) });
     hide($("choiceOverlay"));
     updateDebug();
     go(res.next);
@@ -844,6 +868,8 @@
 
   function showEnding() {
     sendCompletion();
+    introSeen = true;
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ participant, sessionId, started: true, introSeen }));
     clearPlaybackWatchdog();
     localStorage.removeItem(PROGRESS_KEY);
     sessionStorage.removeItem(PROGRESS_KEY);
@@ -854,6 +880,7 @@
     hide($("skipBtn"));
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
+    hide($("pauseIndicator"));
     const ec = state.ending;
     $("endTitle").textContent = ec ? `结局${ec} ${story.endings[ec] || ""}` : "剧终";
     $("endParticipant").textContent = participant ? `体验人员：${participant.department} · ${participant.name}` : "";
@@ -897,6 +924,7 @@
     clearPlaybackWatchdog();
     hide($("loadingIndicator"));
     hide($("bigPlayBtn"));
+    hide($("pauseIndicator"));
     hide($("loginOverlay"));
     $("missingText").textContent = msg;
     hide($("missingSkip"));

@@ -37,6 +37,14 @@ eq(Engine.applyOption(10, {}, { score: -40, to: "t" }, CFG).score, 0, "分数下
   eq(Engine.applyOption(60, { drink: 2 }, opt, CFG).next, "e2_05c", "c5 自己开：drink=2 → e2_05c（醉驾带走）");
 }
 
+/* ---- 越线选择回顾：饮酒本身不算，酒驾仍算 ---- */
+eq(Engine.isCrossed(story.nodes.c4.options[0]), false, "以茶代酒不算越线");
+eq(Engine.isCrossed(story.nodes.c4.options[1]), false, "只喝这一杯但未开车不算越线");
+eq(Engine.isCrossed(story.nodes.c4.options[2]), false, "一杯接一杯但未开车不算越线");
+eq(Engine.isCrossed(story.nodes.c5.options[0]), false, "喝酒后叫代驾不算越线");
+eq(Engine.isCrossed(story.nodes.c5.options[1]), true, "酒后自己开车仍算越线");
+eq(Engine.isCrossed(story.nodes.c1.options[0]), true, "未显式豁免的负分选项仍按越线处理");
+
 /* ---- r_e2end 三路 ---- */
 const r_e2end = story.nodes.r_e2end.next;
 eq(Engine.evalNext(r_e2end, { line: "D" }), "e2_06D", "r_e2end：line=D → 纪检谈话");
@@ -51,6 +59,7 @@ eq(Engine.evalNext(r_e3, { ...base, drink: 2, drive: 1, line: "S", confess: "C" 
 eq(Engine.evalNext(r_e3, { ...base, line: "S" }), "e3_3", "r_e3 规则2：卖信息线 → 结局③");
 eq(Engine.evalNext(r_e3, { ...base, line: "Q", drink: 1, drive: 1 }), "e3_2", "r_e3 规则3：清白线酒驾 → 结局②");
 eq(Engine.evalNext(r_e3, { ...base, line: "Q" }), "e3_1a", "r_e3 规则4：清白线 → 结局①");
+eq(Engine.evalNext(r_e3, { ...base, line: "Q", drink: 1, drive: 0 }), "e3_1a", "饮酒但未驾车仍到达结局①");
 eq(Engine.evalNext(r_e3, { ...base, line: "D", confess: "A", drink: 1, drive: 1 }), "e3_5", "r_e3 规则5：刷单线坦白+酒驾 → 结局⑤");
 eq(Engine.evalNext(r_e3, { ...base, line: "D", confess: "A" }), "e3_4", "r_e3 规则6：刷单线坦白 → 结局④");
 eq(Engine.evalNext(r_e3, { ...base, line: "D", confess: "B" }), "e3_hide", "r_e3 规则7：刷单线隐瞒 → 先问⑦");
@@ -58,6 +67,8 @@ eq(Engine.evalNext(r_e3, { ...base, line: "D", confess: "C" }), "e3_8", "r_e3 �
 eq(Engine.evalNext(r_e3, { ...base, drink: 2, drive: 1 }), "e3_9", "任务书用例：drink=2 且 drive=1 → e3_9");
 
 eq(story.title, "选择 · 警示教育互动短剧", "作品使用中性片名及完整说明");
+eq(story.nodes[story.skip_intro], story.nodes.c1, "二刷跳过背景后直接到达第二集选择①");
+eq(story.nodes[story.skip_intro].type, "choice", "跳过背景入口是互动选择而非背景视频");
 eq(story.endings["①"], "坚守的收获", "结局①体现真实业绩的正向收获");
 eq(story.endings["⑤"], "双重代价", "结局⑤使用中性标题");
 eq(story.endings["⑧"], "错上加错", "结局⑧使用非刑罚加重式标题");

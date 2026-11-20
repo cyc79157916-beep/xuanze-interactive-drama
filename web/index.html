@@ -120,6 +120,7 @@
   #startOverlay p { color: var(--muted); font-size: 15px; line-height: 1.8; }
   #startOverlay #participantGreeting { margin-bottom: 10px; color: var(--text); font-size: 16px; }
   #startBtn { display: block; margin: 0 auto; }
+  #startSkipBtn { display: block; margin: 12px auto 0; }
   .startIntro { margin-bottom: 28px; }
 
   #choiceOverlay { inset: auto 0 0; z-index: 20; min-height: 43%; max-height: 48%; padding: 20px 28px 24px;
@@ -145,6 +146,15 @@
     border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted);
     font-size: 13px; transform: translate(-50%, -50%); }
   #bigPlayBtn { position: absolute; left: 50%; top: 50%; z-index: 23; min-width: 132px; transform: translate(-50%, -50%); }
+  #pauseIndicator { position: absolute; left: 50%; top: 50%; z-index: 23; display: flex; flex-direction: column;
+    align-items: center; gap: 8px; min-width: 160px; padding: 22px 26px; border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: var(--radius); background: rgba(5, 7, 12, .82); color: var(--text); cursor: pointer;
+    transform: translate(-50%, -50%); backdrop-filter: blur(8px); }
+  #pauseIndicator .pauseIcon { display: flex; justify-content: center; gap: 9px; width: 42px; height: 42px; }
+  #pauseIndicator .pauseIcon::before, #pauseIndicator .pauseIcon::after { content: ""; width: 10px;
+    border-radius: 2px; background: var(--text); }
+  #pauseIndicator strong { font-size: 20px; letter-spacing: 2px; }
+  #pauseIndicator small { color: var(--muted); font-size: 12px; }
   #missingOverlay { text-align: center; }
   #missingOverlay p { max-width: 560px; margin-bottom: 22px; color: var(--muted); font-size: 17px; line-height: 1.7; }
   .missingActions { display: flex; justify-content: center; gap: 12px; }
@@ -322,6 +332,11 @@
     <div class="aiBadge">AI 合成 · 人物及情节均为虚构</div>
     <div id="loadingIndicator" class="hidden" role="status">视频加载中，请稍候…</div>
     <button id="bigPlayBtn" class="bigBtn hidden">▶ 播放视频</button>
+    <button id="pauseIndicator" class="hidden" type="button" aria-label="已暂停，点击继续播放">
+      <span class="pauseIcon" aria-hidden="true"></span>
+      <strong>已暂停</strong>
+      <small>点击画面继续</small>
+    </button>
     <pre id="debugPanel" class="hidden"></pre>
 
     <div id="loginOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -390,6 +405,7 @@
         <p id="participantGreeting"></p>
         <p class="startIntro">你的选择，将影响她的故事走向和最终结局<br>本片人物、情节均为虚构，画面及声音由 AI 合成<br>建议横屏观看并佩戴耳机<br>全程约消耗 150–180 MB 流量，建议连接 Wi-Fi</p>
         <button id="startBtn" class="bigBtn">开始观看</button>
+        <button id="startSkipBtn" class="ctrlBtn hidden" title="跳过第一集，直接从第二集选择①开始">跳过背景，从第二集选择开始</button>
       </div>
     </div>
 
@@ -421,6 +437,7 @@
           </div>
           <div class="endActions">
             <button id="endRestartBtn" class="bigBtn">重新体验</button>
+            <button id="skipIntroBtn" class="ctrlBtn" title="跳过第一集，直接从第二集选择①开始">跳过背景，从第二集选择开始</button>
             <button id="changeUserBtn" class="ctrlBtn">切换人员</button>
             <button id="exportEventsBtn" class="ctrlBtn hidden">导出待提交记录</button>
             <button id="clearEventsBtn" class="ctrlBtn">清除本机记录</button>
@@ -448,13 +465,13 @@
   </div>
 </div>
 
-<script src="config.js?v=20261118-release20"></script>
-<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261118-release20"></script>
-<script src="cloud-client.js?v=20261118-release20"></script>
-<script src="event-store.js?v=20261118-release20"></script>
-<script src="participant.js?v=20261118-release20"></script>
-<script src="engine.js?v=20261118-release20"></script>
-<script src="device-binding.js?v=20261118-release20"></script>
-<script src="player.js?v=20261118-release20"></script>
+<script src="config.js?v=20261120-release22"></script>
+<script src="vendor/workbuddy-cloud-sdk.global.js?v=20261120-release22"></script>
+<script src="cloud-client.js?v=20261120-release22"></script>
+<script src="event-store.js?v=20261120-release22"></script>
+<script src="participant.js?v=20261120-release22"></script>
+<script src="engine.js?v=20261120-release22"></script>
+<script src="device-binding.js?v=20261120-release22"></script>
+<script src="player.js?v=20261120-release22"></script>
 </body>
 </html>

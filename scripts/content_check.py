@@ -143,6 +143,10 @@ def main():
         for clip in spec["clips"]:
             if clip["video"].startswith("_placeholder"):
                 problems.append(f"仍有占位画面：{spec_path.name} {clip['video']}")
+            shot_id = Path(clip["video"]).stem
+            muted = any(shot.get("mute_native_audio") for shot in SHOTS.get(shot_id, []))
+            if muted and any(event.get("file") == clip["video"] for event in clip.get("audio", [])):
+                problems.append(f"屏蔽原生音轨后仍引用原视频声音：{spec_path.name} {clip['video']}")
             cwd = os.getcwd()
             os.chdir(OUT)
             try:

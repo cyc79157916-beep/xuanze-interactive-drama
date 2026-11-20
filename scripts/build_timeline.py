@@ -10,7 +10,7 @@
 - 卡片镜头：card_lines 黑屏清单卡逐行叠加（每行一声鼓点，占位用提示音）；by_ending 法条卡由 build_nodes.py 按结局展开
 - 台词：逐句配音走 tts_client.speak_cached（和 lint_lines.py 共用缓存，预检过的台词不再计费），
   第一句从 LEAD_IN 开口、换人停 GAP；内心独白用 inner 样式，旁白用 narration，其余用 dialogue
-- 音画同出镜头（native_audio）：不叠配音，直接用 H3 自带音轨；字幕按音轨里检测到的说话区间对齐
+- 音画同出镜头（native_audio）：普通对白不叠配音，直接用 H3 自带音轨；字幕按音轨里检测到的说话区间对齐；dub=post 的对白使用 TTS，原生音轨默认保留环境声，单镜可用 mute_native_audio=true 屏蔽意外人声
 - 场景字幕：镜头的 subtitle → place 样式，显示 0–3 秒；caption → 顶部剧情信息卡，build_nodes 已按路径过滤条件
 - 音效：按 audio 字段里的关键词对应 output/audio/sfx/*.wav；背景乐统一在整段铺 bgm
 - 手工补充（排名表、屏幕四角坐标、音量微调）写在 shots/post_overrides_ep{N}.json：
@@ -372,7 +372,8 @@ def build_clip(shot, trim=0.0, placeholder=False):
         lines = [(l, w) for l, w in lines if not by_h3(l)]
         if spoken and lines:
             raise SystemExit(f"{shot['id']} 同时有 H3 对白和后期配音（内心/旁白），时间不好排，请拆镜")
-        native_clip(shot, clip, trim, spoken)
+        if not shot.get("mute_native_audio"):
+            native_clip(shot, clip, trim, spoken)
     for k, (line, when) in enumerate(lines):
         if k < len(dub_starts):
             t = float(dub_starts[k])

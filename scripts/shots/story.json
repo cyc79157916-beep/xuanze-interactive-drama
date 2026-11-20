@@ -1,6 +1,7 @@
 {
   "title": "选择 · 警示教育互动短剧",
   "start": "e1",
+  "skip_intro": "c1",
   "score": {"start": 60, "min": 0, "max": 100},
   "state": {"tea": 0, "line": null, "report": 0, "drink": 0, "drive": 0, "confess": null, "ending": null},
   "endings": {
@@ -51,8 +52,8 @@
     "c4":      {"type": "choice", "ep": 2, "no": "④", "prompt": "面对劝酒，她会怎么选？",
                 "options": [
                   {"label": "以茶代酒", "score": 5, "to": "e2_04a"},
-                  {"label": "喝这一杯", "score": -10, "set": {"drink": 1}, "to": "e2_04b"},
-                  {"label": "一杯接一杯地喝", "score": -20, "set": {"drink": 2}, "to": "e2_04c"}]},
+                  {"label": "喝这一杯", "score": -10, "set": {"drink": 1}, "crossed": false, "to": "e2_04b"},
+                  {"label": "一杯接一杯地喝", "score": -20, "set": {"drink": 2}, "crossed": false, "to": "e2_04c"}]},
     "e2_04a":  {"ep": 2, "sec": 7, "title": "以茶代酒", "next": "r_e2end"},
     "e2_04b":  {"ep": 2, "sec": 5,  "title": "就喝一杯", "next": "e2_05"},
     "e2_04c":  {"ep": 2, "sec": 8, "title": "喝开了", "next": "e2_05"},

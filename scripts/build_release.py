@@ -15,7 +15,7 @@ OUT = ROOT / "output"
 RELEASE_ROOT = OUT / "release"
 DEST = RELEASE_ROOT / "chongci-web"
 ZIP = RELEASE_ROOT / "选择-Workbuddy公网发布包.zip"
-VERSION = "20261118-release20"
+VERSION = "20261120-release22"
 
 ROOT_INDEX = """<!DOCTYPE html>
 <html lang="zh-CN">

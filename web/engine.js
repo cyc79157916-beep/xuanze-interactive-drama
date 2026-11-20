@@ -43,6 +43,10 @@
     return path.slice(-4);
   }
 
+  function isCrossed(option) {
+    return typeof option.crossed === "boolean" ? option.crossed : (option.score || 0) < 0;
+  }
+
   /* 节点 → 视频文件路径（相对 web/ 页面） */
   function videoFor(nodeId, node, state) {
     if (nodeId === "e1") return "../output/final/ep1_full.mp4";
@@ -52,5 +56,5 @@
     return `../output/final/ep${node.ep}_${nodeId}${suffix}.mp4`;
   }
 
-  return { clamp, matchWhen, evalNext, applyOption, endingNum, recapChoices, videoFor, CIRCLED };
+  return { clamp, matchWhen, evalNext, applyOption, endingNum, recapChoices, isCrossed, videoFor, CIRCLED };
 });
