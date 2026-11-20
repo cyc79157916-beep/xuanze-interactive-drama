@@ -8,7 +8,7 @@
   const EP_CN = ["", "一", "二", "三"];
   const STORAGE_KEY = "chongci.participant.session";
   const PROGRESS_KEY = "chongci.playback.progress";
-  const CFG = window.APP_CONFIG || { releaseVersion: "20261120-release22" };
+  const CFG = window.APP_CONFIG || { releaseVersion: "20261120-release23" };
   const ANONYMOUS_EVENTS = new Set(["video_error"]);
   const CHOICE_RECAP_TITLES = {
     "①": "刘阿姨的茶叶", "②": "客户资料", "③": "陌生来电", "④": "面对劝酒",

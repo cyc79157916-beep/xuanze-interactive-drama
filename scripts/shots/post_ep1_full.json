@@ -179,9 +179,9 @@
    "look": "cool",
    "subtitles": [
     {
-     "start": 1.19,
-     "end": 5.0,
-     "text": "张晓婷！你这个月才完成18个宽带？",
+     "start": 1.32,
+     "end": 4.91,
+     "text": "晓婷，你目前18个宽带，进度偏慢。",
      "style": "dialogue"
     }
    ],
@@ -189,7 +189,7 @@
     {
      "file": "ep1_1-03.mp4",
      "start": 0,
-     "gain_db": 0.1
+     "gain_db": 1.4
     }
    ]
   },
@@ -199,14 +199,14 @@
    "subtitles": [
     {
      "start": 0.3,
-     "end": 4.7,
-     "text": "李娜都45个了！四季度完不成，就扣绩效！",
+     "end": 4.96,
+     "text": "四季度时间紧，再赶不上进度，绩效会受影响。",
      "style": "dialogue"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/19a23f22bb8e8ff9.mp3",
+     "file": "audio/lint/5af63a267cda63e7.mp3",
      "start": 0.3
     }
    ]
@@ -239,9 +239,9 @@
    "look": "cool",
    "subtitles": [
     {
-     "start": 0.34,
-     "end": 4.24,
-     "text": "下周再看不到起色，我们得谈谈了！散会！",
+     "start": 0.42,
+     "end": 3.91,
+     "text": "散会后我们单独聊聊，一起想想办法。散会！",
      "style": "dialogue"
     }
    ],
@@ -249,7 +249,7 @@
     {
      "file": "ep1_1-06.mp4",
      "start": 0,
-     "gain_db": 0.8
+     "gain_db": 1.8
     },
     {
      "file": "audio/sfx/chair_scrape.wav",
@@ -351,9 +351,9 @@
    "look": "cool",
    "subtitles": [
     {
-     "start": 0.22,
-     "end": 3.18,
-     "text": "你不做，业绩垫底，扣了钱怎么办？",
+     "start": 0.23,
+     "end": 2.42,
+     "text": "你不做，季度目标怎么办？",
      "style": "dialogue"
     }
    ],
@@ -361,7 +361,7 @@
     {
      "file": "ep1_1-11.mp4",
      "start": 0,
-     "gain_db": 1.9
+     "gain_db": 1.1
     },
     {
      "file": "audio/sfx/heels_away.wav",
@@ -406,9 +406,9 @@
    "look": "warm",
    "subtitles": [
     {
-     "start": 0.34,
-     "end": 5.72,
-     "text": "这个月房贷你交了吗？我被投诉，扣了两千块……",
+     "start": 2.9,
+     "end": 6.0,
+     "text": "儿子补习班要交三千八，你看还报不报？",
      "style": "dialogue"
     }
    ],
@@ -416,7 +416,7 @@
     {
      "file": "ep1_2-03.mp4",
      "start": 0,
-     "gain_db": 2.5
+     "gain_db": 3.5
     }
    ]
   },
@@ -425,9 +425,9 @@
    "look": "warm",
    "subtitles": [
     {
-     "start": 2.15,
+     "start": 2.76,
      "end": 5.0,
-     "text": "我知道了，我明天去取钱。",
+     "text": "该报就报，咱们一起安排。",
      "style": "dialogue"
     }
    ],
@@ -435,7 +435,7 @@
     {
      "file": "ep1_2-04.mp4",
      "start": 0,
-     "gain_db": -5.6
+     "gain_db": -3.7
     }
    ]
   },
@@ -444,9 +444,9 @@
    "look": "warm",
    "subtitles": [
     {
-     "start": 1.44,
+     "start": 1.46,
      "end": 5.0,
-     "text": "晓婷啊，降压药快吃完了。",
+     "text": "晓婷，别忙太晚，早点休息。",
      "style": "dialogue"
     }
    ],
@@ -454,7 +454,7 @@
     {
      "file": "ep1_2-05.mp4",
      "start": 0,
-     "gain_db": 0.8
+     "gain_db": 1.8
     }
    ]
   },
@@ -463,14 +463,14 @@
    "look": "warm",
    "subtitles": [
     {
-     "start": 0.32,
-     "end": 1.84,
-     "text": "记得开发票。",
+     "start": 0.41,
+     "end": 2.39,
+     "text": "周末陪妈说说话。",
      "style": "dialogue"
     },
     {
-     "start": 2.76,
-     "end": 4.19,
+     "start": 2.98,
+     "end": 4.09,
      "text": "好的，妈。",
      "style": "dialogue"
     }
@@ -479,7 +479,7 @@
     {
      "file": "ep1_2-06.mp4",
      "start": 0,
-     "gain_db": -6.6
+     "gain_db": -4.7
     }
    ]
   },
@@ -489,14 +489,14 @@
    "subtitles": [
     {
      "start": 0.3,
-     "end": 3.95,
-     "text": "要是扣了五千，房贷怎么办……",
+     "end": 3.84,
+     "text": "我想做好工作，给孩子做个榜样。",
      "style": "inner"
     }
    ],
    "audio": [
     {
-     "file": "audio/lint/ac4b0d766af0c724.mp3",
+     "file": "audio/lint/d0794bf64673d6fd.mp3",
      "start": 0.3
     }
    ]
@@ -711,9 +711,9 @@
    "look": "neutral",
    "subtitles": [
     {
-     "start": 1.87,
-     "end": 6.0,
-     "text": "李娜上个月就是这么冲的。你不做，房贷怎么办？",
+     "start": 0.67,
+     "end": 5.05,
+     "text": "李娜上个月就是这么冲的。你不做，目标怎么办？",
      "style": "dialogue"
     }
    ],
@@ -721,7 +721,7 @@
     {
      "file": "ep1_4-06.mp4",
      "start": 0,
-     "gain_db": 0.7
+     "gain_db": 1.6
     }
    ],
    "flip": true
@@ -934,19 +934,19 @@
     {
      "start": 0.0,
      "end": 1.0,
-     "text": "就扣绩效！",
+     "text": "绩效会受影响。",
      "style": "dialogue"
     },
     {
      "start": 1.0,
      "end": 2.0,
-     "text": "扣了两千块……",
+     "text": "你看还报不报？",
      "style": "dialogue"
     },
     {
      "start": 2.0,
      "end": 3.0,
-     "text": "降压药快吃完了。",
+     "text": "早点休息。",
      "style": "dialogue"
     },
     {
@@ -964,19 +964,19 @@
    ],
    "audio": [
     {
-     "file": "audio/lint/e283b5bbf46bb158.mp3",
+     "file": "audio/lint/9c6e8b92ff177e06.mp3",
      "start": 0.05,
      "gain_db": -3,
      "echo": true
     },
     {
-     "file": "audio/lint/0dc8fbe1407f655e.mp3",
+     "file": "audio/lint/58b87dac3fc9d169.mp3",
      "start": 1.05,
      "gain_db": -3,
      "echo": true
     },
     {
-     "file": "audio/lint/d4b9c4ee14d42335.mp3",
+     "file": "audio/lint/04939e6e4dce223e.mp3",
      "start": 2.05,
      "gain_db": -3,
      "echo": true

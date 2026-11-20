@@ -1,9 +1,6 @@
 {
  "out": "final/ep2_e2_03Qc.mp4",
  "default_look": "neutral",
- "variant": {
-  "ending": null
- },
  "bgm": [
   {
    "file": "audio/sfx/bgm_tense.wav",
@@ -53,7 +50,7 @@
     {
      "start": 0.3,
      "end": 3.84,
-     "text": "房贷差一点……就这一次……",
+     "text": "就这一次……没人会知道。",
      "style": "inner"
     }
    ],
@@ -64,7 +61,7 @@
      "gain_db": 0
     },
     {
-     "file": "audio/lint/4a78044ab966d350.mp3",
+     "file": "audio/lint/c8bd4dbd63f06dbf.mp3",
      "start": 0.3
     }
    ]
