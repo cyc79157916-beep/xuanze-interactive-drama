@@ -20,7 +20,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 V = "Chinese (Mandarin)_"
 # (角色, 说明, 试读台词, [(voice_id, speed, pitch), ...])
 ROLES = [
-    ("片区经理", "45岁，严厉", "张晓婷！你这个月才完成18个宽带？",
+    ("片区经理", "45岁，严肃", "晓婷，你目前18个宽带，进度偏慢。",
      [(V + "Reliable_Executive", 1.0, 0), ("male-qn-badao", 1.0, -1), (V + "Male_Announcer", 1.0, 0)]),
     ("张晓婷", "28岁，温和疲惫", "还差42个宽带，28个套餐……房贷怎么办？",
      [(V + "Gentle_Senior", 0.95, 0), (V + "Warm_Bestie", 0.95, 0), (V + "Sweet_Lady", 0.92, 0)]),

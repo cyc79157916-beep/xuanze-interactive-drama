@@ -1,0 +1,225 @@
+{
+ "out": "review/ep1_manager_soft.mp4",
+ "default_look": "neutral",
+ "bgm": [
+  {
+   "file": "audio/sfx/bgm_tense.wav",
+   "start": 0.0,
+   "gain_db": -4,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "duck": {
+    "threshold": 0.02,
+    "ratio": 8,
+    "attack": 25,
+    "release": 600
+   },
+   "end": 31.0
+  }
+ ],
+ "tables": {
+  "ranking": {
+   "title": "各网格业绩排名",
+   "header": [
+    "排名",
+    "姓名",
+    "宽带",
+    "流量扩容",
+    "完成率"
+   ],
+   "col_widths": [
+    1,
+    1.5,
+    1,
+    1.4,
+    1.4
+   ],
+   "rows": [
+    [
+     1,
+     "李娜",
+     45,
+     38,
+     "75%"
+    ],
+    [
+     2,
+     "王芳",
+     38,
+     32,
+     "65%"
+    ],
+    [
+     3,
+     "赵强",
+     35,
+     30,
+     "60%"
+    ],
+    [
+     4,
+     "张晓婷",
+     18,
+     22,
+     "38%"
+    ],
+    [
+     5,
+     "刘明",
+     16,
+     20,
+     "35%"
+    ]
+   ],
+   "highlight_rows": [
+    3
+   ]
+  }
+ },
+ "clips": [
+  {
+   "video": "ep1_1-01.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "text": "某片区办公室·周例会",
+     "style": "place"
+    }
+   ],
+   "audio": []
+  },
+  {
+   "video": "ep1_1-02.mp4",
+   "look": "cool",
+   "subtitles": [],
+   "audio": [
+    {
+     "file": "audio/sfx/click.wav",
+     "start": 0.15,
+     "gain_db": -8
+    }
+   ],
+   "screens": [
+    {
+     "table": "ranking",
+     "start": 0,
+     "end": 6,
+     "keyframes": [
+      {
+       "t": 0.0,
+       "quad": [
+        [
+         126,
+         40
+        ],
+        [
+         1240,
+         44
+        ],
+        [
+         1257,
+         722
+        ],
+        [
+         104,
+         719
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-03.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 1.32,
+     "end": 4.91,
+     "text": "晓婷，你目前18个宽带，进度偏慢。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-03.mp4",
+     "start": 0,
+     "gain_db": 1.4
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-04.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.96,
+     "text": "四季度时间紧，再赶不上进度，绩效会受影响。",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/5af63a267cda63e7.mp3",
+     "start": 0.3
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-05.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.3,
+     "end": 4.99,
+     "text": "还差42个宽带，28个流量扩容……",
+     "style": "inner"
+    }
+   ],
+   "audio": [
+    {
+     "file": "audio/lint/9296acc0330d667c.mp3",
+     "start": 0.3
+    },
+    {
+     "file": "audio/sfx/heartbeat.wav",
+     "start": 0.0,
+     "gain_db": -14
+    }
+   ]
+  },
+  {
+   "video": "ep1_1-06.mp4",
+   "look": "cool",
+   "subtitles": [
+    {
+     "start": 0.42,
+     "end": 3.91,
+     "text": "散会后我们单独聊聊，一起想想办法。散会！",
+     "style": "dialogue"
+    }
+   ],
+   "audio": [
+    {
+     "file": "ep1_1-06.mp4",
+     "start": 0,
+     "gain_db": 1.8
+    },
+    {
+     "file": "audio/sfx/chair_scrape.wav",
+     "start": 3.0,
+     "gain_db": -14
+    },
+    {
+     "file": "audio/sfx/footsteps.wav",
+     "start": 3.6,
+     "gain_db": -16
+    }
+   ]
+  }
+ ]
+}
